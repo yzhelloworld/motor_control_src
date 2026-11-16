@@ -1,12 +1,12 @@
 # 概述
 
 本文参考袁雷老师的《现代永磁同步电机控制原理及MATLAB仿真》第2版中介绍的FOC控制方法. 
-![image-20260712095700229](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260712095700229.png)
+![image-20260712095700229](assets/image-20260712095700229.png)
 
 # 内模控制IMC
 
 ## 结构框图
-![image-20260711205922391](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260711205922391.png)
+![image-20260711205922391](assets/image-20260711205922391.png)
 
 **各符号含义: **
 
@@ -407,7 +407,7 @@ $$\boxed{k_{i\omega} = \beta \cdot k_{p\omega} = \frac{\beta^2 J}{1.5 p_n \psi_f
 
 # 仿真模型
 
-![image-20260712000639355](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260712000639355.png)
+![image-20260712000639355](assets/image-20260712000639355.png)
 
 模型初始化脚本如下：
 ```matlab
@@ -435,7 +435,7 @@ PI 参数与 IMC 公式的逐项对照
 | $K_p$ | $L_d \cdot wd$ | $0.004987 \times 1208 \approx 6.02$ | $L_q \cdot wq$ | $0.005513 \times 1092 \approx 6.02$ | $\alpha L$ |
 | $K_i$ | $R \cdot wd$ | $0.9585 \times 1208 \approx 1158$ | $R \cdot wq$ | $0.9585 \times 1092 \approx 1047$ | $\alpha R$ |
 
-![image-20260712001217434](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260712001217434.png)
+![image-20260712001217434](assets/image-20260712001217434.png)
 
 ## 仿真模型中两处红框标注的分析
 
@@ -553,11 +553,11 @@ $$\boxed{i_q^* = i_q' - B_a \cdot \omega_m}$$
 ---
 
 # 仿真结果
-![image-20260712001404130](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260712001404130.png)
+![image-20260712001404130](assets/image-20260712001404130.png)
 
-![image-20260712001417322](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260712001417322.png)
+![image-20260712001417322](assets/image-20260712001417322.png)
 
-![image-20260712001441641](PMSM矢量控制系统模型和MATLAB仿真.assets/image-20260712001441641.png)
+![image-20260712001441641](assets/image-20260712001441641.png)
 
 
 

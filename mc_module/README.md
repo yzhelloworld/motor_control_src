@@ -9,7 +9,6 @@ motor_control/mc_module/
 ├─ mc_foc.slx                  # FOC 主模型
 ├─ speedloop.slx               # 速度环模型
 ├─ speedloop.sldd              # 数据字典
-├─ mc_foc_调试分析报告.md
 ├─ matlab/                     # MATLAB 分析脚本
 │  └─ plot_proportional_bode.m # 比例环节伯德图
 ├─ VERSION                     # 0.1.0
@@ -54,11 +53,11 @@ plot_proportional_bode(0.5) % 指定比例系数
 
 ## 5. 文档
 
-- `mc_foc_调试分析报告.md`
-- `motor_control/notes/SVPWM.md`
-- `motor_control/notes/PI参数整定(工程整定).md`
-- `motor_control/notes/转速环PI参数整定.md`
-- `motor_control/notes/电流环PI参数整定(IMC).md`
+- [`mc_foc 调试分析报告`](../notes/调试记录/mc_foc_调试分析报告.md)
+- [`SVPWM`](../notes/FOC与算法/SVPWM.md)
+- [`PI 参数整定（工程整定）`](<../notes/PI参数整定/PI参数整定(工程整定)/PI参数整定(工程整定).md>)
+- [`转速环 PI 参数整定`](../notes/PI参数整定/转速环PI参数整定.md)
+- [`电流环 PI 参数整定（IMC）`](<../notes/PI参数整定/电流环PI参数整定(IMC).md>)
 
 ## 6. 版本
 
