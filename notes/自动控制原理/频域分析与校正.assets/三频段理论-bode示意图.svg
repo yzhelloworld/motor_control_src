@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 520" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect x="0" y="0" width="950" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#333333"/>
+    </marker>
+  </defs>
+
+  <text x="618" y="36" font-size="12" fill="#999999">折线斜率单位：dB/dec（ω 轴为对数刻度）</text>
+
+  <!-- 坐标轴 -->
+  <line x1="110" y1="450" x2="110" y2="45" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="110" y1="450" x2="905" y2="450" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <text x="30" y="40" font-size="15" fill="#333333">L(ω) / dB</text>
+  <text x="893" y="474" font-size="16" fill="#333333" font-style="italic">ω</text>
+
+  <!-- 0 dB 基准线 -->
+  <line x1="110" y1="210" x2="886" y2="210" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="7 5"/>
+  <text x="64" y="215" font-size="14" fill="#666666">0 dB</text>
+
+  <!-- 频段分界线 -->
+  <line x1="340" y1="62" x2="340" y2="450" stroke="#b9c3cf" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="700" y1="62" x2="700" y2="450" stroke="#b9c3cf" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- 开环幅频特性（渐近折线）：-20 → -40 → -20 → -40 → -60 -->
+  <polyline points="118,86 280,130 340,162 520,210 610,234 700,282 886,430"
+            fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- ωc 穿越点（-20 dB/dec 穿越 0 dB） -->
+  <circle cx="520" cy="210" r="4" fill="#ffffff" stroke="#d62728" stroke-width="2"/>
+  <line x1="520" y1="210" x2="520" y2="452" stroke="#d62728" stroke-width="1.1" stroke-dasharray="5 4"/>
+  <text x="527" y="199" font-size="15" fill="#d62728" font-style="italic">ωc</text>
+
+  <!-- 各段斜率标注 -->
+  <text x="204" y="95" font-size="13" font-weight="bold" fill="#1a56c4" text-anchor="middle" transform="rotate(15,204,95)">−20</text>
+  <text x="317" y="134" font-size="13" font-weight="bold" fill="#1a56c4" text-anchor="middle" transform="rotate(28,317,134)">−40</text>
+  <text x="434" y="172" font-size="13" font-weight="bold" fill="#1a56c4" text-anchor="middle" transform="rotate(15,434,172)">−20</text>
+  <text x="561" y="238" font-size="13" font-weight="bold" fill="#1a56c4" text-anchor="middle" transform="rotate(15,561,238)">−40</text>
+  <text x="799" y="343" font-size="13" font-weight="bold" fill="#1a56c4" text-anchor="middle" transform="rotate(39,799,343)">−60</text>
+
+  <!-- 三频段标注 -->
+  <line x1="145" y1="480" x2="325" y2="480" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <line x1="325" y1="480" x2="145" y2="480" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="235" y="503" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">低频段</text>
+
+  <line x1="355" y1="480" x2="685" y2="480" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <line x1="685" y1="480" x2="355" y2="480" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="520" y="503" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">中频段</text>
+
+  <line x1="715" y1="480" x2="875" y2="480" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <line x1="875" y1="480" x2="715" y2="480" stroke="#333333" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="795" y="503" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">高频段</text>
+</svg>

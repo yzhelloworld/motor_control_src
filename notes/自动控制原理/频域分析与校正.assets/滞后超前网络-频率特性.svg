@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect width="900" height="620" fill="#ffffff"/>
+  <defs>
+    <marker id="d1" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+  </defs>
+
+  <!-- 竖直参考线：四个转折频率 -->
+  <line x1="201.3" y1="140" x2="201.3" y2="555" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="380" y1="140" x2="380" y2="555" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="560.7" y1="140" x2="560.7" y2="555" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="741.2" y1="140" x2="741.2" y2="555" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- ===== 幅频面板 ===== -->
+  <line x1="90" y1="320" x2="90" y2="140" stroke="#333333" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="44" y="150" font-size="14" fill="#333333">L / dB</text>
+  <line x1="90" y1="200" x2="860" y2="200" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="7 5"/>
+  <text x="84" y="204" font-size="13" fill="#666666" text-anchor="end">0 dB</text>
+
+  <polyline points="80,200 201.3,200 380,248 560.7,248 741.2,200 823,200" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+  <text x="268" y="242" font-size="12" fill="#1a56c4" transform="rotate(15,268,242)">-20 dB/dec</text>
+  <text x="650" y="190" font-size="12" fill="#1a56c4" transform="rotate(-14.9,650,190)">+20 dB/dec</text>
+  <text x="398" y="238" font-size="12.5" fill="#333333">-20 lg a = -12 dB（a = 4）</text>
+  <text x="100" y="156" font-size="11.5" fill="#999999">两端回到 0 dB：精度不丢、噪声不增</text>
+  <text x="222" y="272" font-size="12.5" fill="#1a56c4">滞后部分（衰减）</text>
+  <text x="590" y="272" font-size="12.5" fill="#d62728">超前部分（相位）</text>
+
+  <!-- ===== 相频面板 ===== -->
+  <line x1="90" y1="530" x2="90" y2="362" stroke="#333333" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="44" y="372" font-size="14" fill="#333333">φ / °</text>
+  <line x1="90" y1="440" x2="860" y2="440" stroke="#e5e8ec" stroke-width="1" stroke-dasharray="6 5"/>
+  <text x="84" y="444" font-size="12.5" fill="#666666" text-anchor="end">0°</text>
+
+  <polyline points="80,472.2 132.8,484.9 201.3,501.9 243.4,510.3 289.7,513.7 331.0,510.7 380,501.9 432.8,488.5 470.3,478.9 523.1,467.3 560.7,460.9 613.4,454.1 651,451.7 680,448.6 741.2,445.7 770.3,444.6 823.1,442.9" fill="none" stroke="#e377c2" stroke-width="1.6"/>
+  <polyline points="80,437.9 132.8,436.8 201.3,434.6 243.4,432.5 289.7,429.3 331,425.2 380,419.1 432.8,409.6 470.3,401.1 523.1,387.5 560.7,378.1 613.4,368.5 651,366.3 680,367.6 741.2,378.1 770.3,385.3 823.1,399.0" fill="none" stroke="#e377c2" stroke-width="1.6"/>
+  <polyline points="80,470.0 132.8,481.6 201.3,496.6 243.4,502.8 289.7,503.1 331,495.9 380,481.0 432.8,458.0 470.3,440.0 523.1,414.8 560.7,399.0 613.4,382.6 651,378.0 680,376.2 741.2,383.8 770.3,389.9 823.1,401.9" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="289.7" cy="503.1" r="4" fill="#ffffff" stroke="#d62728" stroke-width="2"/>
+  <circle cx="680" cy="376.2" r="4" fill="#ffffff" stroke="#d62728" stroke-width="2"/>
+  <text x="300" y="518" font-size="12.5" fill="#d62728">≈ -31.5°</text>
+  <text x="688" y="368" font-size="12.5" fill="#d62728">≈ +31.9°</text>
+  <text x="110" y="532" font-size="11.5" fill="#999999">洋红细线：滞后/超前两部分的相位；红线：网络总相位——先负后正</text>
+
+  <!-- 横轴 -->
+  <line x1="90" y1="555" x2="860" y2="555" stroke="#333333" stroke-width="1.3" marker-end="url(#d1)"/>
+  <text x="866" y="561" font-size="15" font-style="italic" fill="#333333">ω</text>
+  <text x="201.3" y="571" font-size="12.5" fill="#333333" text-anchor="middle">1/(aTa)</text>
+  <text x="380" y="571" font-size="12.5" fill="#333333" text-anchor="middle">1/Ta</text>
+  <text x="560.7" y="571" font-size="12.5" fill="#333333" text-anchor="middle">1/Tb</text>
+  <text x="741.2" y="571" font-size="12.5" fill="#333333" text-anchor="middle">a/Tb</text>
+  <text x="480" y="602" font-size="12" fill="#999999">示例：a = 4、Ta = 1 s、Tb = 0.25 s（四个转折频率 0.25 / 1 / 4 / 16 rad/s）</text>
+</svg>

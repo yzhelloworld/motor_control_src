@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700" font-family="'Segoe UI','Microsoft YaHei',Arial,sans-serif">
+  <rect width="1100" height="700" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,3 L0,6 Z" fill="#64748b"/></marker>
+    <marker id="arrRed" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#d62728"/></marker>
+  </defs>
+
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#1f2937">同一个 G(jω) 的四种画法</text>
+  <text x="40" y="78" font-size="15" fill="#64748b">四张图不是四种理论，而是同一组 (|G|, ∠G) 数据的四套坐标</text>
+
+  <!-- center -->
+  <rect x="390" y="250" width="320" height="210" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="550" y="288" font-size="19" font-weight="700" fill="#1f2937" text-anchor="middle">同一张“母表”</text>
+  <text x="550" y="318" font-size="14" fill="#334155" text-anchor="middle">x = ωT，|G|，L，∠G，Re，Im</text>
+  <text x="550" y="346" font-size="14" fill="#334155" text-anchor="middle">每个 ω 算出一组数</text>
+  <text x="550" y="378" font-size="15" fill="#1a56c4" text-anchor="middle">换坐标 → 换图</text>
+  <text x="550" y="410" font-size="13" fill="#64748b" text-anchor="middle">物理量始终是幅值比 + 相位差</text>
+  <text x="550" y="436" font-size="12" fill="#94a3b8" text-anchor="middle">同一个 G(jω)，不是四个系统</text>
+
+  <!-- arrows from center to boxes -->
+  <line x1="390" y1="300" x2="350" y2="260" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="710" y1="300" x2="750" y2="260" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="390" y1="420" x2="350" y2="460" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="710" y1="420" x2="750" y2="460" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 1 linear -->
+  <rect x="40" y="120" width="330" height="200" rx="14" fill="#f5f8ff" stroke="#dbe4f0" stroke-width="1.5"/>
+  <text x="58" y="150" font-size="16" font-weight="700" fill="#1e3a8a">① 幅频 + 相频（线性坐标）</text>
+  <text x="58" y="170" font-size="12" fill="#64748b">横轴 ω 线性；纵轴 |G| 线性、∠G 为度</text>
+  <!-- magnitude mini -->
+  <line x1="70" y1="218" x2="340" y2="218" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="70" y1="218" x2="70" y2="182" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M70,184 C110,184 140,193 175,202 S255,214 340,216" fill="none" stroke="#d62728" stroke-width="2.4"/>
+  <text x="344" y="222" font-size="11" fill="#64748b">ω</text>
+  <text x="56" y="184" font-size="11" fill="#64748b" text-anchor="end">|G|</text>
+  <!-- phase mini -->
+  <line x1="70" y1="286" x2="340" y2="286" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="70" y1="286" x2="70" y2="242" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M70,244 C125,244 165,255 210,267 S300,282 340,284" fill="none" stroke="#d62728" stroke-width="2.4"/>
+  <text x="344" y="290" font-size="11" fill="#64748b">ω</text>
+  <text x="56" y="244" font-size="11" fill="#64748b" text-anchor="end">∠G</text>
+  <text x="58" y="306" font-size="11" fill="#94a3b8">低频 |G|≈1、∠G≈0；高频 |G|→0、∠G→-90°</text>
+
+  <!-- 2 nyquist -->
+  <rect x="730" y="120" width="330" height="200" rx="14" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="748" y="150" font-size="16" font-weight="700" fill="#9a3412">② Nyquist（幅相特性）</text>
+  <text x="748" y="170" font-size="12" fill="#64748b">复平面：横轴 Re，纵轴 Im；ω 是参数</text>
+  <line x1="760" y1="220" x2="1030" y2="220" stroke="#94a3b8" stroke-width="1" marker-end="url(#arr)"/>
+  <line x1="800" y1="292" x2="800" y2="182" stroke="#94a3b8" stroke-width="1" marker-end="url(#arr)"/>
+  <path d="M900,220 A50,50 0 0 1 800,220" fill="none" stroke="#d62728" stroke-width="2.6"/>
+  <circle cx="900" cy="220" r="3.5" fill="#d62728"/>
+  <circle cx="800" cy="220" r="3.5" fill="#d62728"/>
+  <text x="908" y="214" font-size="11" fill="#d62728">ω=0</text>
+  <text x="808" y="238" font-size="11" fill="#d62728">ω→∞</text>
+  <text x="1032" y="224" font-size="11" fill="#64748b">Re</text>
+  <text x="806" y="180" font-size="11" fill="#64748b">Im</text>
+  <text x="748" y="306" font-size="11" fill="#94a3b8">曲线到原点距离 = |G|；与正实轴夹角 = ∠G</text>
+
+  <!-- 3 bode -->
+  <rect x="40" y="390" width="330" height="190" rx="14" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="58" y="420" font-size="16" font-weight="700" fill="#166534">③ Bode（对数频率特性）</text>
+  <text x="58" y="440" font-size="12" fill="#64748b">横轴 lgω；纵轴 L(dB) 与 φ(°)</text>
+  <!-- bode magnitude mini -->
+  <line x1="70" y1="478" x2="340" y2="478" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="70" y1="478" x2="70" y2="448" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M70,450 L200,450 C235,450 250,458 280,468 L340,478" fill="none" stroke="#d62728" stroke-width="2.4"/>
+  <text x="344" y="482" font-size="11" fill="#64748b">lgω</text>
+  <text x="56" y="450" font-size="11" fill="#64748b" text-anchor="end">L</text>
+  <!-- bode phase mini -->
+  <line x1="70" y1="558" x2="340" y2="558" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="70" y1="558" x2="70" y2="508" stroke="#94a3b8" stroke-width="1"/>
+  <path d="M70,510 C130,510 175,520 215,532 S300,555 340,557" fill="none" stroke="#d62728" stroke-width="2.4"/>
+  <text x="344" y="562" font-size="11" fill="#64748b">lgω</text>
+  <text x="56" y="510" font-size="11" fill="#64748b" text-anchor="end">φ</text>
+
+  <!-- 4 nichols -->
+  <rect x="730" y="390" width="330" height="190" rx="14" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="748" y="420" font-size="16" font-weight="700" fill="#6b21a8">④ Nichols（对数幅相特性）</text>
+  <text x="748" y="440" font-size="12" fill="#64748b">横轴 φ(°)；纵轴 L(dB)；ω 藏在曲线里</text>
+  <line x1="760" y1="545" x2="1030" y2="545" stroke="#94a3b8" stroke-width="1" marker-end="url(#arr)"/>
+  <line x1="760" y1="545" x2="760" y2="455" stroke="#94a3b8" stroke-width="1" marker-end="url(#arr)"/>
+  <rect x="760" y="455" width="135" height="90" fill="#f3f4f6"/>
+  <path d="M1025,462 C990,462 970,466 950,478 C930,490 918,520 912,540" fill="none" stroke="#d62728" stroke-width="2.6"/>
+  <circle cx="950" cy="478" r="3.5" fill="#d62728"/>
+  <text x="958" y="474" font-size="11" fill="#d62728">x=1</text>
+  <text x="1032" y="549" font-size="11" fill="#64748b">φ</text>
+  <text x="744" y="458" font-size="11" fill="#64748b" text-anchor="end">L</text>
+  <text x="770" y="470" font-size="10" fill="#9ca3af">一阶惯性到不了这一半</text>
+
+  <text x="40" y="620" font-size="16" font-weight="700" fill="#1f2937">读图三问：横轴是什么？纵轴是什么？这个点对应哪个 ω？</text>
+  <text x="40" y="648" font-size="13" fill="#64748b">左上、左下各是两条曲线（幅频、相频）；右上、右下各是一条曲线。四张图都可以回到同一组 |G|、L、∠G、Re、Im。</text>
+  <text x="40" y="674" font-size="12" fill="#94a3b8">例：x = ωT = 1 时，|G| = 0.707，L = -3.01 dB，∠G = -45°，G = 0.5 - j0.5。</text>
+</svg>

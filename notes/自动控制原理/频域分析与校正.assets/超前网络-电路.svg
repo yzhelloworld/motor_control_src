@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 330" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect x="0" y="0" width="620" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="arrRed" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#d62728"/>
+    </marker>
+  </defs>
+
+  <!-- 左侧输入端子与连线 -->
+  <line x1="110" y1="70" x2="110" y2="260" stroke="#333333" stroke-width="1.6"/>
+  <circle cx="110" cy="70" r="3.6" fill="#ffffff" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="110" cy="260" r="3.6" fill="#ffffff" stroke="#333333" stroke-width="1.4"/>
+
+  <!-- R1 支路（与 C 并联） -->
+  <line x1="110" y1="70" x2="148" y2="70" stroke="#333333" stroke-width="1.6"/>
+  <circle cx="148" cy="70" r="3" fill="#333333"/>
+  <rect x="148" y="61" width="84" height="18" fill="#ffffff" stroke="#1a56c4" stroke-width="1.8"/>
+  <text x="190" y="52" font-size="14" fill="#1a56c4" text-anchor="middle" font-style="italic">R1</text>
+  <circle cx="232" cy="70" r="3" fill="#333333"/>
+  <line x1="232" y1="70" x2="405" y2="70" stroke="#333333" stroke-width="1.6"/>
+
+  <!-- C 并联支路 -->
+  <line x1="148" y1="70" x2="148" y2="150" stroke="#333333" stroke-width="1.6"/>
+  <line x1="232" y1="70" x2="232" y2="150" stroke="#333333" stroke-width="1.6"/>
+  <line x1="148" y1="150" x2="181" y2="150" stroke="#333333" stroke-width="1.6"/>
+  <line x1="199" y1="150" x2="232" y2="150" stroke="#333333" stroke-width="1.6"/>
+  <line x1="181" y1="133" x2="181" y2="167" stroke="#1a56c4" stroke-width="2.2"/>
+  <line x1="199" y1="133" x2="199" y2="167" stroke="#1a56c4" stroke-width="2.2"/>
+  <text x="190" y="190" font-size="14" fill="#1a56c4" text-anchor="middle" font-style="italic">C</text>
+
+  <!-- R2 支路（右侧竖放） -->
+  <line x1="405" y1="70" x2="405" y2="125" stroke="#333333" stroke-width="1.6"/>
+  <rect x="396" y="125" width="18" height="84" fill="#ffffff" stroke="#1a56c4" stroke-width="1.8"/>
+  <text x="434" y="172" font-size="14" fill="#1a56c4" font-style="italic">R2</text>
+  <line x1="405" y1="209" x2="405" y2="260" stroke="#333333" stroke-width="1.6"/>
+
+  <!-- 底边连线与输出端子 -->
+  <line x1="110" y1="260" x2="405" y2="260" stroke="#333333" stroke-width="1.6"/>
+  <circle cx="405" cy="70" r="3.6" fill="#ffffff" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="405" cy="260" r="3.6" fill="#ffffff" stroke="#333333" stroke-width="1.4"/>
+
+  <!-- ur / uc -->
+  <line x1="60" y1="118" x2="60" y2="212" stroke="#d62728" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <text x="36" y="170" font-size="16" fill="#d62728" font-style="italic" text-anchor="middle">ur</text>
+  <line x1="470" y1="118" x2="470" y2="212" stroke="#d62728" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <text x="496" y="170" font-size="16" fill="#d62728" font-style="italic" text-anchor="middle">uc</text>
+
+  <text x="310" y="312" font-size="13" fill="#666666" text-anchor="middle">上方支路为 R1∥C 的并联阻抗，uc 取自 R2 两端：低频衰减 1/a、高频趋于直通</text>
+</svg>

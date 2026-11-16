@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect width="900" height="700" fill="#ffffff"/>
+  <defs>
+    <marker id="e1" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+  </defs>
+
+  <!-- 竖直参考线：两个零点转折 -->
+  <line x1="262.9" y1="150" x2="262.9" y2="620" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="521.7" y1="150" x2="521.7" y2="620" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- ===== 幅频面板 ===== -->
+  <line x1="70" y1="320" x2="70" y2="60" stroke="#333333" stroke-width="1.3" marker-end="url(#e1)"/>
+  <text x="26" y="64" font-size="14" fill="#333333">L / dB</text>
+  <line x1="70" y1="300" x2="860" y2="300" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="7 5"/>
+  <text x="64" y="304" font-size="13" fill="#666666" text-anchor="end">0</text>
+  <text x="64" y="244" font-size="13" fill="#666666" text-anchor="end">+20</text>
+
+  <polyline points="80,239.5 158.3,256.1 204,264.6 262.9,272.8 299.7,276.3 340,278.5 385.8,279.5 418.3,279.2 464.1,277.6 521.7,272.8 559.7,267.7 600,260.9 645.8,251.9 678.2,245 724,234.9 781.9,221.8 818.9,213.1 860,203.9" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+  <text x="140" y="286" font-size="12" fill="#1a56c4" transform="rotate(12,140,286)">-20 dB/dec</text>
+  <text x="790" y="198" font-size="12" fill="#1a56c4" transform="rotate(-12.9,790,198)">+20 dB/dec</text>
+  <text x="350" y="262" font-size="12.5" fill="#666666">平台段（0 dB/dec）</text>
+  <text x="600" y="120" font-size="12" fill="#999999">+20 lg KI：整条曲线上下平移</text>
+
+  <!-- ===== 相频面板 ===== -->
+  <line x1="70" y1="630" x2="70" y2="398" stroke="#333333" stroke-width="1.3" marker-end="url(#e1)"/>
+  <text x="26" y="378" font-size="14" fill="#333333">φ / °</text>
+  <line x1="70" y1="415" x2="860" y2="415" stroke="#d9dde3" stroke-width="1" stroke-dasharray="6 5"/>
+  <line x1="70" y1="505" x2="860" y2="505" stroke="#d9dde3" stroke-width="1" stroke-dasharray="6 5"/>
+  <line x1="70" y1="595" x2="860" y2="595" stroke="#d9dde3" stroke-width="1" stroke-dasharray="6 5"/>
+  <text x="64" y="419" font-size="12.5" fill="#666666" text-anchor="end">+90°</text>
+  <text x="64" y="509" font-size="12.5" fill="#666666" text-anchor="end">0°</text>
+  <text x="64" y="599" font-size="12.5" fill="#666666" text-anchor="end">-90°</text>
+
+  <polyline points="80,582.5 158.3,570.9 204,560.6 262.9,544.3 299.7,532.6 340,520.3 385.8,506.7 418.3,497.2 464.1,483.5 521.7,465.7 559.7,454.6 600,444.4 645.8,435.3 678.2,430.5 724,425.4 781.9,421.3 818.9,419.5 860,418.1" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+  <text x="110" y="460" font-size="11.5" fill="#999999">两个零点把相位从 -90°（积分）一路抬向 +90°</text>
+
+  <!-- 横轴 -->
+  <line x1="70" y1="630" x2="860" y2="630" stroke="#333333" stroke-width="1.3" marker-end="url(#e1)"/>
+  <text x="866" y="636" font-size="15" font-style="italic" fill="#333333">ω</text>
+  <text x="80" y="646" font-size="12" fill="#999999" text-anchor="middle">0.1</text>
+  <text x="340" y="646" font-size="12" fill="#999999" text-anchor="middle">1</text>
+  <text x="600" y="646" font-size="12" fill="#999999" text-anchor="middle">10</text>
+  <text x="860" y="646" font-size="12" fill="#999999" text-anchor="middle">100</text>
+  <text x="262.9" y="664" font-size="12.5" fill="#333333" text-anchor="middle">1/T1</text>
+  <text x="521.7" y="664" font-size="12.5" fill="#333333" text-anchor="middle">1/T2</text>
+  <text x="450" y="686" font-size="12" fill="#999999">示例：T1 = 2 s、T2 = 0.2 s（两个零点 0.5、5 rad/s；平台高度 ≈ 20lgT1）</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect width="900" height="720" fill="#ffffff"/>
+  <defs>
+    <marker id="bD" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+    <marker id="bD2" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+    <marker id="bR2" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#d62728"/></marker>
+  </defs>
+
+  <!-- 竖直参考线 -->
+  <line x1="260" y1="150" x2="260" y2="660" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="450" y1="150" x2="450" y2="660" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="640" y1="150" x2="640" y2="660" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- ===== 幅频面板 ===== -->
+  <line x1="130" y1="320" x2="130" y2="60" stroke="#333333" stroke-width="1.3" marker-end="url(#bD)"/>
+  <text x="40" y="66" font-size="14" fill="#333333">L / dB</text>
+  <line x1="130" y1="190" x2="800" y2="190" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="7 5"/>
+  <line x1="122" y1="190" x2="138" y2="190" stroke="#666666" stroke-width="1.1"/>
+  <line x1="122" y1="300" x2="138" y2="300" stroke="#666666" stroke-width="1.1"/>
+  <text x="116" y="194" font-size="12.5" fill="#666666" text-anchor="end">0</text>
+  <text x="116" y="304" font-size="12.5" fill="#666666" text-anchor="end">-20</text>
+
+  <polyline points="146,190 260,190 640,300 754,300" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="700" y1="190" x2="700" y2="300" stroke="#333333" stroke-width="1" marker-end="url(#bD2)" marker-start="url(#bD2)"/>
+  <text x="712" y="250" font-size="13" fill="#333333">20 lg b = -20 dB（b = 0.1）</text>
+  <text x="398" y="262" font-size="12" fill="#1a56c4" transform="rotate(16.2,398,262)">-20 dB/dec</text>
+  <text x="150" y="244" font-size="12" fill="#999999">示例：b = 0.1</text>
+
+  <!-- ===== 相频面板 ===== -->
+  <line x1="130" y1="672" x2="130" y2="340" stroke="#333333" stroke-width="1.3" marker-end="url(#bD)"/>
+  <text x="40" y="348" font-size="14" fill="#333333">φ / °</text>
+  <line x1="130" y1="352" x2="800" y2="352" stroke="#d9dde3" stroke-width="1" stroke-dasharray="6 5"/>
+  <line x1="130" y1="505" x2="800" y2="505" stroke="#d9dde3" stroke-width="1" stroke-dasharray="6 5"/>
+  <line x1="130" y1="658" x2="800" y2="658" stroke="#d9dde3" stroke-width="1" stroke-dasharray="6 5"/>
+  <text x="116" y="356" font-size="12.5" fill="#666666" text-anchor="end">+90°</text>
+  <text x="116" y="509" font-size="12.5" fill="#666666" text-anchor="end">0°</text>
+  <text x="116" y="662" font-size="12.5" fill="#666666" text-anchor="end">-90°</text>
+
+  <!-- 两个 arctan 分量（细线） -->
+  <polyline points="146,500.1 260,495.3 450,475.2 640,428.5 754,397.2" fill="none" stroke="#e377c2" stroke-width="1.6"/>
+  <polyline points="146,550.2 260,581.5 450,628.2 640,648.3 754,653.1" fill="none" stroke="#e377c2" stroke-width="1.6"/>
+  <!-- 净相位（红） -->
+  <polyline points="146,545.3 260,571.8 327,586.2 374,593.6 450,598.3 526,593.6 640,571.8 707,555.8 754,545.3" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="450" cy="598.3" r="4" fill="#ffffff" stroke="#d62728" stroke-width="2"/>
+  <line x1="470" y1="505" x2="470" y2="594" stroke="#d62728" stroke-width="1.2" marker-end="url(#bR2)" marker-start="url(#bR2)"/>
+  <text x="482" y="560" font-size="13" fill="#d62728">φm ≈ -54.9°</text>
+
+  <!-- 横轴与波长标注 -->
+  <line x1="130" y1="670" x2="800" y2="670" stroke="#333333" stroke-width="1.3" marker-end="url(#bD)"/>
+  <text x="806" y="676" font-size="15" font-style="italic" fill="#333333">ω</text>
+  <text x="260" y="690" font-size="13" fill="#333333" text-anchor="middle">1/T</text>
+  <text x="450" y="690" font-size="13" fill="#d62728" text-anchor="middle">ωm = 1/(√bT)</text>
+  <text x="640" y="690" font-size="13" fill="#333333" text-anchor="middle">1/(bT)</text>
+</svg>

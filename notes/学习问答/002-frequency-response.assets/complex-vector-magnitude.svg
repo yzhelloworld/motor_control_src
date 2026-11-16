@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340" font-family="'Segoe UI','Microsoft YaHei',Arial,sans-serif">
+  <rect width="560" height="340" fill="#ffffff"/>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,3 L0,6 Z" fill="#d62728"/></marker>
+  </defs>
+
+  <text x="30" y="36" font-size="19" font-weight="700" fill="#1f2937">1+jx 的模：直角三角形的斜边</text>
+  <text x="30" y="60" font-size="13" fill="#64748b">横坐标 1，纵坐标 x；斜边长度就是 |1+jx|</text>
+
+  <!-- axes -->
+  <line x1="100" y1="270" x2="510" y2="270" stroke="#333333" stroke-width="1.3" marker-end="url(#a)"/>
+  <line x1="100" y1="270" x2="100" y2="70" stroke="#333333" stroke-width="1.3" marker-end="url(#a)"/>
+  <text x="516" y="274" font-size="13" fill="#333333">Re</text>
+  <text x="108" y="70" font-size="13" fill="#333333">Im</text>
+
+  <!-- triangle -->
+  <line x1="100" y1="270" x2="420" y2="270" stroke="#1a56c4" stroke-width="2.2"/>
+  <line x1="420" y1="270" x2="420" y2="110" stroke="#1a56c4" stroke-width="2.2"/>
+  <line x1="100" y1="270" x2="420" y2="110" stroke="#d62728" stroke-width="3" marker-end="url(#r)"/>
+  <rect x="402" y="252" width="18" height="18" fill="none" stroke="#64748b" stroke-width="1.4"/>
+  <circle cx="420" cy="110" r="4" fill="#d62728"/>
+
+  <!-- labels -->
+  <text x="250" y="292" font-size="14" fill="#1a56c4" text-anchor="middle">1</text>
+  <text x="434" y="194" font-size="14" fill="#1a56c4">x</text>
+  <text x="232" y="166" font-size="14" fill="#d62728" transform="rotate(-27 232 166)">&#8730;(1+x&#178;)</text>
+  <text x="434" y="104" font-size="13" fill="#d62728">1+jx</text>
+  <text x="92" y="286" font-size="12" fill="#64748b" text-anchor="end">0</text>
+
+  <text x="30" y="316" font-size="15" fill="#1f2937">|G| = 1 / |1+jx| = 1 / &#8730;(1+x&#178;)</text>
+</svg>

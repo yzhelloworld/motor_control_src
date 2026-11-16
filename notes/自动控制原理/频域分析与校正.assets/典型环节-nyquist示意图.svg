@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect width="900" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="mD" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+    <marker id="mR" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#d62728"/></marker>
+    <marker id="mB" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#1a56c4"/></marker>
+    <marker id="mO" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#ff7f0e"/></marker>
+    <marker id="mP" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#9467bd"/></marker>
+  </defs>
+
+  <!-- 坐标轴 -->
+  <line x1="80" y1="260" x2="852" y2="260" stroke="#333333" stroke-width="1.4" marker-end="url(#mD)"/>
+  <line x1="430" y1="492" x2="430" y2="40" stroke="#333333" stroke-width="1.4" marker-end="url(#mD)"/>
+  <text x="856" y="282" font-size="15" font-style="italic" fill="#333333">Re</text>
+  <text x="442" y="36" font-size="15" font-style="italic" fill="#333333">Im</text>
+  <text x="416" y="284" font-size="13" fill="#333333">0</text>
+  <line x1="610" y1="254" x2="610" y2="266" stroke="#999999" stroke-width="1.2"/>
+  <line x1="250" y1="254" x2="250" y2="266" stroke="#999999" stroke-width="1.2"/>
+  <text x="610" y="286" font-size="13" fill="#666666" text-anchor="middle">1</text>
+  <text x="250" y="286" font-size="13" fill="#666666" text-anchor="middle">-1</text>
+
+  <!-- 比例：点 (K, 0) -->
+  <circle cx="700" cy="260" r="6.5" fill="#2ca02c"/>
+  <text x="700" y="234" font-size="13.5" fill="#2ca02c" text-anchor="middle">比例：点（K, 0）</text>
+
+  <!-- 微分：正虚轴射线 -->
+  <line x1="430" y1="258" x2="430" y2="70" stroke="#d62728" stroke-width="3" marker-end="url(#mR)"/>
+  <text x="444" y="92" font-size="13.5" fill="#d62728">微分 jω（正虚轴射线，ω: 0→∞）</text>
+
+  <!-- 积分：负虚轴射线（ω: 0→∞ 逼近原点） -->
+  <line x1="430" y1="468" x2="430" y2="266" stroke="#1a56c4" stroke-width="3" marker-end="url(#mB)"/>
+  <text x="444" y="440" font-size="13.5" fill="#1a56c4">积分 1/(jω)（负虚轴射线）</text>
+
+  <!-- 惯性半圆（右：稳定；左：不稳定） -->
+  <path d="M 610,260 A 90,90 0 0 1 430,260" fill="none" stroke="#ff7f0e" stroke-width="3"/>
+  <path d="M 250,260 A 90,90 0 0 0 430,260" fill="none" stroke="#9467bd" stroke-width="3"/>
+  <line x1="549" y1="350" x2="523" y2="350" stroke="#ff7f0e" stroke-width="2.4" marker-end="url(#mO)"/>
+  <line x1="311" y1="350" x2="337" y2="350" stroke="#9467bd" stroke-width="2.4" marker-end="url(#mP)"/>
+
+  <!-- 端点与 ω 标注 -->
+  <circle cx="610" cy="260" r="3.5" fill="#ffffff" stroke="#ff7f0e" stroke-width="2"/>
+  <circle cx="250" cy="260" r="3.5" fill="#ffffff" stroke="#9467bd" stroke-width="2"/>
+  <circle cx="430" cy="260" r="3" fill="#333333"/>
+  <text x="632" y="248" font-size="12.5" fill="#ff7f0e">ω=0</text>
+  <text x="228" y="248" font-size="12.5" fill="#9467bd" text-anchor="end">ω=0</text>
+  <text x="440" y="298" font-size="12.5" fill="#666666">ω=∞</text>
+
+  <!-- 半圆标注 -->
+  <text x="540" y="384" font-size="13" fill="#ff7f0e" text-anchor="middle">1/(1+jωT)（左半平面极点）</text>
+  <text x="300" y="384" font-size="13" fill="#9467bd" text-anchor="middle">1/(-1+jωT)（右半平面极点）</text>
+</svg>

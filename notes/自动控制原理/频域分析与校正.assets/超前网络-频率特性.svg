@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="'Segoe UI', 'Microsoft YaHei', Arial, sans-serif">
+  <rect x="0" y="0" width="900" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="arrD" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#333333"/>
+    </marker>
+    <marker id="arrDs" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#333333"/>
+    </marker>
+    <marker id="arrRs" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#d62728"/>
+    </marker>
+  </defs>
+
+  <!-- 竖直参考线（两个转折频率与 ωm） -->
+  <line x1="260" y1="58" x2="260" y2="505" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="450" y1="58" x2="450" y2="505" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="640" y1="58" x2="640" y2="505" stroke="#c8ccd2" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- ===== 幅频面板 ===== -->
+  <line x1="130" y1="250" x2="130" y2="58" stroke="#333333" stroke-width="1.3" marker-end="url(#arrD)"/>
+  <text x="46" y="66" font-size="14" fill="#333333">L(ω) / dB</text>
+  <text x="140" y="70" font-size="12" fill="#999999">示例：a = 10（lgω 轴上 1/(aT) 与 1/T 相距 1 个十倍频程）</text>
+
+  <!-- 0 dB 基准与 10 lg a、20 lg a -->
+  <line x1="130" y1="190" x2="800" y2="190" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="7 5"/>
+  <text x="124" y="195" font-size="13" fill="#666666" text-anchor="end">0 dB</text>
+  <line x1="260" y1="135" x2="700" y2="135" stroke="#1a56c4" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="300" y="127" font-size="13" fill="#1a56c4">10 lg a</text>
+  <circle cx="450" cy="135" r="4" fill="#ffffff" stroke="#1a56c4" stroke-width="2"/>
+  <line x1="700" y1="190" x2="700" y2="80" stroke="#333333" stroke-width="1" marker-end="url(#arrDs)" marker-start="url(#arrDs)"/>
+  <text x="712" y="130" font-size="13" fill="#333333">20 lg a</text>
+
+  <!-- 幅频渐近线 -->
+  <polyline points="146,190 260,190 640,80 780,80" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="404" y="168" font-size="13" fill="#1a56c4" text-anchor="middle" transform="rotate(-16.2,404,168)">+20 dB/dec</text>
+  <text x="146" y="228" font-size="12" fill="#666666">标称形式 a·Gc(jω)：低频 0 dB、高频 20 lg a，中间的斜线段斜率 +20 dB/dec</text>
+
+  <!-- ===== 相频面板 ===== -->
+  <line x1="130" y1="505" x2="800" y2="505" stroke="#333333" stroke-width="1.3" marker-end="url(#arrD)"/>
+  <text x="806" y="511" font-size="15" font-style="italic" fill="#333333">ω</text>
+  <text x="46" y="362" font-size="14" fill="#333333">φ / °</text>
+  <line x1="130" y1="352" x2="760" y2="352" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="7 5"/>
+  <text x="124" y="357" font-size="13" fill="#666666" text-anchor="end">90°</text>
+  <text x="124" y="510" font-size="13" fill="#666666" text-anchor="end">0°</text>
+
+  <!-- 相频曲线（关于 ωm 对称） -->
+  <polyline points="146,464.7 260,438.2 327,423.8 374,416.4 450,411.7 526,416.4 640,438.2 707,454.2 754,464.7"
+            fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="450" cy="411.7" r="4" fill="#ffffff" stroke="#d62728" stroke-width="2"/>
+  <line x1="450" y1="505" x2="450" y2="411.7" stroke="#d62728" stroke-width="1.2" marker-end="url(#arrRs)" marker-start="url(#arrRs)"/>
+  <text x="462" y="470" font-size="13" fill="#d62728">φm ≈ 54.9°（a = 10）</text>
+
+  <!-- 横轴与刻度 -->
+  <text x="260" y="525" font-size="13" fill="#333333" text-anchor="middle">1/(aT)</text>
+  <text x="450" y="525" font-size="13" fill="#d62728" text-anchor="middle">ωm = 1/(√aT)</text>
+  <text x="640" y="525" font-size="13" fill="#333333" text-anchor="middle">1/T</text>
+  <text x="146" y="545" font-size="11" fill="#999999" text-anchor="middle">0.5</text>
+  <text x="374" y="545" font-size="11" fill="#999999" text-anchor="middle">2</text>
+  <text x="526" y="545" font-size="11" fill="#999999" text-anchor="middle">5</text>
+  <text x="754" y="545" font-size="11" fill="#999999" text-anchor="middle">20</text>
+</svg>
