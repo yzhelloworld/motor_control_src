@@ -1,6 +1,6 @@
 # 一、BEMF 反电动势采集电路详细分析
 
-![image-20260719172721268](assets/image-20260719172721268.png)
+![ATK-BEMF采样电路](assets/ATK-BEMF采样电路.png)
 
 > 本分析针对原理图中标注为"电压&电流采集"的 U4B 运放电路模块。该电路的输出信号 `BEMF_U` 连接至 **STM32F407 的 ADC3_IN7 引脚**，用于无感 BLDC/PMSM 控制中的反电动势（BEMF, Back Electromotive Force）检测。
 
@@ -546,7 +546,7 @@ ADC_RegularChannelConfig(ADC3, ADC_Channel_7, 1, ADC_SampleTime_84Cycles);
 
 # 二、电流采样运放电路（U4A）详细分析
 
-![](assets/image-20260719180929058.png)
+![ATK-电流采样运放电路](assets/ATK-电流采样运放电路.png)
 
 > 本分析针对原理图中 U4A（TP2412-VR）运放构成的 U 相电流采样调理电路。输入信号 `I-V_U`（U 相采样电阻电压），输出信号 `AMP_IU` 连接至 **STM32F407IGT6 的 ADC12_IN8 引脚**，用于 FOC 矢量控制中的相电流实时检测。
 
@@ -1257,7 +1257,7 @@ ADC_MultiModeConfig(&multimode);
 
 # 三、半桥功率级电路详细分析
 
-![image-20260719183720875](assets/image-20260719183720875.png)
+![ATK-半桥功率级电路](assets/ATK-半桥功率级电路.png)
 
 > 本分析针对原理图中 U 相半桥功率级电路。该电路由 **TLP2355 光耦隔离 + IR2110SPBF 栅极驱动器 + IRFS3607PBF N-MOSFET** 构成，采样电阻 R17=20mΩ，并通过电阻分压网络输出 DIV_U 信号用于 BEMF 检测。
 
@@ -1611,7 +1611,7 @@ flowchart LR
 
 # 四、参考电压电路详细分析
 
-![image-20260719184518153](assets/image-20260719184518153.png)
+![ATK-参考电压电路](assets/ATK-参考电压电路.png)
 
 > 本分析针对原理图中的参考电压生成电路。该电路使用两颗并联型精密电压基准芯片 **ME432AXG** 和 **ME431AXG**，从 VCC3.3 分别产生 **VCC1.25（1.25V）** 和 **VCC2.5（2.5V）** 两路低噪声参考电压，为运放偏置和 ADC 比较器提供精准的电压基准。
 
