@@ -164,12 +164,17 @@ notes/
 4. **只有一个文档的主题**：主题目录可直接作为文档目录，例如 `现代控制/`；单篇主题也可以直接放在根目录，例如 `mc_foc_调试分析报告.md`。
 5. **正文引用图片**统一用相对路径：`![](assets/xxx.png)`；不要用 Obsidian 的 `![[xxx.png]]`，否则 GitHub 等渲染器无法显示。
 6. **图片命名**使用语义化名称，避免 `Pasted image ...` 和空格（可用 `-` 连接）。
-7. 移动或重命名文档后运行链接检查：
+7. 移动、新增或删除文档后，运行一键刷新：
+   ```powershell
+   python .\notes\refresh_index.py          # 重建目录树和索引，并自动运行 check-links.py
+   python .\notes\refresh_index.py --no-check
+   ```
+   脚本只替换 README 中 `<!-- AUTO-INDEX:START -->` 与 `<!-- AUTO-INDEX:END -->` 之间的内容，手工写的说明不会丢；表格里已有的“内容”描述会优先保留。
+8. 单独检查链接：
    ```powershell
    python .\notes\check-links.py
    python .\notes\check-links.py --unused   # 额外列出 assets/ 中未被引用的文件
    ```
-   并同步更新本 README 的索引。
 
 ## 待补图片
 
