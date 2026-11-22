@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+<title>零点同向一圈、极点反向一圈</title>
+<desc>s 绕零点一圈，F=s-a 绕原点同向一圈；s 绕极点一圈，F=1/(s-p) 绕原点反向一圈。</desc>
+<style>
+  text { font-family: "Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif; fill:#263238; }
+  .title { font-size:22px; font-weight:600; }
+  .sub { font-size:14px; fill:#546e7a; }
+  .ptitle { font-size:16px; font-weight:600; }
+  .lbl { font-size:15px; }
+  .small { font-size:13px; fill:#607d8b; }
+  .axis { stroke:#263238; stroke-width:1.5; }
+</style>
+<rect x="0" y="0" width="900" height="560" fill="#ffffff"/>
+<text x="450.0" y="30" text-anchor="middle" class="title">零点同向一圈，极点反向一圈</text>
+<text x="450.0" y="52" text-anchor="middle" class="sub">s 绕一圈，F(s) 也在另一张平面上绕原点转；零点同向，极点反向</text>
+<text x="210" y="90" text-anchor="middle" class="ptitle">s 平面：绕零点 a 一圈</text>
+<line x1="162" y1="200" x2="258" y2="200" class="axis"/>
+<line x1="210" y1="152" x2="210" y2="248" class="axis"/>
+<text x="290" y="205" class="small">Re</text>
+<circle cx="210" cy="200" r="7" fill="#fff" stroke="#1e88e5" stroke-width="2.4"/>
+<circle cx="210" cy="200" r="68" fill="none" stroke="#1e88e5" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="200,132 214,126 214,138" fill="#1e88e5"/>
+<text x="220" y="195" class="small">a</text>
+<text x="210" y="305" text-anchor="middle" class="small">路径逆时针</text>
+<text x="660" y="90" text-anchor="middle" class="ptitle">F 平面：F=s−a 绕原点</text>
+<line x1="612" y1="200" x2="708" y2="200" class="axis"/>
+<line x1="660" y1="152" x2="660" y2="248" class="axis"/>
+<text x="740" y="205" class="small">Re</text>
+<circle cx="660" cy="200" r="5" fill="#263238"/>
+<circle cx="660" cy="200" r="68" fill="none" stroke="#1e88e5" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="650,132 664,126 664,138" fill="#1e88e5"/>
+<text x="670" y="195" class="small">0</text>
+<text x="660" y="305" text-anchor="middle" class="small">同向一圈（+1）</text>
+<text x="210" y="332" text-anchor="middle" class="ptitle">s 平面：绕极点 p 一圈</text>
+<line x1="162" y1="440" x2="258" y2="440" class="axis"/>
+<line x1="210" y1="392" x2="210" y2="488" class="axis"/>
+<text x="290" y="445" class="small">Re</text>
+<line x1="203" y1="433" x2="217" y2="447" stroke="#e53935" stroke-width="3"/>
+<line x1="203" y1="447" x2="217" y2="433" stroke="#e53935" stroke-width="3"/>
+<circle cx="210" cy="440" r="68" fill="none" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="200,372 214,366 214,378" fill="#e53935"/>
+<text x="220" y="435" class="small">p</text>
+<text x="210" y="540" text-anchor="middle" class="small">路径逆时针</text>
+<text x="660" y="332" text-anchor="middle" class="ptitle">F 平面：F=1/(s−p) 绕原点</text>
+<line x1="612" y1="440" x2="708" y2="440" class="axis"/>
+<line x1="660" y1="392" x2="660" y2="488" class="axis"/>
+<text x="740" y="445" class="small">Re</text>
+<circle cx="660" cy="440" r="5" fill="#263238"/>
+<circle cx="660" cy="440" r="68" fill="none" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="670,372 656,366 656,378" fill="#e53935"/>
+<text x="670" y="435" class="small">0</text>
+<text x="660" y="540" text-anchor="middle" class="small">反向一圈（−1）</text>
+<line x1="400" y1="200" x2="470" y2="200" stroke="#263238" stroke-width="1.5"/>
+<polygon points="470,200 460,195 460,205" fill="#263238"/>
+<text x="435" y="188" text-anchor="middle" class="small">F(s)</text>
+<line x1="400" y1="440" x2="470" y2="440" stroke="#263238" stroke-width="1.5"/>
+<polygon points="470,440 460,435 460,445" fill="#263238"/>
+<text x="435" y="428" text-anchor="middle" class="small">F(s)</text>
+</svg>
