@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" font-family="'Segoe UI','Microsoft YaHei',Arial,sans-serif">
+  <rect width="900" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" fill="#333333"/></marker>
+  </defs>
+  <text x="20" y="28" font-size="20" font-weight="700" fill="#1f2937">③ 相角交界频率 &#969;g：&#8736;G = -180&#176;</text>
+  <text x="20" y="48" font-size="13.5" fill="#64748b">Nyquist：曲线与负实轴交点；Bode：相频穿越 -180&#176;</text>
+
+  <text x="30" y="64" font-size="14" font-weight="700" fill="#1a56c4">Nyquist 图</text>
+  <line x1="60" y1="170" x2="430" y2="170" stroke="#333333" stroke-width="1.2" marker-end="url(#a)"/>
+  <line x1="330" y1="255" x2="330" y2="65" stroke="#333333" stroke-width="1.2" marker-end="url(#a)"/>
+  <text x="434" y="174" font-size="13.5" fill="#333333">Re</text>
+  <text x="338" y="66" font-size="13.5" fill="#333333">Im</text>
+  <text x="330" y="187" font-size="12.5" fill="#666666" text-anchor="middle">0</text>
+  <line x1="240" y1="165" x2="240" y2="175" stroke="#666666" stroke-width="1"/>
+  <text x="240" y="158" font-size="12.5" fill="#666666" text-anchor="middle">-1</text>
+  <circle cx="330" cy="170" r="90" fill="none" stroke="#1a56c4" stroke-width="1.4" stroke-dasharray="6,5"/>
+  <path d="M330,250 C305,235 275,220 250,195 C238,182 245,172 275,170 L300,170 C315,170 325,164 330,158" fill="none" stroke="#d62728" stroke-width="2.6"/>
+  <circle cx="300" cy="170" r="5" fill="#d62728"/>
+  <text x="286" y="158" font-size="13.5" fill="#d62728">&#969;g</text>
+  <line x1="240" y1="170" x2="420" y2="170" stroke="#1a56c4" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <text x="480" y="64" font-size="14" font-weight="700" fill="#1a56c4">Bode 图</text>
+  <line x1="500" y1="230" x2="870" y2="230" stroke="#333333" stroke-width="1.2" marker-end="url(#a)"/>
+  <line x1="500" y1="230" x2="500" y2="70" stroke="#333333" stroke-width="1.2" marker-end="url(#a)"/>
+  <text x="872" y="234" font-size="13.5" fill="#333333">&#969;</text>
+  <text x="505" y="88" font-size="13.5" fill="#333333">&#966; (&#176;)</text>
+  <line x1="500" y1="105" x2="860" y2="105" stroke="#999999" stroke-width="1" stroke-dasharray="5,4"/>
+  <line x1="500" y1="180" x2="860" y2="180" stroke="#999999" stroke-width="1" stroke-dasharray="5,4"/>
+  <line x1="500" y1="230" x2="860" y2="230" stroke="#999999" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="492" y="109" font-size="12.5" fill="#666666" text-anchor="end">-90</text>
+  <text x="492" y="184" font-size="12.5" fill="#666666" text-anchor="end">-180</text>
+  <text x="492" y="234" font-size="12.5" fill="#666666" text-anchor="end">-270</text>
+  <path d="M500,110 C580,112 620,125 650,145 S780,205 860,222" fill="none" stroke="#d62728" stroke-width="2.6"/>
+  <circle cx="720" cy="180" r="5" fill="#d62728"/>
+  <line x1="720" y1="230" x2="720" y2="180" stroke="#d62728" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="725" y="208" font-size="13.5" fill="#d62728">&#969;g</text>
+  <text x="560" y="252" font-size="12.5" fill="#666666" text-anchor="middle">0.1</text>
+  <text x="650" y="252" font-size="12.5" fill="#666666" text-anchor="middle">1</text>
+  <text x="740" y="252" font-size="12.5" fill="#666666" text-anchor="middle">10</text>
+  <text x="840" y="252" font-size="12.5" fill="#666666" text-anchor="middle">100</text>
+</svg>
