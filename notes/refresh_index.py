@@ -58,6 +58,7 @@ ROOT_PATTERNS = [
     (re.compile(r"学习路线|学习开发方案"), "学习路线"),
     (re.compile(r"^mc_foc_"), "调试记录"),
     (re.compile(r"^Git"), "工具与环境"),
+    (re.compile(r"^Python"), "工具与环境"),
 ]
 
 CHAPTER_RE = re.compile(r"^第(\d+)章-(.+)\.md$")

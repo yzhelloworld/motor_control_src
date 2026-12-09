@@ -12,6 +12,11 @@ notes/
 ├─ Git访问GitHub连接被重置的排查与解决.md
 ├─ PCB四层板系统学习路线_AD25.md
 ├─ PMSM无刷电机FOC驱动板半年学习开发方案_合并版.md
+├─ Python电机控制仿真_从零搭建与离线开发参考.md
+├─ Python电机控制仿真_逐步骤操作手册.md
+├─ Python电机控制仿真实战教程.md
+├─ Python电机控制系统仿真方案.md
+├─ Python语法与编程方法_面向电机控制仿真.md
 ├─ mc_foc_调试分析报告.md
 ├─ 电机驱动板从零学习制作路线.md
 ├─ 观测器学习路线.md
@@ -143,6 +148,11 @@ notes/
 | 文档 | 内容 |
 |---|---|
 | [`Git访问GitHub连接被重置的排查与解决.md`](Git访问GitHub连接被重置的排查与解决.md) | Git 不读系统代理导致 `git clone` 连接被重置的排查过程与三种解决方案 |
+| [`Python电机控制仿真_从零搭建与离线开发参考.md`](Python电机控制仿真_从零搭建与离线开发参考.md) | 脱离 AI 的离线参考：环境安装、代码开发顺序、已遇问题、离线 wheel/VSIX 准备、无 AI 排错 |
+| [`Python电机控制仿真_逐步骤操作手册.md`](Python电机控制仿真_逐步骤操作手册.md) | 配套 sim_tutorial 的逐 Lab 操作手册：命令、文件、预期输出、验收与排错 |
+| [`Python电机控制仿真实战教程.md`](Python电机控制仿真实战教程.md) | 面向 C 程序员：从环境搭建、Python 最小知识到 RL/PMSM/有感 FOC/SMO 无感的逐步实现教程 |
+| [`Python电机控制系统仿真方案.md`](Python电机控制系统仿真方案.md) | Windows + VS Code + Python 的 PMSM/BLDC FOC、观测器与自动化验证平台方案 |
+| [`Python语法与编程方法_面向电机控制仿真.md`](Python语法与编程方法_面向电机控制仿真.md) | C 程序员视角的 Python 语法：只讲当前 sim_tutorial 用到的语法、NumPy、Matplotlib、pytest 和代码逐文件讲解 |
 
 ### 其他
 
