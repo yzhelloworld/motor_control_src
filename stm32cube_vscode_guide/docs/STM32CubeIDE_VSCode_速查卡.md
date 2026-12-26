@@ -138,3 +138,27 @@ cube-cmake --preset Debug; cube-cmake --build --preset Debug
 5. 空载闭环：RUN 后观察 `g_dbg_speed ≈ 1000 rpm`、`g_dbg_iq_ref` 在 ±3 A 内；异常立即停止/断电。
 6. 过流/不转/反转：查 COMP1 阈值、电流零点、相序、Hall 相位补偿 220°、按钮/中断。
 7. 低速异常：TIM4 16 位溢出下限约 244 rpm（2 对极）；参考转速建议 ≥1000 rpm。
+
+## 10. 修改代码后的完整流程（编译 → 可执行文件 → 烧录 → 验证）
+
+> 详细版见主手册 **7.8 节**；工程内清单见 `example/STM32G4_FOC_SpeedLoop/README.md` 第 6 章。
+
+1. **修改代码**：`User/Inc/*.h` 或 `main.c`/`stm32g4xx_it.c` 的 USER CODE 区；外设改动在 CubeMX 改 `.ioc` 后重新生成。
+2. **编译**：VS Code 选 `Debug`/`Release` 预设 → 生成（`F7`）；或运行 `tools/verify_example.ps1` 离线检查，成功输出 `ALL CHECKS PASSED`，产物为 `build/<Preset>/STM32G4_FOC_SpeedLoop.elf`。
+3. **生成 HEX/BIN（可选，脱机烧录用）**：
+   ```powershell
+   $gcc = "$env:LOCALAPPDATA\stm32cube\bundles\gnu-tools-for-stm32\14.3.1+st.2\bin"
+   & "$gcc\arm-none-eabi-objcopy.exe" -O ihex   build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.hex
+   & "$gcc\arm-none-eabi-objcopy.exe" -O binary build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.bin
+   ```
+   `.bin` 烧录必须指定起始地址 `0x08000000`；`.elf`/`.hex` 自带地址可直接烧录。
+4. **烧录**：
+   - **F5（推荐）**：ST-Link 接 SWD → 选择 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)` → `F5`，自动 `preBuild` 构建 → 烧录 ELF → 停在 `main` → 再按 `F5` 运行。
+   - **CubeProgrammer CLI（Release）**：
+     ```powershell
+     $prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Programmer_CLI.exe"
+     & $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.elf -v -rst
+     ```
+   - **GUI**：ST-LINK + SWD → Connect → 选择 ELF/HEX（BIN 填 `0x08000000`）→ Verify + Run after programming → Start Programming。
+5. **验证**：先限流电源、空载/不接电机；Live Watch 看 `g_dbg_cl_state` 0→1→2→3、`g_currsense.*_offset≈2048`、`g_dbg_v_bus`、Hall 手转角度；按 Button3 启动后 `g_dbg_speed≈1000 rpm`、`g_dbg_iq_ref` 在 ±3 A 内；再按停止 400 ms 回 IDLE。异常立即停止/断电并查主手册 9.7 节。
+6. **提交**：确认 `tools/verify_example.ps1` 通过，`git status` 不包含 `build/`，提交源码与配置；发布固件从 `build/Release/` 归档。

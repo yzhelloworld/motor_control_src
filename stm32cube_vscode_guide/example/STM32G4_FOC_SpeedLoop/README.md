@@ -224,7 +224,139 @@ cube-cmake --build --preset Debug
 
 > 当前环境未连接 ST-Link 与电机板：上板调试与电机旋转尚未执行；安全上电顺序见手册第 10.10 节。
 
-## 6. 修改代码时的约定（防止 CubeMX 重新生成覆盖）
+## 6. 修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证
+
+> 完整版见主手册 **7.8 节**。本节给出一页式工程内操作清单。
+
+### 6.1 修改代码（开发）
+
+- 算法/参数：`User/Inc/*.h`（`math_utils.h`、`pi_controller.h`、`foc_transforms.h`、`svpwm.h`、`hall_sensor.h`、`current_sense.h`、`motor_driver.h`、`speed_loop.h`、`current_loop.h`）。
+- 应用/回调/任务：`Core/Src/main.c`、`Core/Src/stm32g4xx_it.c` 的 `USER CODE BEGIN/END` 区。
+- 外设/引脚/时钟/NVIC：在 CubeMX 中修改 `STM32G4_FOC_SpeedLoop.ioc` 后 `GENERATE CODE`，检查 USER CODE 保留。
+- 新增 `.c`：放 `User/Src/`，并在根 `CMakeLists.txt` 的 `target_sources()` 加入。
+- 不要改：USER CODE 区外的生成代码、`cmake/stm32cubemx/CMakeLists.txt`、`Drivers/`、启动文件/链接脚本。
+
+### 6.2 编译（得到 Debug/Release ELF）
+
+**VS Code 图形界面：**
+
+1. `Ctrl+Shift+P` → `CMake: Select Configure Preset` → **Debug**（调试/断点/Live Watch）或 **Release**（发布/脱机烧录）。
+2. 点击底部 **生成**（或 `CMake: Build` / `F7`）。
+3. 确认输出 `0 error(s), 0 warning(s)`；产物在 `build/Debug/` 或 `build/Release/`：
+   - `STM32G4_FOC_SpeedLoop.elf`（可执行文件，含地址/符号）
+   - `STM32G4_FOC_SpeedLoop.map`（映射，Build Analyzer 用）
+   - `compile_commands.json`（Debug，clangd 用）
+   - `*.obj`、`*.su`（目标文件与栈用量）
+4. 修改了根 `CMakeLists.txt`、新增 `User/Src/*.c` 或重新用 CubeMX 生成后：执行 `CMake: Delete Cache and Reconfigure` 再构建；clangd 报红时执行 `STM32Cube clangd: Restart`。
+
+**命令行编译（PowerShell，需先准备 PATH）：**
+
+```powershell
+$ext = "$env:USERPROFILE\.vscode\extensions"
+$env:PATH = "$ext\stmicroelectronics.stm32cube-ide-build-cmake-1.48.0-win32-x64\resources\cube-cmake\win32\x86_64;" +
+            "$ext\stmicroelectronics.stm32cube-ide-core-1.6.0-win32-x64\resources\binaries\win32\x86_64;" +
+            $env:PATH
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+
+cube-cmake --preset Debug
+cube-cmake --build --preset Debug
+
+cube-cmake --preset Release
+cube-cmake --build --preset Release
+```
+
+**一键离线检查（不烧录）：**
+
+```powershell
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide
+powershell -ExecutionPolicy Bypass -File tools\verify_example.ps1
+```
+
+成功输出 `ALL CHECKS PASSED`（会自动构建 Debug/Release、查符号与 clangd；不依赖 ST-Link）。
+
+| 预设 | 选项 | 用途 |
+|---|---|---|
+| Debug | `-O0 -g3` | 断点/Live Watch/单步调试；F5 默认构建烧录 |
+| Release | `-Os -g0` | 发布/脱机烧录、体积更小；手动独立烧录时使用 |
+
+### 6.3 生成可执行文件（ELF / HEX / BIN）
+
+CMake 构建已生成可直接烧录/调试的 `.elf`。如需 HEX/BIN：
+
+```powershell
+$gcc = "$env:LOCALAPPDATA\stm32cube\bundles\gnu-tools-for-stm32\14.3.1+st.2\bin"
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+
+# ELF -> Intel HEX（含地址）
+& "$gcc\arm-none-eabi-objcopy.exe" -O ihex   build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.hex
+# ELF -> BIN（无地址，烧录时必须指定 0x08000000）
+& "$gcc\arm-none-eabi-objcopy.exe" -O binary build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.bin
+
+& "$gcc\arm-none-eabi-size.exe" build\Release\STM32G4_FOC_SpeedLoop.elf
+Get-ChildItem build\Release\STM32G4_FOC_SpeedLoop.* | Select-Object Name,Length
+```
+
+| 文件 | 用途 |
+|---|---|
+| `.elf` | 默认可执行文件，含地址/符号；F5 调试与 STM32CubeProgrammer 均可直接烧录 |
+| `.hex` | Intel HEX，含地址；适合独立烧录器/CubeProgrammer |
+| `.bin` | 纯二进制，不含地址；烧录必须指定 Flash 起始地址 `0x08000000` |
+| `.map` | 链接映射，不是可执行文件；用于分析占用/符号 |
+
+> `objcopy` 不会替换 ELF；每次重新编译后重新执行转换。`build/` 已被 `.gitignore` 忽略，发布固件请从 `build/Release/` 单独归档。
+
+### 6.4 烧录到 MCU（ST-Link）
+
+**接线与准备：** ST-Link `SWDIO→PA13`、`SWCLK→PA14`、`GND→GND`、`3V3→3V3`（按板卡供电方案）、`NRST→NRST`（建议）；先使用限流电源，首次上电可不接电机；完整安全步骤见主手册 9.7/10.10 节。
+
+**方式 A：VS Code F5（自动编译 + 烧录 + 调试，推荐）**
+
+1. 打开运行与调试视图（`Ctrl+Shift+D`），选择 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`。
+2. 按 `F5`：扩展执行 `preBuild` 构建 → 启动 ST-LINK GDB Server → 烧录当前预设 ELF → 复位停在 `main`。
+3. 按 `F5` 继续运行，`Shift+F5` 停止；调试控制台查看下载/校验进度。
+
+**方式 B：STM32CubeProgrammer CLI（独立烧录 Release 推荐）**
+
+```powershell
+$prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Programmer_CLI.exe"
+# 若本机 Bundle 版本目录不同，按实际目录修改
+
+& $prog -l
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.elf -v -rst
+# 或 HEX
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.hex -v -rst
+# 或 BIN（必须指定地址）
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.bin 0x08000000 -v -rst
+# 连接不稳时尝试 connect under reset / 降频
+& $prog -c port=SWD mode=UR freq=1000 -w build\Release\STM32G4_FOC_SpeedLoop.elf -v -rst
+```
+
+**方式 C：STM32CubeProgrammer GUI：** 选择 ST-LINK + SWD → Connect → Erasing & Programming → 选择 `build/Release/STM32G4_FOC_SpeedLoop.elf`（或 HEX；BIN 需填起始地址 `0x08000000`）→ 勾选 Verify/Run after programming → Start Programming。
+
+**不同修改后的动作：**
+
+| 修改内容 | 动作 |
+|---|---|
+| 只改 `User/Inc/*.h` 或 `main.c`/`it.c` 的 USER CODE | 重新构建 → F5 或 CubeProgrammer 烧录 |
+| 新增 `User/Src/*.c` 或改根 `CMakeLists.txt` | `CMake: Delete Cache and Reconfigure` → 构建 → 烧录 |
+| 改 `.ioc` 并 CubeMX 重新生成 | 检查 USER CODE 保留 → 删 `build/` → 重新配置构建 → 重启 clangd → 烧录 |
+| 改 `.vscode/` / `.clangd` / `.settings/` | 重启 clangd 或 `Developer: Reload Window`；必要时重新构建 |
+
+### 6.5 上板验证清单
+
+| 阶段 | 观察/操作 | 期望结果 |
+|---|---|---|
+| 复位未启动 | Live Watch `g_dbg_cl_state`；示波器看三相 PWM | `0`（IDLE），PWM 关闭，无异常电流 |
+| 采样/母线 | `g_dbg_v_bus`、`g_currsense.*_offset` | Vbus 与万用表一致；零点约 2048 附近 |
+| Hall | 轻载/断电手转电机，看 `g_dbg_theta`、`g_dbg_speed` | 角度连续外推，速度随转速变化 |
+| 按 Button3 启动 | 观察 `g_dbg_cl_state` | `0 → 1(约 160 ms) → 2(10 ms) → 3(RUN)` |
+| RUN 运行 | `g_dbg_speed`、`g_dbg_iq_ref`、`g_dbg_id/iq` | 平稳起转并接近 `g_speed_ref`（默认 1000 rpm）；`iq_ref` 在 ±3 A 内 |
+| 再按 Button3 | 观察状态 | 进入 `STOP`，PWM 关闭，约 400 ms 后回 `IDLE` |
+| 异常 | 过流/不转/反转/抖动 | 立即按 Button3 或断电；按主手册 9.7 节排查 |
+
+> 独立烧录（CubeProgrammer）后没有 Live Watch；可观察电机实际运行/电流或串口（USART3 921600-8N1）；需要 Live Watch 时按 F5 启动调试（注意 F5 默认会重新构建/烧录 Debug ELF）。当前环境未连接 ST-Link 与电机板，实际烧录与电机旋转待硬件验证。
+
+## 7. 修改代码时的约定（防止 CubeMX 重新生成覆盖）
 
 - CubeMX 生成文件（`Core/Src/*.c`、`Core/Inc/*.h`）中，**只把自己的代码写在 `/* USER CODE BEGIN ... */` /
   `/* USER CODE END ... */` 之间**；全部应用逻辑已按此规则放在 `main.c` 和 `stm32g4xx_it.c`。
@@ -232,7 +364,7 @@ cube-cmake --build --preset Debug
   **不要改** `cmake/stm32cubemx/CMakeLists.txt`（CubeMX 会覆盖）。
 - 修改外设（引脚/时钟/定时器/ADC/OPAMP 等）请用 CubeMX 打开 `STM32G4_FOC_SpeedLoop.ioc` 修改后重新生成代码，然后删除 `build/` 重新配置构建并重启 clangd。
 
-## 7. 构建验证记录（本机实测）
+## 8. 构建验证记录（本机实测）
 
 - Debug：43 个编译单元，**0 警告 0 错误**；RAM **3240 B（9.89%）**，FLASH **53100 B（40.51%）**；ELF 1,552,040 B，MAP 880,123 B
 - Release：**0 警告 0 错误**；RAM **3240 B（9.89%）**，FLASH **29892 B（22.81%）**；ELF 77,460 B

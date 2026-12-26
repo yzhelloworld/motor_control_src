@@ -2,7 +2,7 @@
 
 > **适用目标**：使用 **VS Code + ST 官方 STM32CubeIDE for Visual Studio Code 扩展包** 独立完成 STM32 电机控制项目的开发、构建、调试与维护。
 > **配套实例**：`example/STM32G4_FOC_SpeedLoop/`（在 VS Code + STM32Cube 官方环境中，**从空 MCU 工程从零构建**的完整 FOC 速度环工程；旧工程仅作硬件参数与算法规格参考，详见第 10 章）。
-> **文档版本**：v1.2 · 2026-12-27 · Markdown 离线版（所有图片位于 `docs/images/`，无需联网即可阅读；v1.2 新增 9.2 节“工程目录与文件作用”）。
+> **文档版本**：v1.3 · 2026-12-27 · Markdown 离线版（所有图片位于 `docs/images/`，无需联网即可阅读；v1.2 新增 9.2 节“工程目录与文件作用”，v1.3 新增 7.8 节“修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证”）。
 
 ---
 
@@ -55,7 +55,7 @@
 
 - **完全新手**：按第 1 → 2 → 3 → 4 → 5 → 6 → 7 → 9 章顺序阅读，大约 60–90 分钟可跑通实例工程；**想亲手从零复现实例工程，按第 10 章的 9 个图文步骤操作**。
 - **已有旧工程**：重点阅读 [第 3.4 节](#34-旧工程如何迁移) 与 [第 9.1 节](#91-工程来源与从零构建结果)，再按第 4、5 章改造成本环境工程。
-- **日常开发**：只看 [速查卡](STM32CubeIDE_VSCode_速查卡.md)，遇到问题查第 11 章 FAQ。
+- **日常开发**：只看 [速查卡](STM32CubeIDE_VSCode_速查卡.md)，遇到问题查第 11 章 FAQ；**改完代码后如何完整走完“编译 → 生成可执行文件 → 烧录 MCU → 上板验证”见 [7.8 节](#78-修改代码后的完整流程编译--生成可执行文件--烧录-mcu--验证)**。
 
 ### 0.5 让开发环境“简单易上手”的 7 条铁律
 
@@ -919,6 +919,246 @@ $prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Pr
 | 调试适配器启动失败/找不到 GDB Server | Bundles 缺少 `stlink-gdbserver` 或版本不匹配 | 在 Bundles Manager 安装 `stlink-gdbserver`（本机锁定 `7.14.0+st.2`）；检查 `.settings/` |
 | 串口监视器打不开/乱码 | 波特率不匹配、端口被占用、TX/RX 接反、未共地 | 设 921600-8N1；关闭占用串口的软件；检查 PB10→RX、PB11→TX、共地 |
 | 连接探针后电机异常/过流 | 功率侧强电干扰、地环路、调试暂停导致 PWM 持续输出 | 使用隔离电源/限流；调试时先不接电机高压；先暂停或断电再改接线 |
+
+### 7.8 修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证
+
+> 本节把“修改代码之后要做的每一步”串成一条完整闭环，照做即可从源码走到 MCU 上运行：
+>
+> **修改代码 → Debug/Release 编译 → 生成可执行文件（ELF，必要时转 HEX/BIN）→ 通过 ST-Link 烧录 → 上板/Live Watch 验证 → 提交记录**
+>
+> 说明：编译、ELF/HEX/BIN 生成、调试配置与离线检查已在本机验证；**ST-Link 实际烧录、Live Watch 实时数据与电机旋转需连接硬件后执行**（当前本机未连接 ST-Link 与电机板），硬件安全与现象判读见 9.7 节与 10.10 节。
+
+#### 步骤 0：先明确改了什么（不同修改对应不同动作）
+
+| 修改内容 | 修改位置 | 需要执行的额外动作 |
+|---|---|---|
+| FOC 算法、PI 参数、状态机逻辑 | `User/Inc/*.h`（`math_utils.h`、`pi_controller.h`、`foc_transforms.h`、`svpwm.h`、`hall_sensor.h`、`current_sense.h`、`motor_driver.h`、`speed_loop.h`、`current_loop.h`） | 直接重新编译 → 烧录；单元逻辑可先做主机端/离线检查 |
+| 应用任务、回调、调试变量、启动顺序 | `Core/Src/main.c` 的 `USER CODE BEGIN/END` 区 | 直接重新编译 → 烧录；不要改 USER CODE 区外 |
+| 中断入口（如 SysTick 调中频任务） | `Core/Src/stm32g4xx_it.c` 的 USER CODE 区 | 直接重新编译 → 烧录 |
+| 新增 `.c` 用户源文件/头文件 | 新建 `User/Src/*.c`；头文件放 `User/Inc/` | 在根 `CMakeLists.txt` 的 `target_sources()` 加入新 `.c`，再重新配置构建 |
+| 引脚、时钟、定时器、ADC、OPAMP、COMP、DAC、USART、FDCAN、NVIC | `STM32G4_FOC_SpeedLoop.ioc`（CubeMX 中修改） | `GENERATE CODE` → 检查 USER CODE 保留 → 删除 `build/` → 重新配置构建 → 重启 clangd → 烧录 |
+| 编译器选项、链接库、工程名 | 根 `CMakeLists.txt`、`cmake/gcc-arm-none-eabi.cmake`、`CMakePresets.json` | 执行 `CMake: Delete Cache and Reconfigure` 后重新构建（注意 CubeMX 重新生成可能覆盖 `cmake/*.cmake`） |
+| VS Code 索引/调试/扩展配置 | `.vscode/`、`.clangd`、`.settings/` | 一般无需重新生成代码；重启 clangd 或 `Developer: Reload Window` |
+
+> 禁止手改 `cmake/stm32cubemx/CMakeLists.txt`、`Drivers/`、启动文件/链接脚本（CubeMX 重新生成会覆盖），也不要在 `Core/` 生成代码的 USER CODE 区外写业务逻辑。
+
+#### 步骤 1：修改代码（开发）
+
+1. 用 VS Code 打开工程目录（不是仓库根目录）：
+
+   ```text
+   D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+   ```
+
+2. 在 `User/Inc/` 或 `Core/Src/main.c` / `stm32g4xx_it.c` 的 `USER CODE` 区修改代码。
+3. 保存文件，确认底部状态栏 clangd 为 `idle`（若新加头文件/改动 CMake 后报红，先完成构建再执行 `STM32Cube clangd: Restart`）。
+4. 如果本次修改涉及上电安全（电机参数、限流、相序、Hall 相位等），先复查 9.7 节安全步骤，准备好限流电源与 ST-Link。
+
+#### 步骤 2：编译（Debug / Release）
+
+**方式 A：VS Code 图形界面（日常开发推荐）**
+
+1. `Ctrl+Shift+P` → `CMake: Select Configure Preset` → 选择 **Debug**（调试/断点/Live Watch 用）或 **Release**（发布/脱机烧录用）。
+2. 点击底部状态栏 **生成**（或 `Ctrl+Shift+P` → `CMake: Build`，快捷键 `F7`）。
+3. 打开输出面板 `Ctrl+Shift+U`，查看 `CMake/生成` 通道；成功条件：
+   - `0 error(s), 0 warning(s)`（本项目编译配置为 `-Wall`）
+   - 输出 `RAM: 3240 B (9.89%) / FLASH: 53100 B (40.51%)`（Debug 实测参考；Release 为 `RAM 3240 B / FLASH 29892 B / 22.81%`，随代码变化）
+4. 确认生成物存在于 `build/<Preset>/`：
+
+| 文件 | 说明 |
+|---|---|
+| `STM32G4_FOC_SpeedLoop.elf` | 默认构建产物，含机器码、地址与符号；F5 调试、CubeProgrammer、GDB 都可直接使用 |
+| `STM32G4_FOC_SpeedLoop.map` | 链接映射，Build Analyzer 与符号/内存分析用 |
+| `compile_commands.json` | clangd 的编译数据库（Debug） |
+| `*.obj` / `*.su` | 目标文件与 `-fstack-usage` 栈用量文件 |
+
+**方式 B：PowerShell 命令行（不打开 VS Code 也能编译）**
+
+```powershell
+# 首次打开终端时把扩展自带 cube-cmake 加入 PATH
+$ext = "$env:USERPROFILE\.vscode\extensions"
+$env:PATH = "$ext\stmicroelectronics.stm32cube-ide-build-cmake-1.48.0-win32-x64\resources\cube-cmake\win32\x86_64;" +
+            "$ext\stmicroelectronics.stm32cube-ide-core-1.6.0-win32-x64\resources\binaries\win32\x86_64;" +
+            $env:PATH
+
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+
+# Debug
+cube-cmake --preset Debug
+cube-cmake --build --preset Debug
+
+# Release（发布/脱机烧录用，体积更小）
+cube-cmake --preset Release
+cube-cmake --build --preset Release
+
+# 清理某预设（可选；也可直接删除 build\Debug 或 build\Release）
+cube-cmake --build --preset Debug --target clean
+```
+
+**方式 C：一键离线验收（编译 Debug/Release + 符号 + clangd，不烧录）**
+
+```powershell
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide
+powershell -ExecutionPolicy Bypass -File tools\verify_example.ps1
+```
+
+看到 `ALL CHECKS PASSED` 即编译/链接/索引通过（该脚本不需要 ST-Link，也不会烧录/驱动电机）。
+
+**Debug 与 Release 怎么选：**
+
+| 预设 | 编译选项 | 典型用途 | 产物 |
+|---|---|---|---|
+| `Debug` | `-O0 -g3`（未优化、完整调试信息） | 断点/Live Watch/单步排查；F5 默认烧录它 | `build/Debug/STM32G4_FOC_SpeedLoop.elf` |
+| `Release` | `-Os -g0`（优化体积、无调试信息） | 最终烧录、脱机运行、分享固件；体积更小 | `build/Release/STM32G4_FOC_SpeedLoop.elf` |
+
+> 注意：F5 的 `preBuild` 会按选中的 CMake 预设重新构建并烧录；即使手动烧过 Release，按 F5 默认仍会构建/烧录当前预设（通常为 Debug）。Live Watch 建议在 Debug 下进行；`g_dbg_*` 变量已声明为 `volatile`，便于观察。
+
+#### 步骤 3：生成可执行文件（ELF / HEX / BIN）
+
+CMake 构建完成后默认已经生成**可执行文件 `.elf`**（包含完整地址与符号，可直接给 STM32CubeProgrammer 和 F5 调试使用）。若需要给脱机烧录器/量产工具/其他工具使用，可再从 ELF 转换：
+
+```powershell
+# 需先按步骤 2 完成 Release 构建
+$gcc = "$env:LOCALAPPDATA\stm32cube\bundles\gnu-tools-for-stm32\14.3.1+st.2\bin"
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+
+# ELF -> Intel HEX（含地址，可直接用 CubeProgrammer 烧录）
+& "$gcc\arm-none-eabi-objcopy.exe" -O ihex   build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.hex
+
+# ELF -> 原始二进制 BIN（不含地址，烧录时必须指定 Flash 起始地址 0x08000000）
+& "$gcc\arm-none-eabi-objcopy.exe" -O binary build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.bin
+
+# 查看大小 / 检查产物
+& "$gcc\arm-none-eabi-size.exe" build\Release\STM32G4_FOC_SpeedLoop.elf
+Get-ChildItem build\Release\STM32G4_FOC_SpeedLoop.* | Select-Object Name,Length
+```
+
+| 产物 | 是否含地址/符号 | 用途与烧录注意 |
+|---|---|---|
+| `.elf` | 含地址、符号、调试信息（Debug） | **推荐直接烧录/调试**；F5 与 CubeProgrammer 均支持 |
+| `.hex` | 含地址（Intel HEX） | 适合 CubeProgrammer/GUI、通用烧录器；Flash 地址已包含在文件中 |
+| `.bin` | 仅纯数据，不含地址 | 体积最小，适合量产/专用烧录；烧录时必须指定地址 `0x08000000`，否则无法运行 |
+| `.map` | 链接映射信息 | 不是可执行文件；用于分析 Flash/RAM 与符号地址 |
+
+> `objcopy` 不会替代 ELF，只是新增 HEX/BIN；每次重新编译后需要重新执行转换，或把转换命令写入自己的发布脚本。本工程默认不把 `build/` 纳入 Git，发布固件请从 `build/Release/` 单独归档/上传。
+
+#### 步骤 4：烧录到 MCU（ST-Link）
+
+**4.1 烧录前检查**
+
+1. **接线（SWD）**：
+
+   | ST-Link 引脚 | 目标板连接 | 说明 |
+   |---|---|---|
+   | SWDIO | PA13（SWDIO） | 必需，勿被配置为普通 GPIO |
+   | SWCLK | PA14（SWCLK） | 必需 |
+   | GND | GND | 必需；ST-Link 与目标板必须共地 |
+   | 3V3 | 3V3（或按板卡供电方案） | 仅在目标板不自带供电时由 ST-Link 供电；避免与外部电源冲突 |
+   | NRST | NRST | 建议连接，便于 connect under reset 与可靠复位 |
+
+2. **供电与安全**：先使用限流直流电源（建议 0.5–1 A 起步），确认 3.3 V/驱动 12 V 无短路；首次上电可以先不接电机或保持空载。电机控制上电完整顺序与接线风险见 9.7 节。
+3. **连接确认**：Windows 设备管理器/STM32Cube 侧栏应识别 ST-Link；若报 `No ST-LINK detected` 或 `No target connected`，先查 7.7 节（驱动、线序、供电、SWD 被复用、connect under reset、降低 SWD 频率）。
+4. **烧录前先完成步骤 2 的构建**（或让 F5 的 `preBuild` 自动构建）。
+
+**4.2 方式 A：VS Code F5 一键编译 + 烧录 + 调试（推荐日常使用）**
+
+1. 打开运行与调试视图（`Ctrl+Shift+D`），顶部选择配置 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`。
+2. 按 `F5`（或点击绿色按钮）。扩展按 `.vscode/launch.json` 自动执行：
+   - 运行 `preBuild` 构建最新 ELF；
+   - 启动 ST-LINK GDB Server 连接 ST-Link 与 MCU；
+   - 用 STM32CubeProgrammer 算法下载 ELF；
+   - 复位并停在 `main`（`runEntry` 配置），可在断点/单步/寄存器视图观察。
+3. 按 `F5` 继续运行；按 `Shift+F5` 停止调试。调试控制台会显示下载与校验进度。
+4. 说明：F5 烧录的是当前构建预设对应的 ELF（通常为 Debug，含调试符号），适合验证代码逻辑；需要验证最终 Release 固件时使用 4.3 的独立烧录。
+
+**4.3 方式 B：STM32CubeProgrammer 命令行独立烧录（Release/脱机推荐）**
+
+```powershell
+$prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Programmer_CLI.exe"
+# 若本机 Bundle 版本目录不同，按 %LOCALAPPDATA%\stm32cube\bundles\programmer\ 下实际版本调整
+
+# 查看已连接探针/目标
+& $prog -l
+
+# 烧录 ELF 并校验 + 复位运行（推荐）
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.elf -v -rst
+
+# 或烧录 HEX（地址已包含在 HEX 内）
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.hex -v -rst
+
+# 或烧录 BIN（必须紧跟在文件名后指定 Flash 起始地址 0x08000000）
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.bin 0x08000000 -v -rst
+
+# 连接不稳定时可尝试 connect under reset + 降频（二选一先试 mode=UR）
+& $prog -c port=SWD mode=UR freq=1000 -w build\Release\STM32G4_FOC_SpeedLoop.elf -v -rst
+
+# 只有确认不需要保留芯片内其他数据时才整片擦除
+& $prog -c port=SWD -e all
+```
+
+- `-w`：写入文件；`-v`：校验；`-rst`：下载完成后复位运行；`-l`：列出探针/目标。
+- 不同版本 CLI 参数可能略有差异，执行 `& $prog --help` 查看本机帮助。
+- 如果烧录失败：先确认目标供电/BOOT0/SWD 线序，再检查读保护、Flash 写保护、试 `-e all` 全片擦除或降低 SWD 频率（见 7.7）。
+
+**4.4 方式 C：STM32CubeProgrammer 图形界面（可选）**
+
+1. 打开 STM32CubeProgrammer，选择 `ST-LINK`、接口 `SWD`、端口/频率默认 → **Connect**；连接失败可勾选 `Connect under reset` 或降低频率。
+2. 进入 **Erasing & Programming**（擦除与编程）页面，选择 `build\Release\STM32G4_FOC_SpeedLoop.elf`（或 `.hex`；选 `.bin` 时起始地址填 `0x08000000`）。
+3. 勾选 **Verify programming** 与 **Run after programming**，点击 **Start Programming**，等待进度条完成并显示校验成功。
+4. 断开前可执行复位；若需要看运行数据，再按 4.2 启动 F5 调试会话（注意 F5 会重新编译/烧录当前预设 ELF）。
+
+#### 步骤 5：上板验证（连接电机板后）
+
+按 9.7 节与 10.10 节的安全顺序操作；推荐先空载、限流电源、电机可先不接：
+
+| 阶段 | 观察/操作 | 期望结果 |
+|---|---|---|
+| 上电复位、未启动 | Live Watch 看 `g_dbg_cl_state`；示波器看 PA8/PA9/PA10、PB13/PB14/PB15 | `g_dbg_cl_state=0`（IDLE），PWM 关闭，无异常电流 |
+| 检查电源/采样 | 读 `g_dbg_v_bus`；看 `g_currsense.*_offset` | Vbus 与万用表一致；零点约 2048（随运放偏置略有差异） |
+| 检查 Hall | 断电或轻载下手动缓慢转电机，观察 `g_dbg_theta`、`g_dbg_speed` | 角度连续（6 扇区 + 外推），速度随转速变化，方向/顺序正确 |
+| 按 Button3 启动 | 按 PC13 一次，观察 `g_dbg_cl_state` | `0 → 1(OFFSET_CALIB，约 160 ms) → 2(CHARGE_BOOT，10 ms) → 3(RUN)`；无故障/过流 |
+| 空载闭环运行 | 观察 `g_dbg_speed`、`g_dbg_iq_ref`、`g_dbg_id/iq` | 电机平稳起转并接近 `g_speed_ref`（默认 1000 rpm）；`iq_ref` 在 ±3 A 内；无异常发热/异响 |
+| 停止 | 再按 Button3 一次 | 状态进入 `STOP`，PWM 关闭；约 400 ms 后回 `IDLE` |
+| 异常处理 | 过流/不转/反转/抖动 | 立即按 Button3 或断电；按 9.7 节排查 COMP1 阈值、电流零点、相序、Hall 220° 相位、启动转速 ≥1000 rpm |
+
+- 仅用独立烧录（4.3/4.4）验证时，没有 Live Watch：可通过电机实际启停/转速表/电流表、示波器 PWM 与相电流、或串口输出（USART3 921600-8N1，需在代码中加打印）验证；需要 Live Watch 时再用 4.2 的 F5 调试（Debug ELF）。
+- 上传/烧录前确认 ST-Link 与功率地/探头接法安全，避免带电插拔电机线或探头短路。
+
+#### 步骤 6：记录、回滚与提交
+
+```powershell
+cd D:\yzhelloworld_github\motor_control_src
+git status --short
+git diff -- stm32cube_vscode_guide/example/STM32G4_FOC_SpeedLoop
+# 确认没有把 build/、.hex/.bin 等生成物纳入跟踪（.gitignore 已忽略 build/）
+git add <修改的源码/文档>
+git commit -m "描述本次修改与验证结果"
+git push origin main
+```
+
+- 每次改动后建议保留：`tools/verify_example.ps1` 通过记录、Debug/Release 内存占用、实际测试条件（限流值、母线电压、电机参数）。
+- 若要回滚到上一版固件：`git checkout <commit> -- ...` 后重新构建烧录；或直接用之前归档的 `.elf/.hex` 烧录回退。
+- 发布固件归档：从 `build/Release/` 取出 `.elf/.hex/.bin` 单独保存（不要依赖 `build/` 长期存在，它可能被清理）。
+
+#### 7.8.1 最短命令清单（PowerShell 速用）
+
+```powershell
+# 1) 一键离线编译/索引检查（不烧录）
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide
+powershell -ExecutionPolicy Bypass -File tools\verify_example.ps1
+
+# 2) Release 生成 HEX / BIN（先确保 build\Release 已构建）
+$gcc = "$env:LOCALAPPDATA\stm32cube\bundles\gnu-tools-for-stm32\14.3.1+st.2\bin"
+cd example\STM32G4_FOC_SpeedLoop
+& "$gcc\arm-none-eabi-objcopy.exe" -O ihex   build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.hex
+& "$gcc\arm-none-eabi-objcopy.exe" -O binary build\Release\STM32G4_FOC_SpeedLoop.elf build\Release\STM32G4_FOC_SpeedLoop.bin
+
+# 3) STM32CubeProgrammer 独立烧录 Release ELF 并复位运行
+$prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Programmer_CLI.exe"
+& $prog -c port=SWD -w build\Release\STM32G4_FOC_SpeedLoop.elf -v -rst
+```
+
+> 日常开发只要记住：**改代码 → 构建（Debug/Release）→ F5 自动烧录调试（或 CubeProgrammer 烧录 Release）→ Live Watch/上板验证**。构建配置细节见第 5 章，ST-Link/Live Watch 细节见 7.2–7.6 节，电机上板安全与现象判读见 9.7 节与 10.10 节。
 
 ---
 

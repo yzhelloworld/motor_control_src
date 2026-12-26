@@ -39,7 +39,8 @@ stm32cube_vscode_guide/
 2. **从零构建步骤**：手册 **第 10 章“从零构建实例工程：图文步骤实录”**（图 17–23）给出在 CubeMX + VS Code 中新建空 MCU 工程到上板调试的 9 步详细操作。
 3. **打开实例工程**：VS Code → `文件 → 打开文件夹` → `example/STM32G4_FOC_SpeedLoop`。工程内每个目录/文件的作用见手册 **9.2 节** 与 [`example/STM32G4_FOC_SpeedLoop/README.md`](example/STM32G4_FOC_SpeedLoop/README.md) 第 2 章。
 4. **选预设并构建**：`Ctrl+Shift+P` → `CMake: Select Configure Preset` → `Debug` → 点击 **生成**（或运行 `tools/verify_example.ps1`）。
-5. **连接硬件后调试**：按手册第 7、10.10 节连接 ST-Link，`F5` 启动 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`，按安全上电顺序验证。
+5. **修改代码后的完整流程**：按主手册 **7.8 节“修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证”** 执行（也见工程 README 第 6 章与速查卡第 10 节）：编译得到 `build/<Preset>/STM32G4_FOC_SpeedLoop.elf` → 可选 `objcopy` 生成 `.hex/.bin` → F5 或 STM32CubeProgrammer 烧录 → Live Watch/上板验证。
+6. **连接硬件后调试**：按手册第 7、9.7、10.10 节连接 ST-Link，`F5` 启动 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`，按安全上电顺序验证。
 
 ## 实例工程是从零构建的（非迁移）
 
