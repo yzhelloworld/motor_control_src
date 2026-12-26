@@ -356,6 +356,38 @@ $prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Pr
 
 > 独立烧录（CubeProgrammer）后没有 Live Watch；可观察电机实际运行/电流或串口（USART3 921600-8N1）；需要 Live Watch 时按 F5 启动调试（注意 F5 默认会重新构建/烧录 Debug ELF）。当前环境未连接 ST-Link 与电机板，实际烧录与电机旋转待硬件验证。
 
+### 6.6 可选方案：DAPLink（CMSIS-DAP）+ OpenOCD 烧录与调试
+
+> 完整说明、DAPLink 开源属性、VS Code OpenOCD 调试配置与故障排查见主手册 **7.9 节**。当前工程默认使用 ST-Link；没有 ST-Link 时可使用 DAPLink，生成的 ELF/HEX/BIN 通用。
+
+- **DAPLink 不是单一硬件**：它是 Arm 开源的调试/烧录固件（Apache-2.0），提供 CMSIS-DAP（v1 HID / v2 WinUSB）、部分固件支持 MSC 拖拽烧录和 CDC 虚拟串口；具体板卡原理图/PCB 是否开源取决于厂商。
+- **可行性**：Windows + DAPLink（CMSIS-DAP）+ OpenOCD **可以**烧录/调试 STM32G431（SWD）：OpenOCD 用 `interface/cmsis-dap.cfg` + `target/stm32g4x.cfg`，Flash 算法由 OpenOCD 提供，不依赖 DAPLink 固件支持 STM32G4 拖拽烧录。需要 OpenOCD 0.12+，并注意探针电平（3.3 V）、驱动（v1 HID 通常免驱，v2 可能需 WinUSB/Zadig）与 ST 扩展 Live Watch 支持有限。
+- **接线**：DAPLink `SWDIO→PA13`、`SWCLK→PA14`、`GND→GND`、`VTref/3V3→目标 3.3 V`、可选 `NRST→NRST`；目标板可使用限流电源自供电，禁止把 5 V 接到 MCU。
+- **准备 OpenOCD**：安装 OpenOCD 0.12+（xPack Windows 包或复用本机 STM32CubeIDE 自带 OpenOCD，路径按实际版本），确认 `openocd --version` 可用；ST 官方扩展的 OpenOCD Debug Adapter 不自带 OpenOCD 二进制，需自行提供。
+- **工程根目录创建 `stm32_st_board.cfg`**：
+
+  ```tcl
+  source [find interface/cmsis-dap.cfg]
+  transport select swd
+  source [find target/stm32g4x.cfg]
+  adapter speed 1000
+  # reset_config srst_only srst_nogate connect_assert_srst
+  # adapter serial <多个探针时填序列号>
+  ```
+
+- **命令行烧录/校验**（先完成编译得到 `build/Release/`）：
+
+  ```powershell
+  cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+  openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.elf verify reset exit"
+  # HEX / BIN 同理：
+  # openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.hex verify reset exit"
+  # openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.bin 0x08000000 verify reset exit"
+  ```
+
+- **GDB 调试**：终端 1 运行 `openocd -f stm32_st_board.cfg` 保持服务；终端 2 用 `arm-none-eabi-gdb.exe build\Debug\STM32G4_FOC_SpeedLoop.elf`，依次执行 `target extended-remote localhost:3333`、`monitor reset halt`、`load`、`monitor reset init`、`break main`、`continue`。
+- **VS Code**：添加配置 `STM32Cube: STM32 Launch OpenOCD GDB Server`，`serverExe` 设为 PATH 中的 `openocd` 或绝对路径；因根目录已有 `stm32_st_board.cfg` 会直接使用 DAPLink 配置。Live Watch 可能受限，建议用断点/Variables/Watch、串口或 DAC/示波器验证。当前环境未连接 DAPLink，待硬件实测。
+
 ## 7. 修改代码时的约定（防止 CubeMX 重新生成覆盖）
 
 - CubeMX 生成文件（`Core/Src/*.c`、`Core/Inc/*.h`）中，**只把自己的代码写在 `/* USER CODE BEGIN ... */` /

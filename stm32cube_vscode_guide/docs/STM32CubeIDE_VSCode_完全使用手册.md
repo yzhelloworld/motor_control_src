@@ -2,7 +2,7 @@
 
 > **适用目标**：使用 **VS Code + ST 官方 STM32CubeIDE for Visual Studio Code 扩展包** 独立完成 STM32 电机控制项目的开发、构建、调试与维护。
 > **配套实例**：`example/STM32G4_FOC_SpeedLoop/`（在 VS Code + STM32Cube 官方环境中，**从空 MCU 工程从零构建**的完整 FOC 速度环工程；旧工程仅作硬件参数与算法规格参考，详见第 10 章）。
-> **文档版本**：v1.3 · 2026-12-27 · Markdown 离线版（所有图片位于 `docs/images/`，无需联网即可阅读；v1.2 新增 9.2 节“工程目录与文件作用”，v1.3 新增 7.8 节“修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证”）。
+> **文档版本**：v1.4 · 2026-12-27 · Markdown 离线版（所有图片位于 `docs/images/`，无需联网即可阅读；v1.2 新增 9.2 节“工程目录与文件作用”，v1.3 新增 7.8 节“修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证”，v1.4 新增 7.9 节“DAPLink（CMSIS-DAP）+ OpenOCD 烧录与调试（Windows 可选方案）”）。
 
 ---
 
@@ -37,7 +37,7 @@
 
 > **验证边界（重要）**：当前环境**没有连接 ST-Link 调试器，也没有连接电机控制板**。因此本手册与实例工程已完成并验证的是：
 > ✅ CubeMX 6.18.1 从零生成工程（FW_G4 V1.6.3，非旧工程迁移）、CMake 配置（Debug / Release 预设）、编译链接（零警告）、ELF/MAP 生成、clangd 索引与内联提示、调试启动配置书写；
-> ⏳ **未执行**：实际 ST-Link 在线调试、Live Watch 真实运行数据、电机上电旋转。
+> ⏳ **未执行**：实际 ST-Link 在线调试、Live Watch 真实运行数据、电机上电旋转；7.9 节的 **DAPLink（CMSIS-DAP）+ OpenOCD** 方案同样未连接 DAPLink 硬件实测（配置与命令按 OpenOCD 0.12+ 通用语法整理）。
 > 第 7 章、第 9.7 节与第 10.10 节给出连接硬件后的完整操作步骤与预期现象，拿到硬件后按步骤执行即可。
 
 ### 0.3 配套文件导航
@@ -55,7 +55,7 @@
 
 - **完全新手**：按第 1 → 2 → 3 → 4 → 5 → 6 → 7 → 9 章顺序阅读，大约 60–90 分钟可跑通实例工程；**想亲手从零复现实例工程，按第 10 章的 9 个图文步骤操作**。
 - **已有旧工程**：重点阅读 [第 3.4 节](#34-旧工程如何迁移) 与 [第 9.1 节](#91-工程来源与从零构建结果)，再按第 4、5 章改造成本环境工程。
-- **日常开发**：只看 [速查卡](STM32CubeIDE_VSCode_速查卡.md)，遇到问题查第 11 章 FAQ；**改完代码后如何完整走完“编译 → 生成可执行文件 → 烧录 MCU → 上板验证”见 [7.8 节](#78-修改代码后的完整流程编译--生成可执行文件--烧录-mcu--验证)**。
+- **日常开发**：只看 [速查卡](STM32CubeIDE_VSCode_速查卡.md)，遇到问题查第 11 章 FAQ；**改完代码后如何完整走完“编译 → 生成可执行文件 → 烧录 MCU → 上板验证”见 [7.8 节](#78-修改代码后的完整流程编译--生成可执行文件--烧录-mcu--验证)**；没有 ST-Link 时可看 **7.9 节 DAPLink + OpenOCD 方案**。
 
 ### 0.5 让开发环境“简单易上手”的 7 条铁律
 
@@ -1160,6 +1160,234 @@ $prog = "$env:LOCALAPPDATA\stm32cube\bundles\programmer\2.24.0+st.1\bin\STM32_Pr
 
 > 日常开发只要记住：**改代码 → 构建（Debug/Release）→ F5 自动烧录调试（或 CubeProgrammer 烧录 Release）→ Live Watch/上板验证**。构建配置细节见第 5 章，ST-Link/Live Watch 细节见 7.2–7.6 节，电机上板安全与现象判读见 9.7 节与 10.10 节。
 
+### 7.9 DAPLink（CMSIS-DAP）+ OpenOCD 烧录与调试（Windows 可选方案）
+
+> 本手册默认方案是 **ST-Link + STM32Cube 官方扩展**；本节说明另一种常见方案：**DAPLink/CMSIS-DAP 调试器 + OpenOCD**，用于没有 ST-Link、需要低成本/开源探针或希望用 OpenOCD 生态的场景。本工程生成的 `.elf/.hex/.bin` 在两种方案下完全通用。
+
+#### 7.9.1 DAPLink 是开源硬件烧录方案吗？
+
+- **准确说：DAPLink 是 Arm 开源的调试试烧录固件/软件项目（Apache-2.0 许可）**，不是单一型号的硬件产品。它运行在调试器里的“接口 MCU”上，把 USB 转成目标 MCU 的 SWD/JTAG 调试访问，并提供：
+  - **CMSIS-DAP** 调试通道（CMSIS-DAPv1 HID / CMSIS-DAPv2 WinUSB 批量传输），可被 OpenOCD、pyOCD、Keil、IAR 等识别；
+  - **MSC 拖拽烧录**（部分固件/目标支持：把 `.hex/.bin` 拖进 U 盘）；
+  - **CDC 虚拟串口**（调试器兼作 USB-UART）。
+- **硬件是否开源取决于具体调试器板卡**：DAPLink 官方与社区有很多参考/衍生硬件，有的原理图/PCB 开源，有的商业 DAPLink 兼容探针只开源/公开固件或完全闭源。若要求“开源硬件”，需要同时确认板卡的原理图/PCB 许可和固件（DAPLink/CMSIS-DAP）来源，不能只看“支持 DAPLink”字样。
+- **兼容性**：任何符合 CMSIS-DAP 的 DAPLink 探针都可以用 SWD 连接 STM32G431；OpenOCD 自己负责 STM32G4 的 Flash 编程算法，因此**不要求 DAPLink 固件内置 STM32G4 的拖拽烧录算法**（但用了拖拽烧录功能时才需要固件支持对应目标）。
+
+#### 7.9.2 在 Windows 上用 DAPLink + OpenOCD 烧录/调试 STM32 是否可行？
+
+**可行，但需要自行准备 OpenOCD 配置。** 结论与前提：
+
+- ✅ DAPLink 一般枚举为 **CMSIS-DAP**，OpenOCD 提供 `interface/cmsis-dap.cfg` 驱动（支持 HID 与 USB bulk，取决于固件与 OpenOCD 构建）；
+- ✅ OpenOCD 0.12.0 及以上通常包含 `target/stm32g4x.cfg`，支持 STM32G431 的 SWD 调试、Flash 擦写与下载（建议使用较新的 OpenOCD；旧版可能没有 G4 支持）；
+- ✅ Windows 上可直接运行 OpenOCD（xPack OpenOCD、官方构建，或复用本机 STM32CubeIDE 自带的 OpenOCD 可执行文件与 scripts），用 CLI 烧录/启 GDB Server，或通过 GDB/VS Code 调试；
+- ⚠️ 需要额外配置：OpenOCD 的 `stm32_st_board.cfg`/接口配置、驱动（CMSIS-DAP HID 通常免驱，WinUSB bulk 可能需要 WinUSB 驱动）、以及 VS Code 调试配置（ST 官方扩展虽带 OpenOCD 调试适配器，但本机未捆绑 OpenOCD 二进制，需要自行提供 `openocd`）；
+- ⚠️ ST 扩展的 **Live Watch、部分 ST 专属调试/烧录功能** 主要面向 ST-Link；DAPLink + OpenOCD 下建议用 GDB 断点/Watch、串口、DAC/示波器替代，Live Watch 是否可用取决于扩展版本；
+- ⚠️ 读保护/选项字节/全片擦除等芯片级操作，优先用 STM32CubeProgrammer；OpenOCD 以 Flash 下载/调试为主；
+- ⚠️ 本节方案在当前环境**未连接 DAPLink 硬件实测**（与 ST-Link 上板一样待硬件验证），命令与配置按 OpenOCD 0.12+ 通用语法编写，遇到版本差异按实际 OpenOCD 帮助/配置调整。
+
+#### 7.9.3 硬件接线与 Windows 驱动准备
+
+**SWD 接线（与 ST-Link 相同）：**
+
+| DAPLink 引脚 | 目标板 | 说明 |
+|---|---|---|
+| SWDIO / DIO | PA13（SWDIO） | 必需；STM32G4 的 SWD 调试引脚，不能被用户代码复用为普通 GPIO |
+| SWCLK / CLK | PA14（SWCLK） | 必需 |
+| GND | GND | 必需；调试器与目标板共地 |
+| VTref / 3V3（电压检测/参考） | 目标 3.3 V | 多数 DAPLink 需要检测目标电压做电平匹配；接目标 3.3 V 逻辑电源，**不要把 5 V 接到 MCU 引脚** |
+| NRST（可选） | NRST | 建议连接，便于复位、连接不稳定的目标、低功耗唤醒/connect under reset |
+| 3V3 输出（若探针带） | 目标 3.3 V（仅目标不自带供电时） | 避免与外部电源/板载电源互相倒灌；详见具体探针说明 |
+
+- 目标板可以自供电（推荐使用限流电源），DAPLink 只接 SWDIO/SWCLK/GND/VTref/可选 NRST；不要用调试器 3.3 V 给电机功率级供电。
+- 上电前确认 3.3 V 逻辑电压正常、SWD 线序正确；电机板首次上电安全步骤见 9.7 节。
+
+**Windows 驱动：**
+
+- **CMSIS-DAPv1（HID）**：通常使用 Windows 内置 HID 驱动，无需额外安装；插上后设备管理器应出现 `USB 输入设备`/HID 复合设备与 DAPLink 的 USB 大容量存储/串口（如果固件开启）。
+- **CMSIS-DAPv2（WinUSB bulk）**：固件带 WCID 描述符时 Windows 10/11 可免驱识别；若设备管理器显示未知设备/感叹号，可用 **Zadig** 为该接口安装 WinUSB 驱动（只对调试接口操作，不要乱改其他 USB 设备）。若你的 DAPLink 固件同时提供 v1 HID，优先使用 v1 即可。
+- **虚拟串口（CDC）**：仅用于串口日志时需要在设备管理器确认 COM 口（可能需要 mbed/Windows usbser 驱动）；不影响 CMSIS-DAP 调试。
+- 插入 DAPLink 后，用 OpenOCD 启动日志确认能否识别 CMSIS-DAP 与目标芯片（见 7.9.5）。
+
+#### 7.9.4 准备 OpenOCD（Windows）
+
+1. 获取 **OpenOCD 0.12.0 或更新的 Windows 构建**（例如 xPack OpenOCD Windows 包），解压后包含：
+   - `bin\openocd.exe`
+   - `share\openocd\scripts\interface\cmsis-dap.cfg`
+   - `share\openocd\scripts\target\stm32g4x.cfg`
+2. 将 `bin` 目录加入 PATH（或后续命令中使用 `openocd.exe` 完整路径），验证：
+
+   ```powershell
+   openocd --version
+   # 预期显示 Open On-Chip Debugger 0.12.0 或更高
+   ```
+
+3. **离线备选（若已安装 STM32CubeIDE）**：本机 STM32CubeIDE 安装目录的 `plugins` 下也带有 OpenOCD，例如：
+   - 可执行文件：`...\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.openocd.win32_*\tools\bin\openocd.exe`
+   - scripts：`...\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.debug.openocd_*\resources\openocd\st_scripts\`
+   - 若直接使用它，需要在命令行加 `-s "<openocd的scripts目录>"` 让 `source [find ...]` 找到 `.cfg` 文件；它属于旧版 ST 定制 OpenOCD，使用前用 `openocd --version` 确认支持 STM32G4。
+4. **VS Code ST 扩展自带的 OpenOCD Debug Adapter（0.18.0）**：当前扩展包已包含 `STM32Cube Debug OpenOCD GDB Server`，但它只是调试适配器，**没有自带 OpenOCD 二进制文件**；必须在 PATH 中提供 `openocd` 或在调试配置中把 `serverExe` 指向 OpenOCD 完整路径。
+
+#### 7.9.5 DAPLink 的 OpenOCD 配置文件
+
+在工程根目录（`example/STM32G4_FOC_SpeedLoop/`）新建 `stm32_st_board.cfg`（ST 官方扩展的 OpenOCD 配置也默认查找/使用该文件名）：
+
+```tcl
+# stm32_st_board.cfg —— DAPLink / CMSIS-DAP + STM32G431
+source [find interface/cmsis-dap.cfg]
+transport select swd
+
+# 目标芯片配置（OpenOCD 0.12+ 自带 stm32g4x.cfg）
+source [find target/stm32g4x.cfg]
+
+# 调试时钟（kHz）：不稳时降到 500 或 100
+adapter speed 1000
+
+# 若接了 NRST 且需要 connect under reset，可取消下一行注释试：
+# reset_config srst_only srst_nogate connect_assert_srst
+# 多个 CMSIS-DAP 探针时按 OpenOCD 版本指定序列号（见 interface/cmsis-dap.cfg 注释）：
+# adapter serial <你的探针序列号>
+```
+
+- 该文件保存后在命令行中直接运行 OpenOCD；`stm32_st_board.cfg` 建议**不要提交到通用仓库**（探针序列号/速度因人而异），或提交模板并忽略本地副本（可在工程 `.gitignore` 加 `stm32_st_board.cfg`）。注意：若工程根目录没有此文件，ST 扩展的 OpenOCD 配置命令会自动生成一个面向 ST-Link 的默认文件，因此使用 DAPLink 时请先放好本文件。
+- 只用 CLI 也可给文件取其他名字（如 `openocd_daplink_stm32g4.cfg`），下面的命令替换文件名即可。
+
+#### 7.9.6 命令行测试、烧录与校验（OpenOCD）
+
+**1. 连接测试 / 启动 GDB Server：**
+
+```powershell
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+openocd -f stm32_st_board.cfg
+```
+
+观察输出：
+
+- 应出现 `CMSIS-DAP` 设备打开成功信息；
+- 应识别 `STM32G4` / `Cortex-M4` / SWD IDCODE，并监听 `3333`（GDB）与 `4444`（Telnet）端口；
+- `Ctrl+C` 停止服务；若报找不到 `interface/cmsis-dap.cfg`，给 OpenOCD 加 `-s <scripts目录>`。
+
+**2. 一条命令烧录（下载后校验并复位运行）：**
+
+```powershell
+# ELF（推荐：本工程首先生成 build/Debug 或 build/Release）
+openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.elf verify reset exit"
+
+# HEX（地址在 HEX 内，无需 offset）
+openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.hex verify reset exit"
+
+# BIN（必须指定 Flash 起始地址 0x08000000）
+openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.bin 0x08000000 verify reset exit"
+```
+
+- `program` 会按 ELF/HEX/BIN 自动执行擦除-写入-校验；`verify` 回读校验；`reset` 复位目标；`exit` 执行完退出。
+- 使用 Debug 固件调试时换成 `build/Debug/STM32G4_FOC_SpeedLoop.elf`。
+- 若命令窗口不是工程根目录，`-f` 用配置文件绝对路径，`build\...` 也改成绝对路径。
+- 使用 STM32CubeIDE 自带 OpenOCD 时示例：
+
+```powershell
+$oc = "D:\ST\STM32CubeIDE_2.0.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.openocd.win32_2.4.300.202509300731\tools\bin\openocd.exe"
+$scripts = "D:\ST\STM32CubeIDE_2.0.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.debug.openocd_2.3.200.202510310951\resources\openocd\st_scripts"
+& $oc -s $scripts -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.elf verify reset exit"
+```
+
+> 路径中的版本号按本机实际 `plugins` 目录调整；优先推荐独立 OpenOCD，避免路径版本依赖。
+
+**3. 擦除/选项字节：** 一般不需要手动擦除（`program` 自动处理）。整片擦除/读保护解除等建议用 STM32CubeProgrammer（`-e all` 或 GUI）或参考所用 OpenOCD 的 `stm32l4x`/`flash` 命令；执行前确认不会破坏芯片内其他数据。
+
+#### 7.9.7 GDB 调试（命令行）
+
+终端 1 启动 OpenOCD 服务并保持运行：
+
+```powershell
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+openocd -f stm32_st_board.cfg
+```
+
+终端 2 启动本机 GCC 工具包中的 `arm-none-eabi-gdb.exe` 连接并加载 Debug ELF：
+
+```powershell
+$gdb = "$env:LOCALAPPDATA\stm32cube\bundles\gnu-tools-for-stm32\14.3.1+st.2\bin\arm-none-eabi-gdb.exe"
+cd D:\yzhelloworld_github\motor_control_src\stm32cube_vscode_guide\example\STM32G4_FOC_SpeedLoop
+& $gdb build\Debug\STM32G4_FOC_SpeedLoop.elf
+```
+
+进入 `(gdb)` 交互提示符后执行：
+
+```text
+target extended-remote localhost:3333
+monitor reset halt
+load
+monitor reset init
+break main
+continue
+```
+
+常用 GDB 命令：
+
+```text
+Ctrl+C                     # 暂停 CPU（在中断/循环中停下来）
+info registers             # 查看寄存器
+print g_dbg_cl_state       # 查看全局变量（Debug 符号）
+print g_dbg_speed
+print g_dbg_iq_ref
+monitor reset halt         # 复位并暂停
+monitor reset run          # 复位后运行
+detach                     # 脱离目标
+quit                       # 退出 GDB
+```
+
+> GDB 调试时可观察 `g_dbg_*`、`g_curr_loop.state`、`g_hall.theta` 等全局变量；若需可视化 IDE 调试，用下一节 VS Code 方案。若 3333 端口被占用，先关闭已有 OpenOCD，或在 OpenOCD 命令加 `-c "gdb_port 3334"` 后在 GDB 中连接 `localhost:3334`。
+
+#### 7.9.8 在 VS Code 中使用 OpenOCD 调试（ST 官方扩展）
+
+1. 确认 `openocd` 已在 PATH（见 7.9.4）；若不想改 PATH，在下一步生成的 `launch.json` 中把 `"serverExe": "openocd"` 改为 OpenOCD 的完整路径（JSON 中反斜杠写成 `\\`）。
+2. 确认工程根目录已有 7.9.5 的 `stm32_st_board.cfg`（DAPLink 配置，避免扩展自动生成 ST-Link 配置）。
+3. 打开运行与调试视图（`Ctrl+Shift+D`）→ 点击齿轮/“添加配置” → 选择 **`STM32Cube: STM32 Launch OpenOCD GDB Server`**。扩展会生成一份 `launch.json` 配置，包含：
+   - `type: "stgdbtarget"`（ST 扩展 OpenOCD 调试适配器）；
+   - `preBuild`（每次 F5 先构建最新 ELF）；
+   - `serverExe: "openocd"`；
+   - `serverParameters` 使用 `-f stm32_st_board.cfg`（通过扩展命令解析）与 GDB 端口 `3333`、`runEntry: "main"`；
+   - `imagesAndSymbols` 指向当前项目 ELF。
+4. 按 `F5` 启动：构建 → 启动 OpenOCD → 连接目标 → 停在 `main`；随后可单步、断点、变量/Watch、调用栈、寄存器视图（与 ST-Link 调试界面一致程度取决于扩展版本）。
+5. 若扩展报 OpenOCD 脚本路径/bundle 缺失（本机扩展未安装 `openocd-script` bundle 时可能发生），可将该配置的 `serverParameters` 简化为：
+
+   ```json
+   "serverExe": "C:\\tools\\openocd\\bin\\openocd.exe",
+   "serverParameters": ["-f", "stm32_st_board.cfg"]
+   ```
+
+   或直接使用 7.9.6/7.9.7 的 OpenOCD + GDB 命令行流程。
+6. **Live Watch 提示**：ST 扩展的 Live Watch 主要针对 ST-Link 优化，OpenOCD 下可能不可用/刷新受限；请优先使用断点、Variables/Watch、串口（USART3 921600-8N1）或 DAC1/示波器观察；`g_dbg_*` 变量在 Debug 构建下仍可被 GDB 读取。
+7. 可选：也可使用社区 **Cortex-Debug** 扩展（`marus25.cortex-debug`）的 `openocd` servertype 调试；本工程默认扩展清单未包含它，按需自行安装配置。
+
+#### 7.9.9 ST-Link 与 DAPLink + OpenOCD 对比
+
+| 项目 | ST-Link + ST 官方扩展（本手册默认） | DAPLink + OpenOCD（可选） |
+|---|---|---|
+| 许可/开放性 | ST 探针硬件闭源、驱动/工具免费 | DAPLink 固件 Apache-2.0 开源；硬件是否开源看具体板卡；OpenOCD GPLv2+ 开源 |
+| 成本/获取 | 板载或官方 ST-Link | 低价 DAPLink/CMSIS-DAP 探针选择多，注意质量与电平 |
+| Windows 驱动 | 安装 ST-Link USB 驱动（或板载 ST-Link 免驱方案） | CMSIS-DAP v1 HID 通常免驱；v2 可能需 WinUSB/Zadig |
+| 与当前工程集成 | F5 一键构建+烧录+停止在 main，Live Watch、调试配置开箱即用 | 需准备 OpenOCD + `stm32_st_board.cfg`；ST 扩展 OpenOCD 适配器或 GDB/Cortex-Debug；Live Watch 可能受限 |
+| 烧录方式 | F5 或 STM32CubeProgrammer（ELF/HEX/BIN） | OpenOCD `program ... verify reset exit`（ELF/HEX/BIN 均可） |
+| 拖拽烧录 | ST-Link 无 MSC 拖拽（用 CubeProgrammer） | DAPLink 若固件支持目标则可拖拽 `.hex/.bin`；OpenOCD 不依赖此功能 |
+| 调试能力 | 断点、Live Watch、寄存器、SWO/故障分析等 ST 官方集成最完整 | SWD 断点、GDB 变量/寄存器、OpenOCD 日志；高级 ST 专属功能支持视扩展/工具 |
+| 推荐场景 | 日常开发、按本手册照做、需要 Live Watch/一键调试 | 无 ST-Link、追求开源/低成本探针、熟悉 OpenOCD/GDB、量产/多探针环境 |
+
+#### 7.9.10 DAPLink + OpenOCD 常见问题
+
+| 现象 | 可能原因 | 解决 |
+|---|---|---|
+| OpenOCD 报找不到 `interface/cmsis-dap.cfg` / `target/stm32g4x.cfg` | OpenOCD scripts 未安装完整或未指定 `-s` | 使用含 `share/openocd/scripts` 的完整发行包；或加 `-s "<scripts目录>"` |
+| 找不到 CMSIS-DAP 设备 | HID/WinUSB 驱动异常、USB 线只充电、探针固件不是 CMSIS-DAP | 换数据线/USB 口；设备管理器检查；v2 用 Zadig 装 WinUSB 或切 v1 HID 固件；确认探针固件为 DAPLink/CMSIS-DAP |
+| 识别探针但连不上目标（`init mode failed` / `Cannot connect`） | 目标未供电、SWDIO/SWCLK 接反、GND 未共地、VTref 未接、PA13/14 被复用、BOOT0 异常 | 检查供电与接线；接 VTref/NRST；降速 `adapter speed 500`；接 NRST 后试 `reset_config srst_only srst_nogate connect_assert_srst` |
+| 多个 DAPLink 时连错探针 | OpenOCD 选到第一个 CMSIS-DAP | 只插一个探针，或在 `stm32_st_board.cfg` 指定序列号（按 OpenOCD 版本语法 `adapter serial` / `cmsis_dap_serial`） |
+| Flash 下载/校验失败 | 读保护/写保护、供电不足、SWD 时钟过快、Option Bytes 异常 | 用 STM32CubeProgrammer 检查读保护/全片擦除；降低 `adapter speed`；确认 3.3 V 与驱动电源稳定 |
+| OpenOCD 版本过旧没有 `stm32g4x.cfg` | 系统默认 OpenOCD 太老 | 升级到 0.12.0+，或复用 STM32CubeIDE 自带 OpenOCD 并指定 `-s` scripts 路径 |
+| `openocd` 无法启动/端口占用 | 已有 OpenOCD/ST-Link GDB Server 占用 `3333`/`4444`/`6666` | 关闭冲突进程；或给 OpenOCD 加 `-c "gdb_port 3334"`（同时改 GDB 连接端口） |
+| VS Code OpenOCD 配置报脚本/bundle 路径错误 | ST 扩展 OpenOCD 适配器需要 OpenOCD 二进制与脚本路径 | 确认 PATH 中 `openocd` 可用；把 `launch.json` 的 `serverExe` 改为绝对路径、`serverParameters` 简化为 `["-f","stm32_st_board.cfg"]`；或先用命令行 GDB 方案 |
+| DAPLink 拖拽烧录不识别目标 | DAPLink 固件未包含 STM32G4 拖拽算法或仅提供 CMSIS-DAP 接口 | 改用 OpenOCD 烧录（不需要 DAPLink 拖拽算法）；确认固件版本/目标支持 |
+| 调试能暂停但 Live Watch 不更新 | 该功能依赖 ST-Link 专属轮询，OpenOCD 下支持有限 | 用断点/GDB Watch、串口日志、DAC/示波器观测；需要完整 Live Watch 时换回 ST-Link |
+
 ---
 
 ## 8. 串口、日志与其他观测手段
@@ -1936,6 +2164,8 @@ Release : RAM 3240 B (9.89%) / FLASH 29892 B (22.81%)；ELF 77,460 B
 - CMake 文档：<https://cmake.org/documentation/>；Ninja：<https://ninja-build.org/>
 - clangd 文档：<https://clangd.llvm.org/>
 - VS Code 文档：<https://code.visualstudio.com/docs>
+- DAPLink（Arm 开源调试/烧录固件，Apache-2.0）：<https://github.com/ARMmbed/DAPLink> · <https://daplink.io/>
+- OpenOCD 官方文档与配置：<https://openocd.org/doc/html/> · <https://github.com/openocd-org/openocd>（Windows 可用 xPack OpenOCD 构建）
 
 > 离线时不需要访问以上链接；本手册与实例工程已覆盖全部操作。
 

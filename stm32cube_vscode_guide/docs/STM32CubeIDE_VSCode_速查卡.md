@@ -162,3 +162,29 @@ cube-cmake --preset Debug; cube-cmake --build --preset Debug
    - **GUI**：ST-LINK + SWD → Connect → 选择 ELF/HEX（BIN 填 `0x08000000`）→ Verify + Run after programming → Start Programming。
 5. **验证**：先限流电源、空载/不接电机；Live Watch 看 `g_dbg_cl_state` 0→1→2→3、`g_currsense.*_offset≈2048`、`g_dbg_v_bus`、Hall 手转角度；按 Button3 启动后 `g_dbg_speed≈1000 rpm`、`g_dbg_iq_ref` 在 ±3 A 内；再按停止 400 ms 回 IDLE。异常立即停止/断电并查主手册 9.7 节。
 6. **提交**：确认 `tools/verify_example.ps1` 通过，`git status` 不包含 `build/`，提交源码与配置；发布固件从 `build/Release/` 归档。
+
+## 11. 可选方案：DAPLink（CMSIS-DAP）+ OpenOCD（Windows）
+
+> 详细说明/配置/故障排查见主手册 **7.9 节**；工程内见 `example/STM32G4_FOC_SpeedLoop/README.md` 6.6 节。
+
+- **DAPLink 是什么**：Arm 开源的调试/烧录固件项目（Apache-2.0，CMSIS-DAP v1 HID / v2 WinUSB + 部分固件支持 MSC 拖拽与 CDC 串口），不是单一硬件；板卡原理图/PCB 是否开源看具体厂商。
+- **可行性**：Windows + DAPLink（CMSIS-DAP）+ OpenOCD **可行**（SWD 烧录/调试 STM32G431）；需 OpenOCD 0.12+，且本机 ST 扩展 OpenOCD Debug Adapter 不自带 `openocd` 二进制。
+- **接线**：`SWDIO→PA13`、`SWCLK→PA14`、`GND→GND`、`VTref/3V3→目标 3.3 V`、`NRST→NRST`（可选）；勿接 5 V 到 MCU。
+- **配置**（工程根目录 `stm32_st_board.cfg`）：
+
+  ```tcl
+  source [find interface/cmsis-dap.cfg]
+  transport select swd
+  source [find target/stm32g4x.cfg]
+  adapter speed 1000
+  # reset_config srst_only srst_nogate connect_assert_srst
+  ```
+
+- **烧录**：
+  ```powershell
+  openocd -f stm32_st_board.cfg -c "program build/Release/STM32G4_FOC_SpeedLoop.elf verify reset exit"
+  # BIN 需地址：... .bin 0x08000000 verify reset exit
+  ```
+- **GDB 调试**：终端 1 `openocd -f stm32_st_board.cfg`；终端 2 `arm-none-eabi-gdb.exe build\Debug\STM32G4_FOC_SpeedLoop.elf` → `target extended-remote localhost:3333` → `monitor reset halt` → `load` → `monitor reset init` → `break main` → `continue`。
+- **VS Code**：添加配置 `STM32Cube: STM32 Launch OpenOCD GDB Server`，`serverExe` 指向 PATH 中 `openocd` 或绝对路径；根目录已有 `stm32_st_board.cfg` 会直接使用。
+- **限制**：Live Watch/ST 专属功能可能不可用（用断点/Watch/串口/DAC/示波器）；读保护/选项字节操作优先用 STM32CubeProgrammer；本机未连接 DAPLink 实测。

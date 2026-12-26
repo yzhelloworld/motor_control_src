@@ -40,7 +40,7 @@ stm32cube_vscode_guide/
 3. **打开实例工程**：VS Code → `文件 → 打开文件夹` → `example/STM32G4_FOC_SpeedLoop`。工程内每个目录/文件的作用见手册 **9.2 节** 与 [`example/STM32G4_FOC_SpeedLoop/README.md`](example/STM32G4_FOC_SpeedLoop/README.md) 第 2 章。
 4. **选预设并构建**：`Ctrl+Shift+P` → `CMake: Select Configure Preset` → `Debug` → 点击 **生成**（或运行 `tools/verify_example.ps1`）。
 5. **修改代码后的完整流程**：按主手册 **7.8 节“修改代码后的完整流程：编译 → 生成可执行文件 → 烧录 MCU → 验证”** 执行（也见工程 README 第 6 章与速查卡第 10 节）：编译得到 `build/<Preset>/STM32G4_FOC_SpeedLoop.elf` → 可选 `objcopy` 生成 `.hex/.bin` → F5 或 STM32CubeProgrammer 烧录 → Live Watch/上板验证。
-6. **连接硬件后调试**：按手册第 7、9.7、10.10 节连接 ST-Link，`F5` 启动 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`，按安全上电顺序验证。
+6. **连接硬件后调试**：按手册第 7、9.7、10.10 节连接 ST-Link，`F5` 启动 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`，按安全上电顺序验证。**没有 ST-Link 时**可使用 DAPLink（CMSIS-DAP）+ OpenOCD（Windows 可行，需自行准备 OpenOCD 与配置），详见主手册 **7.9 节**、工程 README 6.6 节与速查卡第 11 节。
 
 ## 实例工程是从零构建的（非迁移）
 
@@ -58,6 +58,7 @@ stm32cube_vscode_guide/
 | 实例工程 CMake 配置、Debug/Release 编译链接（0 警告）、ELF/MAP 生成 | ✅ 通过（Debug：RAM 3240 B / 9.89%，FLASH 53100 B / 40.51%；Release：RAM 3240 B / 9.89%，FLASH 29892 B / 22.81%） |
 | clangd 索引与 `--check`（0 errors，42 条编译命令）、VS Code 识别项目/CMake 预设/内联提示 | ✅ 通过 |
 | ST-Link 在线调试、Live Watch 实际数据、电机上板旋转 | ⏳ **未验证**：当前环境未连接 ST-Link 与电机控制板；操作步骤见手册第 7、9.7、10.10 节 |
+| DAPLink（CMSIS-DAP）+ OpenOCD 烧录/调试 | ⏳ **未验证（可选方案）**：当前环境未连接 DAPLink 探针；配置与命令见手册 **7.9 节**、工程 README 6.6 节、速查卡第 11 节 |
 
 ## 重新生成示意图（可选）
 
