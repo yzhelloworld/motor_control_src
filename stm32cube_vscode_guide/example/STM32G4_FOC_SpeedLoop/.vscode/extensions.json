@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "stmicroelectronics.stm32-vscode-extension",
+        "ms-vscode.cpptools",
+        "ms-vscode.cpptools-extension-pack",
+        "ms-vscode.cmake-tools",
+        "eclipse-cdt.serial-monitor",
+        "eclipse-cdt.memory-inspector"
+    ]
+}
