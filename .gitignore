@@ -1,0 +1,94 @@
+# ============================================================
+# Tracking policy
+# Track source code, docs and shared project files.
+# Do NOT track build outputs, executables/binaries, archives,
+# logs, temporary files, or machine-local IDE/tool settings.
+# ============================================================
+
+# ---------- Build outputs ----------
+build/
+cmake-build-*/
+out/
+/Debug/
+/Release/
+mx.scratch
+*.su
+
+# ---------- Executables / binaries / libraries ----------
+*.exe
+*.dll
+*.so
+*.so.*
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+*.elf
+*.axf
+*.out
+*.bin
+*.hex
+*.s19
+*.srec
+*.map
+*.lst
+*.crf
+*.d
+*.dep
+*.pyc
+*.pyo
+*.class
+*.jar
+*.wasm
+
+# ---------- Python / test caches ----------
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# ---------- Archives / packages ----------
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# ---------- Logs / temp / backups ----------
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+~$*
+
+# ---------- OS / editor cruft ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vs/
+.history/
+
+# ---------- Machine-local config (kept only on this computer) ----------
+# Root workspace settings and sim_tutorial workspace settings are local.
+# The example project's .vscode/*.json and .settings/*.json are shared
+# project configuration referenced by the guide, so they stay tracked.
+/.vscode/
+/sim_tutorial/.vscode/
+*.code-workspace
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+settings.local.json
+launch.local.json
+tasks.local.json
+*.launch
+*.user
+*.uvguix.*
+*.uvoptx
