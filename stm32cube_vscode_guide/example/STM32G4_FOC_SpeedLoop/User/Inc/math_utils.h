@@ -9,9 +9,9 @@
 #include <stdint.h>
 
 #define FOC_PI      3.14159265358979f
-#define FOC_2PI     6.283185307179586f
-#define FOC_RAD2DEG 57.29577951308232f
-#define FOC_DEG2RAD 0.017453292519943f
+#define FOC_2PI     6.28318530717958f
+#define FOC_RAD2DEG 57.2957795130823f
+#define FOC_DEG2RAD 0.01745329251994f
 
 /** 将角度归一化到 [0, 2π) */
 static inline float wrap_2pi(float angle)

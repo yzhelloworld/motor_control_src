@@ -46,8 +46,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-/* Hall 安装相位补偿：220° 电角度（旧工程标定值，更换电机/安装需重新标定） */
-#define PHASE_SHIFT_ANGLE (220.0f * FOC_DEG2RAD)
+/* Hall 安装相位补偿：220° 电角度（与调试正常的 STM32G4_FOC_SpeedLoop_1 完全一致，更换电机/安装需重新标定） */
+#define PHASE_SHIFT_ANGLE (float)(220.0f / 360.0f * 2.0f * FOC_PI)
 
 /* TIM1 中心对齐：160 MHz / (2 × 8000) = 10 kHz（PWM 与 FOC 电流环频率） */
 #define FOC_HZ 10000.0f
