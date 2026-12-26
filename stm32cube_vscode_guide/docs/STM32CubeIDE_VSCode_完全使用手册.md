@@ -2,7 +2,7 @@
 
 > **适用目标**：使用 **VS Code + ST 官方 STM32CubeIDE for Visual Studio Code 扩展包** 独立完成 STM32 电机控制项目的开发、构建、调试与维护。
 > **配套实例**：`example/STM32G4_FOC_SpeedLoop/`（在 VS Code + STM32Cube 官方环境中，**从空 MCU 工程从零构建**的完整 FOC 速度环工程；旧工程仅作硬件参数与算法规格参考，详见第 10 章）。
-> **文档版本**：v1.1 · 2026-12-26 · Markdown 离线版（所有图片位于 `docs/images/`，无需联网即可阅读）。
+> **文档版本**：v1.2 · 2026-12-27 · Markdown 离线版（所有图片位于 `docs/images/`，无需联网即可阅读；v1.2 新增 9.2 节“工程目录与文件作用”）。
 
 ---
 
@@ -38,7 +38,7 @@
 > **验证边界（重要）**：当前环境**没有连接 ST-Link 调试器，也没有连接电机控制板**。因此本手册与实例工程已完成并验证的是：
 > ✅ CubeMX 6.18.1 从零生成工程（FW_G4 V1.6.3，非旧工程迁移）、CMake 配置（Debug / Release 预设）、编译链接（零警告）、ELF/MAP 生成、clangd 索引与内联提示、调试启动配置书写；
 > ⏳ **未执行**：实际 ST-Link 在线调试、Live Watch 真实运行数据、电机上电旋转。
-> 第 7 章、第 9.6 节与第 10.10 节给出连接硬件后的完整操作步骤与预期现象，拿到硬件后按步骤执行即可。
+> 第 7 章、第 9.7 节与第 10.10 节给出连接硬件后的完整操作步骤与预期现象，拿到硬件后按步骤执行即可。
 
 ### 0.3 配套文件导航
 
@@ -1002,7 +1002,158 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 
 *图 16：从零构建后的实例工程目录导航（CubeMX 生成文件 / 用户维护模块 / VS Code 配置 / 构建输出的边界）。*
 
-### 9.2 硬件架构与原理图对照
+### 9.2 工程目录与文件作用（当前工程）
+
+> 工程根目录：`example/STM32G4_FOC_SpeedLoop/`。本节说明**当前从零构建实例工程**中每个目录、每个文件的作用与维护归属；目录导航示意图见 9.1 节图 16。
+
+#### 9.2.1 目录总览
+
+```text
+STM32G4_FOC_SpeedLoop/
+├─ STM32G4_FOC_SpeedLoop.ioc     # CubeMX 工程配置（外设/时钟/NVIC/工程管理）
+├─ .mxproject                    # CubeMX 内部工程索引/缓存
+├─ CMakeLists.txt                # 用户可维护的 CMake 顶层入口
+├─ CMakePresets.json             # Debug/Release 预设（Ninja + 工具链文件）
+├─ startup_stm32g431xx.s         # GCC 启动文件与中断向量表
+├─ STM32G431xx_FLASH.ld          # GCC 链接脚本（128 KB Flash / 32 KB RAM）
+├─ .clangd                       # clangd 编译数据库路径配置
+├─ .gitignore                    # 忽略 build/、mx.scratch/ 等本地产物
+├─ README.md                     # 工程说明、硬件对照、构建与调试入口
+├─ Core/                         # CubeMX 生成的芯片初始化与外设驱动胶水层
+│  ├─ Inc/                       # 外设句柄/初始化声明、HAL 配置、中断声明
+│  └─ Src/                       # 外设初始化、main.c 应用、中断服务、系统/系统调用
+├─ User/                         # 用户维护区（CubeMX 不会覆盖）
+│  ├─ Inc/                       # 9 个纯 C FOC 算法模块（header-only）
+│  └─ README.md                  # 模块依赖与扩展说明
+├─ Drivers/                      # ST 官方 CMSIS + STM32G4 HAL/LL 库
+│  ├─ CMSIS/
+│  └─ STM32G4xx_HAL_Driver/
+├─ cmake/                        # 工具链文件与 CubeMX 生成的源文件清单
+│  ├─ gcc-arm-none-eabi.cmake    # 当前实际使用的 GCC 工具链文件
+│  ├─ starm-clang.cmake          # STARM clang 可选工具链文件
+│  └─ stm32cubemx/
+│     └─ CMakeLists.txt          # CubeMX 生成，每次重新生成会覆盖
+├─ .vscode/                      # VS Code 共享工程配置（CMake/clangd/ST-Link 调试）
+├─ .settings/                    # STM32Cube 扩展工程元数据与 Bundle 版本锁定
+└─ build/                        # 构建输出（自动生成、不入库；Debug/Release 分目录）
+```
+
+#### 9.2.2 根目录文件
+
+| 文件 | 作用 | 维护方式 |
+|---|---|---|
+| `STM32G4_FOC_SpeedLoop.ioc` | CubeMX 6.18.1 工程配置：MCU 型号、引脚、RCC/SYS/时钟、TIM/ADC/OPAMP/COMP/DAC/USART/FDCAN、NVIC、Project Manager（CMake/GCC/FW_G4 V1.6.3） | 在 CubeMX 中修改后重新生成；不要手改 |
+| `.mxproject` | CubeMX 内部索引/缓存：记录生成文件列表、头文件路径、工具链与包信息，供 CubeMX 增量生成使用 | CubeMX 自动维护，不要手改 |
+| `CMakeLists.txt` | 顶层 CMake 工程入口：工程名、C11、使能 ASM/C、`add_subdirectory(cmake/stm32cubemx)`、添加 `User/Inc` 头文件路径、链接 `stm32cubemx` 与 `m` | 用户可维护的唯一 CMake 配置入口（新增 `User/Src/*.c` 时在此加 `target_sources`） |
+| `CMakePresets.json` | CMake 预设：隐藏 `default` 预设使用 Ninja、`build/${presetName}` 与 `cmake/gcc-arm-none-eabi.cmake`；提供 `Debug` / `Release` 配置与构建预设 | 一般不改；VS Code CMake Tools 与 `cube-cmake --preset` 读取它 |
+| `startup_stm32g431xx.s` | GCC 汇编启动文件：定义栈顶 `_estack`、中断向量表、`Reset_Handler`（调用 `SystemInit`、`__libc_init_array`、`main`）及弱符号异常处理入口 | CubeMX 生成；不要手改 |
+| `STM32G431xx_FLASH.ld` | GCC 链接脚本：FLASH 128 KB @ `0x08000000`、RAM 32 KB @ `0x20000000`；定义 `.isr_vector/.text/.rodata/.data/.bss`、`_estack`、`_Min_Heap_Size=0x200`、`_Min_Stack_Size=0x400` | CubeMX 生成；不要手改 |
+| `.clangd` | clangd 配置：`CompileFlags.CompilationDatabase: build/Debug`，指定从 Debug 构建生成的 `compile_commands.json` 读取编译参数 | 用户配置；切换默认索引预设时可改 |
+| `.gitignore` | 工程级忽略规则：忽略 `build`、`mx.scratch`、`*.launch`，保留 `.settings` / `.vscode`（共享配置） | 用户维护 |
+| `README.md` | 本实例工程说明：来源边界、硬件对照、控制架构、目录与文件作用、构建/调试步骤、修改约定与验证记录 | 用户维护；随工程更新 |
+
+#### 9.2.3 `Core/Inc/`：外设声明与全局配置头文件
+
+| 文件 | 作用 |
+|---|---|
+| `main.h` | 包含 `stm32g4xx_hal.h`；定义按键/引脚标签宏（`Button1/2/3_Pin` 对应 PC10/PC11/PC13，`LED1/2_Pin` 对应 PC6/PC4，以及对应 GPIO 端口/EXTI 通道）；声明 `Error_Handler()` |
+| `adc.h` | 声明 ADC 句柄 `hadc1`、`hadc2` 及 `MX_ADC1_Init()` / `MX_ADC2_Init()` |
+| `comp.h` | 声明比较器句柄 `hcomp1` 及 `MX_COMP1_Init()` |
+| `dac.h` | 声明 DAC 句柄 `hdac1`、`hdac3` 及 `MX_DAC1_Init()` / `MX_DAC3_Init()` |
+| `dma.h` | 声明 `MX_DMA_Init()`（DMA/DMAMUX 时钟与中断初始化；DMA 句柄定义在 `usart.c`） |
+| `fdcan.h` | 声明 FDCAN 句柄 `hfdcan1` 及 `MX_FDCAN1_Init()` |
+| `gpio.h` | 声明 `MX_GPIO_Init()`（LED、按键 EXTI 与 GPIO 时钟初始化） |
+| `opamp.h` | 声明运放句柄 `hopamp1/2/3` 及 `MX_OPAMP1/2/3_Init()` |
+| `stm32g4xx_hal_conf.h` | HAL 配置头：启用所需 HAL 模块宏、`HSE_VALUE=24000000UL`、`TICK_INT_PRIORITY=15UL`、`USE_RTOS=0`、断言/回调注册等编译开关 |
+| `stm32g4xx_it.h` | 声明 Cortex-M 异常处理函数与各外设 IRQHandler 原型（`SysTick_Handler`、`ADC1_2_IRQHandler`、`TIM4_IRQHandler` 等） |
+| `tim.h` | 声明 TIM 句柄 `htim1`、`htim4` 及 `MX_TIM1_Init()` / `MX_TIM4_Init()` |
+| `usart.h` | 声明串口句柄 `huart3` 及 `MX_USART3_UART_Init()` |
+
+#### 9.2.4 `Core/Src/`：CubeMX 生成的初始化、应用与中断入口
+
+| 文件 | 作用 | 是否含用户代码 |
+|---|---|---|
+| `main.c` | 主程序：`HAL_Init()`、`SystemClock_Config()`、14 个 `MX_*_Init()` 调用；`USER CODE` 区实现 FOC 参数/全局变量/模块实例、外设启动顺序、`foc_high_freq_task()`、`medium_freq_task()`、ADC 注入完成回调、TIM4 Hall 捕获回调、按键 EXTI 回调、`fputc()`；主循环为空闲 `while(1)` | **是**（核心应用逻辑都在 USER CODE 区） |
+| `adc.c` | `MX_ADC1_Init()` 配置注入组 rank1/rank2（PA2/ADC1_IN3、PB1/ADC1_IN12）与规则通道（PB12/IN11）；`MX_ADC2_Init()` 配置注入组（PA6/ADC2_IN3）与规则通道（PA0/IN1）；`HAL_ADC_MspInit()` 配置 ADC12 时钟源（SYSCLK）、模拟 GPIO 与 `ADC1_2_IRQn` 优先级 0 | 否（生成代码） |
+| `comp.c` | `MX_COMP1_Init()`：正输入 PB1/IO2、负输入内部 DAC3_CH1、无磁滞、上升沿中断；`HAL_COMP_MspInit()` 配置 PB1 模拟输入与 `COMP1_2_3_IRQn` 优先级 0 | 否 |
+| `dac.c` | `MX_DAC1_Init()`（PA4 外部输出，调试用）与 `MX_DAC3_Init()`（内部连接，供 COMP1 阈值）；`HAL_DAC_MspInit()` 使能 DAC1/DAC3 时钟与 PA4 模拟引脚 | 否 |
+| `dma.c` | `MX_DMA_Init()`：使能 DMAMUX1 与 DMA1 时钟，配置 `DMA1_Channel1_IRQn` 优先级 0 | 否 |
+| `fdcan.c` | `MX_FDCAN1_Init()`：FDCAN1 Classic 模式 500 kbps（Prescaler=20、Seg1=10、Seg2=5、SJW=1），PA11/PA12 AF9；`HAL_FDCAN_MspInit()` 设置 PCLK1 时钟源与 `FDCAN1_IT0_IRQn` 优先级 2；当前仅初始化、未收发 | 否 |
+| `gpio.c` | `MX_GPIO_Init()`：使能 GPIOC/A/B/F 时钟；PC4/PC6 推挽输出 LED（默认低）；PC13/PC10/PC11 上升沿 EXTI（无上下拉）；`EXTI15_10_IRQn` 优先级 3 | 否 |
+| `opamp.c` | `MX_OPAMP1/2/3_Init()`：三个片内运放独立模式、正常速度、工厂修调，分别连接三相电流采样电路引脚；`HAL_OPAMP_MspInit()` 配置模拟 GPIO | 否 |
+| `stm32g4xx_hal_msp.c` | 全局 `HAL_MspInit()`：使能 SYSCFG、PWR 时钟，并关闭 UCPD 死电池引脚内部上拉 | 否 |
+| `stm32g4xx_it.c` | 异常与外设中断入口：HardFault 等异常；`SysTick_Handler()` 调用 `HAL_IncTick()` 和 `medium_freq_task()`；`DMA1_Channel1/ADC1_2/FDCAN1_IT0/TIM1_BRK_TIM15/TIM1_UP_TIM16/TIM1_CC/TIM4/USART3/EXTI15_10/COMP1_2_3` 各 IRQHandler 调用对应 HAL 处理函数 | **是**（USER CODE 仅增加 `medium_freq_task()` 声明与 1 kHz 调用） |
+| `syscalls.c` | newlib/Picolibc 最小系统调用桩：`_write/_read/_close/_fstat/_isatty/_lseek/_open/_wait/_unlink/_times/_stat/_link/_fork/_execve` 等；提供弱 `__io_putchar/__io_getchar`，并兼容 Picolibc | 否（生成代码；`printf` 字符输出实际由 `main.c` 的 `fputc()` 重定向到 USART3） |
+| `sysmem.c` | newlib/Picolibc 堆管理 `_sbrk()`：在 `_end` 与 `_estack - _Min_Stack_Size` 之间分配堆并做溢出保护；当前工程无动态内存分配 | 否 |
+| `system_stm32g4xx.c` | CMSIS 系统初始化：`SystemInit()` 设置向量表并在 `__FPU_PRESENT && __FPU_USED` 时开启 FPU CP10/CP11；`SystemCoreClockUpdate()` 与 `SystemCoreClock=160000000` | 否 |
+| `tim.c` | `MX_TIM1_Init()`：中心对齐 1、PSC=0、ARR=7999、重复计数 1、CH1-3 PWM1 互补输出、CH4 PWM2（CCR4=7998）经 TRGO=OC4REF 触发 ADC、死区 120、BRK 来自 COMP1，并配置 TIM1 相关 GPIO/NVIC；`MX_TIM4_Init()`：PSC=49（3.2 MHz）、ARR=65535、Hall 接口模式、IC1 滤波 15、PB6/7/8 AF2、`TIM4_IRQn` 优先级 1 | 否 |
+| `usart.c` | `MX_USART3_UART_Init()`：USART3 921600-8N1、FIFO 阈值设置、PB10/PB11 AF7；`HAL_UART_MspInit()` 设置 USART3 时钟源 PCLK1、`hdma_usart3_tx`（DMA1_Channel1）及 `USART3_IRQn` 优先级 2 | 否 |
+
+#### 9.2.5 `User/`：用户维护的 FOC 算法模块
+
+`User/` 是**用户代码区**，CubeMX 重新生成代码不会触碰。当前 `User/Inc/` 含 9 个 header-only 纯 C 模块（`static inline`，不生成独立 `.o`；核心算法不依赖 HAL，仅 `motor_driver.h` 包含 `tim.h` 使用 HAL 句柄）。`User/Src/` 当前不存在；新增 `.c` 时创建该目录并在根 `CMakeLists.txt` 的 `target_sources()` 中加入。
+
+| 文件 | 作用 / 主要 API | 依赖 |
+|---|---|---|
+| `User/Inc/math_utils.h` | 通用数学工具：`FOC_PI/FOC_2PI/FOC_RAD2DEG/FOC_DEG2RAD`、`wrap_2pi()`、`wrap_pi()`、`fsign()`、`fclamp()`、`saturate_with_deadzone()`、`rising_edge_detect()`、`lowpass_lpf()` | `<math.h>`、`<stdint.h>` |
+| `User/Inc/pi_controller.h` | 通用离散 PI：`pi_ctrl_t`、`pi_ctrl_init/reset/set_limit/step/step_ts`；输出饱和时按超调量与积分方向判断是否冻结积分（条件积分抗饱和） | `math_utils.h` |
+| `User/Inc/foc_transforms.h` | FOC 坐标变换：`clark_transform()`（等幅值 Clarke）、`park_transform()`、`inv_park_transform()`、`inv_park_transform_ptr()` 及 `ab_vec_t/dq_vec_t/abc_vec_t` 类型 | `<math.h>` |
+| `User/Inc/svpwm.h` | 共模（零序）注入 SVPWM：`svpwm_gen_t`、`svpwm_init()`、`svpwm_generate()`；`v_bus<1 V` 输出 50% 安全占空比，三相比较值限幅到 `[0, pwm_period]` | `math_utils.h` |
+| `User/Inc/hall_sensor.h` | Hall 转子位置/速度估算：`hall_sensor_t`、`hall_sensor_init()`、`hall_sensor_update()`（扇区表 `0x05/04/06/02/03/01`、220° 补偿、电转速公式、α=0.3 低通、每 FOC 周期角度增量）、`hall_sensor_interpolate()`（角度外推）及读取辅助函数 | `math_utils.h` |
+| `User/Inc/current_sense.h` | 电流采样与换算：`current_sensor_t`、`current_sensor_init()`、`current_sensor_calibrate()`（10 点小样本辅助校准，主流程未用）、`current_sensor_convert()`、`vbus_convert()`、`current_sensor_reset/is_calibrated()` | `<stdint.h>` |
+| `User/Inc/motor_driver.h` | TIM1 三相 PWM 适配层：`motor_pwm_start()`（三相互补启动）、`motor_pwm_stop()`、`motor_pwm_lowside_on()`（CCR=0 下桥臂导通给自举电容充电）、`motor_pwm_set_duty()`、`motor_pwm_set_safe()` | `tim.h` / STM32 HAL |
+| `User/Inc/speed_loop.h` | 1 kHz 转速环：`speed_loop_t`、`speed_loop_init()`（Kp=0.003389、Ki=0.00144、±3 A、Ts=1 ms）、`speed_loop_run()`、`speed_loop_run_ts()`、`speed_loop_reset()`、`speed_loop_get_iq_ref()` | `pi_controller.h` |
+| `User/Inc/current_loop.h` | 10 kHz 电流环 + 状态机：`current_loop_t`；`current_loop_init()`（Id/Iq PI Kp=0.26、Ki=35.0、±12.47 V、Ts=0.1 ms，SVPWM 周期 8000）、`current_loop_calib_sample()`（1600 点零偏平均）、`current_loop_state_machine()`（7 状态迁移）、`current_loop_run()`（Clarke→Park→Id/Iq PI→反 Park→SVPWM）、`current_loop_get_pwm/get_calib/get_state/get_fault/state_name` | `foc_transforms.h`、`pi_controller.h`、`svpwm.h`、`math_utils.h` |
+| `User/README.md` | 模块目录说明、模块依赖图、新增 `.c` 与修改 CMake 的约定 | — |
+
+#### 9.2.6 `Drivers/`：ST 官方 CMSIS 与 HAL/LL 库
+
+`Drivers/` 全部由 CubeMX 从 STM32Cube FW_G4 V1.6.3 固件包复制生成，仅供编译链接，**不要手改**；参与编译的具体文件由 `cmake/stm32cubemx/CMakeLists.txt` 决定。
+
+| 路径 | 作用 |
+|---|---|
+| `Drivers/CMSIS/Include/` | ARM CMSIS 内核头文件：`core_cm4.h`（Cortex-M4 内核寄存器/NVIC/SysTick/FPU 内联函数）、`cmsis_compiler.h`、`cmsis_gcc.h`（GCC 编译器适配）、`cmsis_version.h`、`mpu_armv7.h`；其余 `core_cm0/1/3/7/23/33/35p`、`core_sc000/300`、`core_armv8*` 等为随包附带的其他内核兼容头，当前工程不参与编译（只使用 `core_cm4.h` 路径） |
+| `Drivers/CMSIS/Device/ST/STM32G4xx/Include/` | STM32G4 器件头文件：`stm32g431xx.h`（寄存器地址、中断号、`__FPU_PRESENT=1` 等）、`stm32g4xx.h`（器件族选择）、`system_stm32g4xx.h`（`SystemInit()`/`SystemCoreClock` 声明）；同目录 `LICENSE.txt` 为 ST 许可 |
+| `Drivers/STM32G4xx_HAL_Driver/Inc/` | HAL/LL 公共与模块头文件：`stm32g4xx_hal.h`、`stm32g4xx_hal_def.h`；当前启用模块头：`stm32g4xx_hal_adc(_ex).h`、`hal_comp.h`、`hal_cortex.h`、`hal_dac(_ex).h`、`hal_dma(_ex).h`、`hal_exti.h`、`hal_fdcan.h`、`hal_flash(_ex).h`、`hal_flash_ramfunc.h`、`hal_gpio(_ex).h`、`hal_opamp(_ex).h`、`hal_pwr(_ex).h`、`hal_rcc(_ex).h`、`hal_tim(_ex).h`、`hal_uart(_ex).h`；`stm32g4xx_ll_*.h` 为随包附带的 LL 低层头（`ll_adc.h` 等，部分被 HAL 内联使用）；`Legacy/stm32_hal_legacy.h` 为旧版宏兼容头 |
+| `Drivers/STM32G4xx_HAL_Driver/Src/` | HAL/LL 源文件实现，按功能分组：**系统/时钟/电源** `stm32g4xx_hal.c`、`hal_cortex.c`、`hal_pwr.c`、`hal_pwr_ex.c`、`hal_flash.c`、`hal_flash_ex.c`、`hal_flash_ramfunc.c`、`hal_rcc.c`、`hal_rcc_ex.c`；**GPIO/EXTI/DMA** `hal_gpio.c`、`hal_exti.c`、`hal_dma.c`、`hal_dma_ex.c`；**定时器** `hal_tim.c`、`hal_tim_ex.c`；**ADC** `hal_adc.c`、`hal_adc_ex.c`、`ll_adc.c`；**运放/比较器/DAC** `hal_opamp.c`、`hal_opamp_ex.c`、`hal_comp.c`、`hal_dac.c`、`hal_dac_ex.c`；**串口/FDCAN** `hal_uart.c`、`hal_uart_ex.c`、`hal_fdcan.c`；同目录 `LICENSE.txt` 为许可文件 |
+
+#### 9.2.7 `cmake/`、`.vscode/`、`.settings/` 与构建输出
+
+| 文件 / 目录 | 作用 |
+|---|---|
+| `cmake/gcc-arm-none-eabi.cmake` | 当前实际使用的 GCC 工具链文件：指定 `arm-none-eabi-gcc/g++/objcopy/size`；目标参数 `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard`；Debug `-O0 -g3`、Release `-Os -g0`；链接脚本、`--specs=nano.specs`、`--gc-sections`、`-Map`、`-Wl,--print-memory-usage`；链接库 `m` |
+| `cmake/starm-clang.cmake` | CubeMX 同时生成的 STARM clang 可选工具链文件（默认 `STARM_PICOLIBC`、Debug `-Og -g3`、Release `-Oz -g0`、同样链接脚本）；当前 `CMakePresets.json` 使用 GCC 工具链，因此默认构建不启用它 |
+| `cmake/stm32cubemx/CMakeLists.txt` | CubeMX 生成的项目清单：定义 `USE_HAL_DRIVER`、`STM32G431xx`（Debug 另加 `DEBUG`）；列出 `Core/Src` 应用源文件、启动文件、全部 HAL 源文件、头文件路径与 `m` 链接库；创建 `stm32cubemx` INTERFACE 目标与 `STM32_Drivers` OBJECT 库。**每次 CubeMX 重新生成会覆盖，禁止手改** |
+| `.vscode/settings.json` | VS Code 工程设置：`cmake.cmakePath="cube-cmake"`、`cmake.preferredGenerators=["Ninja"]`、配置参数 `-DCMAKE_COMMAND=cube-cmake`；clangd 路径 `cube` 与两条 `--query-driver=.../gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gcc*` / `g++*` 参数 |
+| `.vscode/launch.json` | ST-Link GDB 调试配置 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`：`type=stlinkgdbtarget`、`preBuild` 先构建、`runEntry="main"` 停在主函数、自动取工程 ELF、`liveWatch.enabled=true` 且采样 4 次/秒 |
+| `.vscode/extensions.json` | 推荐扩展清单：ST 官方 `stmicroelectronics.stm32-vscode-extension`、Microsoft C/C++ 与扩展包、CMake Tools、Eclipse CDT Serial Monitor、Memory Inspector |
+| `.vscode/c_cpp_properties.json` | C/C++ 扩展的 IntelliSense 回退配置：配置名 `STM32`，`compileCommands` 指向 `${workspaceFolder}/build/Debug/compile_commands.json`；本工程语义高亮/跳转主要由 clangd 提供 |
+| `.settings/ide.store.json` | STM32Cube 扩展工程元数据：`sourceType=STM32CubeMX`、`device=STM32G431CBU6`、`core=Cortex-M4`、`toolchain=GCC`，用于侧栏识别工程与调试/构建入口 |
+| `.settings/bundles.store.json` | 期望锁定的离线工具 Bundles 版本：`cmake 4.0.1+st.3`、`ninja 1.13.1+st.1`、`gnu-tools-for-stm32 14.3.1+st.2`、`st-arm-clangd 19.1.2+st.3`、`programmer 2.23.0`、`stlink-gdbserver 7.14.0+st.2` |
+| `.settings/bundles-lock.store.json` | Bundles Manager 生成的跨平台解析锁定文件（记录各 Bundle 在 Windows/Linux/macOS 下的精确版本），用于离线复现与避免版本漂移 |
+| `build/`（自动生成，不入库） | CMake 构建输出目录：`build/Debug/` 与 `build/Release/` 分别包含 `CMakeCache.txt`、`build.ninja`、`compile_commands.json`（Debug 供 clangd/IntelliSense 使用）、对象文件 `.obj`、栈用量 `.su`、`STM32G4_FOC_SpeedLoop.elf`、`.map` 等。可随时删除后重新配置构建；`mx.scratch/` 为 CubeMX 临时目录（同样忽略） |
+
+#### 9.2.8 维护归属与“按问题找文件”速查
+
+| 维护归属 | 范围 | 规则 |
+|---|---|---|
+| **CubeMX 生成** | `.ioc`、`.mxproject`、`Core/`、`Drivers/`、`cmake/stm32cubemx/CMakeLists.txt`、`startup_stm32g431xx.s`、`STM32G431xx_FLASH.ld`、`CMakePresets.json`、`cmake/*.cmake` | 外设/引脚/时钟修改只在 CubeMX 中改 `.ioc` 后重新生成；生成文件不要手改（`main.c`/`stm32g4xx_it.c` 只在 USER CODE 区写代码） |
+| **用户维护** | `User/`、`Core/Src/main.c` 与 `stm32g4xx_it.c` 的 USER CODE 区、根 `CMakeLists.txt` 的用户新增项、`.vscode/`、`.settings/`、`.clangd`、`.gitignore`、`README.md` | 可直接在 VS Code 中修改并提交；CubeMX 重新生成不会覆盖 |
+| **构建产物** | `build/`、`mx.scratch/` | 自动生成、`.gitignore` 已忽略；删掉后重新 `CMake: Delete Cache and Reconfigure` + 构建即可 |
+
+| 需求 | 优先查看 / 修改的文件 |
+|---|---|
+| 改引脚、外设、时钟、NVIC、TIM/ADC/OPAMP 参数 | `STM32G4_FOC_SpeedLoop.ioc`（CubeMX 修改后生成）→ `Core/Src/adc.c/tim.c/opamp.c/dac.c/comp.c/gpio.c/usart.c` |
+| 改电流采样/换算/母线电压 | `User/Inc/current_sense.h`（换算与 `vbus_convert`）、`Core/Src/main.c` 的 `foc_high_freq_task()` |
+| 改 FOC 电流环/坐标变换/SVPWM | `User/Inc/current_loop.h`、`foc_transforms.h`、`pi_controller.h`、`svpwm.h` |
+| 改转速环 PI | `User/Inc/speed_loop.h`、`User/Inc/pi_controller.h` |
+| 改 Hall 相位/扇区/测速/角度外推 | `User/Inc/hall_sensor.h`、`Core/Src/main.c` 的 `HAL_TIM_IC_CaptureCallback()`、`PHASE_SHIFT_ANGLE` |
+| 改启停/故障状态机/校准/自举时序 | `User/Inc/current_loop.h`、`Core/Src/main.c` 的 `medium_freq_task()` 与 EXTI 回调 |
+| 改中断入口/任务频率 | `Core/Src/stm32g4xx_it.c`、`Core/Src/tim.c`、`Core/Src/adc.c`、`Core/Src/main.c` |
+| 改构建预设/编译选项/链接库 | `CMakePresets.json`、根 `CMakeLists.txt`、`cmake/gcc-arm-none-eabi.cmake`（注意 CubeMX 重新生成覆盖规则） |
+| 改 VS Code 索引/调试/扩展推荐 | `.vscode/settings.json`、`.vscode/launch.json`、`.vscode/extensions.json`、`.clangd`、`.settings/` |
+
+### 9.3 硬件架构与原理图对照
 
 ![图 11 硬件框图](images/fig11.png)
 
@@ -1024,7 +1175,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 - Hall 传感器经 RC 滤波/上拉接 PB8/PB7/PB6，TIM4 Hall 接口模式；采用参考标定安装相位偏移 **220° 电角度**（换电机/重装 Hall 必须重新标定）。
 - 辅助电源：VDC → SCT2A10（+12 V，给栅极驱动）→ SCT2230（+5 V）→ AMS1117-3.3（+3.3 V）；逻辑地与功率地通过布局/采样点区分，调试时注意共地与安全。
 
-### 9.3 软件架构与任务模型
+### 9.4 软件架构与任务模型
 
 ![图 12 固件软件架构](images/fig12.png)
 
@@ -1067,7 +1218,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 
 > 注：CubeMX 6.18.1 将 USART3/FDCAN/ADC12 的外设时钟配置生成在各自 `HAL_*_MspInit()` 中（`usart.c`/`fdcan.c`/`adc.c`），`SystemClock_Config()` 只配置 HSE/PLL/AHB/APB，功能等价。状态机参数 `CL_CALIB_TICKS=100 ms` 是下限，1600 点校准样本在 10 kHz 下实际约 160 ms；所有新编写模块注释均已统一为 10 kHz。
 
-### 9.4 FOC 控制算法与代码走读
+### 9.5 FOC 控制算法与代码走读
 
 ![图 15 FOC 控制框图](images/fig15.png)
 
@@ -1111,7 +1262,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 - `USER CODE BEGIN 2`：启动 OPAMP、ADC 校准/清标志、启动注入组、TIM1 时基/CH4 触发、DAC/DAC3、COMP1、TIM4 Hall，初始化 4 个模块实例（`g_hall`、`g_currsense`、`g_speed_loop`、`g_curr_loop`），设置 `g_speed_ref=1000`；
 - `USER CODE BEGIN 4`：所有实时任务与回调实现（见上表）。
 
-### 9.5 构建与离线验证结果
+### 9.6 构建与离线验证结果
 
 | 检查项 | 结果 |
 |---|---|
@@ -1122,13 +1273,13 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 | clangd | ✅ 19.1.2+st.3，`compile_commands.json` 42 条，`--check Core/Src/main.c` 返回 0 errors；编辑器显示参数内联提示与语义高亮 |
 | 调试配置 | ✅ `.vscode/launch.json` 已生成并通过扩展命令/截图流程验证配置入口；**未做 ST-Link 在线调试**（无硬件） |
 | 束版本锁定 | ✅ `.settings/bundles.store.json` 锁定 6 个 Bundle，与离线目录一致 |
-| 电机运行 | ⏳ 待连接电机板与 ST-Link 后按第 9.6 节 / 第 10.10 节验证 |
+| 电机运行 | ⏳ 待连接电机板与 ST-Link 后按第 9.7 节 / 第 10.10 节验证 |
 
 ![图 7 构建验证结果](images/fig07.png)
 
 *图 7：实例工程 Debug/Release 构建输出、内存占用与验证清单。*
 
-### 9.6 上板运行操作步骤（连接硬件后照做）
+### 9.7 上板运行操作步骤（连接硬件后照做）
 
 #### 第一步：安全检查与接线
 
@@ -1168,7 +1319,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 | 低速转速显示异常飙升 | TIM4 16 位计数器在 60° 时间 >20.5 ms 时溢出（2 对极约 <244 rpm）；后续可增加溢出计数或低速改用其他估计算法 |
 | Vbus 读数异常/跳动 | 当前 `HAL_ADC_Start` + 立即 `HAL_ADC_GetValue` 的写法可能读到旧值/未完成值；建议后续改为 `HAL_ADC_PollForConversion()` 或定时器触发/DMA 采样 |
 
-### 9.7 已知限制与后续改进建议
+### 9.8 已知限制与后续改进建议
 
 1. **Vbus 采样**：`foc_high_freq_task()` 中 `HAL_ADC_Start(&hadc2); vbus = vbus_convert(HAL_ADC_GetValue(&hadc2), ...)` 为沿用参考设计的“软件触发 + 立即读取”写法，未等待转换完成；若实测 Vbus 不准确，改为 `HAL_ADC_PollForConversion(&hadc2, 1)` 或让 ADC2 规则组由定时器/DMA 触发。
 2. **故障注入**：`fault_inject` 目前固定为 `CL_FAULT_NONE`；COMP1 已在硬件层触发 TIM1_BRK，但软件状态机尚未接入 COMP 中断/过压/欠压/堵转故障，需要时可在 COMP 中断回调或 1 kHz 任务中置 `fault_inject`。
@@ -1196,7 +1347,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 - **只复用规格**：硬件原理图参数（引脚、电源、采样电阻）、FOC 数学公式与标定参数（PI、限幅、220° 相位补偿、2 对极、10 kHz 时序等）作为设计输入，不构成工程文件迁移。
 - **每一步有可检查输出**：
   1. 新建 `.ioc` 中 `MxCube.Version=6.18.1`、`ProjectManager.FirmwarePackage=STM32Cube FW_G4 V1.6.3`；
-  2. 外设初始化文件 `Core/Src/` 与 `cmake/stm32cubemx/CMakeLists.txt` 由 CubeMX 生成，且 `main.c` 中 `MX_*_Init()` 列表包含全部 13 个外设初始化函数；
+  2. 外设初始化文件 `Core/Src/` 与 `cmake/stm32cubemx/CMakeLists.txt` 由 CubeMX 生成，且 `main.c` 中 `MX_*_Init()` 列表包含全部 14 个外设初始化函数；
   3. VS Code 基线构建通过后才开始写应用代码；
   4. 最终 Debug/Release 均 0 警告，clangd `--check` 0 errors，符号完整；
   5. 无 `Middlewares/`（未启用 X-CUBE-ALGOBUILD），FOC 数学库只链接 `m`。
@@ -1313,7 +1464,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
 ### 10.7 步骤 6：在 VS Code 新建 `User/Inc` 算法模块并修改根 `CMakeLists.txt`
 
 1. **创建 `User/Inc` 目录**：VS Code 资源管理器右键工程根目录 → 新建文件夹 `User`，在 `User` 下新建 `Inc`，再新建 `User/README.md`（说明模块职责与依赖）。
-2. 在 `User/Inc` 中逐个新建以下 9 个 header-only 文件（`static inline`，除 `motor_driver.h` 依赖 HAL `tim.h` 外，核心算法不依赖 HAL；公式与参数见 9.4 节与图 21）：
+2. 在 `User/Inc` 中逐个新建以下 9 个 header-only 文件（`static inline`，除 `motor_driver.h` 依赖 HAL `tim.h` 外，核心算法不依赖 HAL；公式与参数见 9.5 节与图 21；完整目录/文件清单见 9.2 节）：
    - `math_utils.h`：`FOC_PI/FOC_2PI`、`wrap_2pi`、`wrap_pi`、`fsign`、`fclamp`、`saturate_with_deadzone`、`rising_edge_detect`、`lowpass_lpf`；
    - `pi_controller.h`：`pi_ctrl_t` 与 `init/reset/set_limit/step/step_ts`（条件积分抗饱和）；
    - `foc_transforms.h`：`clark_transform`、`park_transform`、`inv_park_transform(_ptr)`；
@@ -1341,7 +1492,7 @@ HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1, DAC_ALIGN_12B_R, (uint32_t)value);
    - `USER CODE BEGIN PV`：采样/状态量、10 个 volatile `g_dbg_*` 调试镜像量、4 个模块实例（`g_hall/g_currsense/g_speed_loop/g_curr_loop`）；
    - `USER CODE BEGIN PFP`：`static void foc_high_freq_task(void);`；
    - `USER CODE BEGIN 2`：按顺序启动 OPAMP×3 → ADC 校准/清标志 → 启动注入组（ADC1 开中断、ADC2 同步触发）→ TIM1 启动时基/CH4（ARR=7999、CCR4=7998）→ DAC3=3000 启动 + DAC1 启动 → COMP1 启动 → TIM4 Hall 启动 → 初始化 4 个模块并设置 `g_speed_ref`；
-   - `USER CODE BEGIN 4`：实现 `foc_high_freq_task()`、`medium_freq_task()`、`HAL_GPIO_EXTI_Callback()`、`fputc()`、`HAL_ADCEx_InjectedConvCpltCallback()`、`HAL_TIM_IC_CaptureCallback()`（逻辑见 9.3/9.4 节）；
+   - `USER CODE BEGIN 4`：实现 `foc_high_freq_task()`、`medium_freq_task()`、`HAL_GPIO_EXTI_Callback()`、`fputc()`、`HAL_ADCEx_InjectedConvCpltCallback()`、`HAL_TIM_IC_CaptureCallback()`（逻辑见 9.4/9.5 节）；
    - `USER CODE BEGIN WHILE/3`：保持空闲主循环。
 2. 打开 `Core/Src/stm32g4xx_it.c`：
    - `USER CODE BEGIN Includes`：`extern void medium_freq_task(void);`
@@ -1408,7 +1559,7 @@ Release : RAM 3240 B (9.89%) / FLASH 29892 B (22.81%)；ELF 77,460 B
    - 空载闭环：RUN 后 `g_dbg_speed ≈ 1000 rpm`，`g_dbg_iq_ref` 在 ±3 A 内，`g_dbg_id ≈ 0`；异常立即按 Button3 或断电；
    - 再次按 Button3：进入 STOP 关闭 PWM，约 400 ms 后回 IDLE；
    - 串口：USART3 PB10/PB11，921600-8N1，在 Serial Monitor 观察 `printf` 输出。
-7. 详细故障排查表见 9.6 第四节；调试界面说明见第 7 章与图 10。
+7. 详细故障排查表见 9.7 第四节；调试界面说明见第 7 章与图 10。
 
 ### 10.11 从零复现检查清单
 
@@ -1558,15 +1709,15 @@ Release : RAM 3240 B (9.89%) / FLASH 29892 B (22.81%)；ELF 77,460 B
 | `images/fig04.png` | 时钟树与频率 | 3.2.1 |
 | `images/fig05.png` | 重新生成安全规则 | 4.1 |
 | `images/fig06.png` | 构建系统流程 | 5.1 |
-| `images/fig07.png` | 从零构建实例的构建结果 | 9.5 / 10.9 |
+| `images/fig07.png` | 从零构建实例的构建结果 | 9.6 / 10.9 |
 | `images/fig08.png` | clangd 工作流 | 6.1 |
 | `images/fig09.png` | 调试链路 | 7.1 |
 | `images/fig10.png` | 调试界面导览 | 7.5 |
-| `images/fig11.png` | 硬件框图与引脚映射 | 9.2 |
-| `images/fig12.png` | 固件软件架构 | 9.3 |
-| `images/fig13.png` | 任务时序与优先级 | 9.3 |
-| `images/fig14.png` | 启动状态机 | 9.3 |
-| `images/fig15.png` | FOC 控制框图 | 9.4 |
+| `images/fig11.png` | 硬件框图与引脚映射 | 9.3 |
+| `images/fig12.png` | 固件软件架构 | 9.4 |
+| `images/fig13.png` | 任务时序与优先级 | 9.4 |
+| `images/fig14.png` | 启动状态机 | 9.4 |
+| `images/fig15.png` | FOC 控制框图 | 9.5 |
 | `images/fig16.png` | 实例工程结构（从零构建版） | 9.1 / 10.6 |
 | `images/fig17.png` | 从零构建 9 步总览 | 10 / 10.1 |
 | `images/fig18.png` | 步骤 1–2：CubeMX 新建工程与 160 MHz 时钟 | 10.2 / 10.3 |
@@ -1583,7 +1734,7 @@ Release : RAM 3240 B (9.89%) / FLASH 29892 B (22.81%)；ELF 77,460 B
 | `images/st_official_build_analyzer.png` | ST 官方导览：Build Analyzer | 5.5 |
 | `images/st_official_bundles_manager.png` | ST 官方导览：Bundles Manager | 1.3 |
 | `images/st_official_cmake_build.png` | ST 官方导览：CMake 构建视图 | 5.2 |
-| `images/hardware_schematic.png` | 硬件原理图渲染图 | 9.2 |
+| `images/hardware_schematic.png` | 硬件原理图渲染图 | 9.3 |
 
 ---
 

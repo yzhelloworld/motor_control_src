@@ -16,12 +16,17 @@ stm32cube_vscode_guide/
 ├─ example/
 │  └─ STM32G4_FOC_SpeedLoop/                  # 完整实例工程（从零构建，直接作为 VS Code 文件夹打开）
 │     ├─ STM32G4_FOC_SpeedLoop.ioc            # CubeMX 6.18.1 从空 MCU 工程新建的配置（FW_G4 V1.6.3）
-│     ├─ Core/Src/main.c                      # 在 USER CODE 区从零实现的应用与 FOC 任务
-│     ├─ Core/Src/stm32g4xx_it.c              # SysTick 调用 medium_freq_task()
+│     ├─ .mxproject / CMakeLists.txt / CMakePresets.json / .clangd / .gitignore
+│     ├─ startup_stm32g431xx.s / STM32G431xx_FLASH.ld  # GCC 启动文件与链接脚本
+│     ├─ Core/Inc/                            # 外设句柄/初始化声明、HAL 配置、中断声明
+│     ├─ Core/Src/                            # 外设初始化与中断入口；main.c USER CODE 区实现应用与 FOC 任务
 │     ├─ User/Inc/                            # 从零编写的 9 个纯 C FOC 算法模块（header-only）
+│     ├─ User/README.md                       # 算法模块作用、API 与依赖说明
+│     ├─ Drivers/                             # ST 官方 CMSIS + STM32G4 HAL/LL 库（CubeMX 生成）
+│     ├─ cmake/                               # GCC/STARM-clang 工具链文件 + CubeMX 源文件清单
 │     ├─ .vscode/                             # settings / launch(ST-Link) / extensions / c_cpp_properties
-│     ├─ .settings/                           # Bundle 版本锁定（离线复现）
-│     └─ README.md                            # 工程说明、硬件对照与操作
+│     ├─ .settings/                           # 工程元数据与 Bundle 版本锁定（离线复现）
+│     └─ README.md                            # 工程说明、硬件对照、目录/文件清单与操作
 └─ tools/
    ├─ generate_diagrams.py                    # 离线重绘全部示意图（HTML/CSS + Edge 无头，多线程）
    └─ verify_example.ps1                      # 一键验证配置 + Debug/Release 构建 + 符号 + clangd
@@ -32,7 +37,7 @@ stm32cube_vscode_guide/
 1. **读手册**：打开 [`docs/STM32CubeIDE_VSCode_完全使用手册.md`](docs/STM32CubeIDE_VSCode_完全使用手册.md)；
    时间紧先看 [`docs/STM32CubeIDE_VSCode_速查卡.md`](docs/STM32CubeIDE_VSCode_速查卡.md)。
 2. **从零构建步骤**：手册 **第 10 章“从零构建实例工程：图文步骤实录”**（图 17–23）给出在 CubeMX + VS Code 中新建空 MCU 工程到上板调试的 9 步详细操作。
-3. **打开实例工程**：VS Code → `文件 → 打开文件夹` → `example/STM32G4_FOC_SpeedLoop`。
+3. **打开实例工程**：VS Code → `文件 → 打开文件夹` → `example/STM32G4_FOC_SpeedLoop`。工程内每个目录/文件的作用见手册 **9.2 节** 与 [`example/STM32G4_FOC_SpeedLoop/README.md`](example/STM32G4_FOC_SpeedLoop/README.md) 第 2 章。
 4. **选预设并构建**：`Ctrl+Shift+P` → `CMake: Select Configure Preset` → `Debug` → 点击 **生成**（或运行 `tools/verify_example.ps1`）。
 5. **连接硬件后调试**：按手册第 7、10.10 节连接 ST-Link，`F5` 启动 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`，按安全上电顺序验证。
 
@@ -51,7 +56,7 @@ stm32cube_vscode_guide/
 | CubeMX 6.18.1 从空 MCU 工程生成新工程骨架 | ✅ 完成（新 `.ioc`、`Core/`、`Drivers/`、`cmake/` 全部新生成） |
 | 实例工程 CMake 配置、Debug/Release 编译链接（0 警告）、ELF/MAP 生成 | ✅ 通过（Debug：RAM 3240 B / 9.89%，FLASH 53100 B / 40.51%；Release：RAM 3240 B / 9.89%，FLASH 29892 B / 22.81%） |
 | clangd 索引与 `--check`（0 errors，42 条编译命令）、VS Code 识别项目/CMake 预设/内联提示 | ✅ 通过 |
-| ST-Link 在线调试、Live Watch 实际数据、电机上板旋转 | ⏳ **未验证**：当前环境未连接 ST-Link 与电机控制板；操作步骤见手册第 7、9.6、10.10 节 |
+| ST-Link 在线调试、Live Watch 实际数据、电机上板旋转 | ⏳ **未验证**：当前环境未连接 ST-Link 与电机控制板；操作步骤见手册第 7、9.7、10.10 节 |
 
 ## 重新生成示意图（可选）
 
