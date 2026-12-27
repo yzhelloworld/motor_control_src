@@ -2493,6 +2493,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **A1. VESC（Vedder Electronic Speed Controller）—— 电机驱动首选**
 
+- **背景与商用**：起源于瑞典工程师 Benjamin Vedder 2014 年发起的开源电调项目；2025 年成立瑞典公司 **VESC Labs AB** 负责官方硬件，此前官方硬件长期由英国 **Trampa Boards Ltd** 生产销售。应用覆盖电动滑板、e-bike、机器人、电动船等；有长期商业销售和大量 VESC 兼容产品，属于成熟商用平台（非海量消费电子单品）。
 - **类型 / 开放度**：开源 BLDC / PMSM 电调；核心 VESC 4.12 硬件工程 + 固件 + 配置工具开放；硬件许可 `CC BY-SA 4.0`（[`vedderb/bldc-hardware`](https://github.com/vedderb/bldc-hardware)）。
 - **量产 / 成熟证据**：2014 年发布、2015 年命名 VESC；长期在电动滑板 / e-bike / 机器人等市场有商业产品与兼容生态（如 Trampa 等）；固件与工具持续维护（[vesc-project.com](https://vesc-project.com/about)）。
 - **资料清单**：KiCad 原理图 / PCB（`design/`）、Gerber、BOM（`.ods`）、数据手册、3D / PDF 预览；固件 [`vedderb/bldc`](https://github.com/vedderb/bldc)；配置工具 [`vedderb/vesc_tool`](https://github.com/vedderb/vesc_tool)；官方最新 VESC 6 原理图见 [VESC 6 MK5 PDF](https://vesc-project.com/sites/default/files/Benjamin%20Posts/VESC_6_mk5.pdf) 与 [官方硬件文档页](https://vesc-project.com/node/311)（三电阻采样 / 新架构参考；官方不公开完整 PCB）。
@@ -2502,6 +2503,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **A2. moteus（mjbots）—— 资料最完整的现代开源伺服**
 
+- **背景与商用**：由美国马萨诸塞州剑桥的 **mjbots Robotic Systems LLC**（2019 年起）开发并商业销售；面向机器人关节、四足机器人、科研与工业自动化。moteus 已迭代多代并持续在官网销售，属于专业小批量商用，不是消费级海量产品。
 - **类型 / 开放度**：开源无刷伺服 / FOC 控制器；**硬件 + 固件 + PC 库 + 文档全开放**，仓库 `Apache-2.0`（[`mjbots/moteus`](https://github.com/mjbots/moteus)）。
 - **量产 / 成熟证据**：mjbots 的商业产品，2019 年开源发布，已迭代 r3 / r4 / r5 / c1 / n1 / x1 等多代，持续在售并用于机器人研究 / 产品；文档站完善（[mjbots.github.io/moteus](https://mjbots.github.io/moteus/)）。
 - **资料清单**：`hw/`（多个版本的 **KiCad** 原理图 + PCB、封装库、STEP、BOM）、`fw/`（STM32 固件）、`lib/`（Python 客户端）、`utils/`、`docs/`、`tools/`；每个版本有 `DESIGN.md` / 版本说明。
@@ -2511,6 +2513,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **A3. ODrive v3.x（历史开源版本）—— 双轴 FOC 经典**
 
+- **背景与商用**：由美国加州 **ODrive Robotics**（创始人 Oskar Weigl，2017 年成立）推出；面向机器人、自动化设备和科研。ODrive v3 系列多年商业销售（现已 NRND），当前 Pro / S1 / Micro 仍在售但硬件与固件不再开源；属于小批量专业商用。
 - **类型 / 开放度**：高性能双轴 FOC 伺服控制器；**v3.4 及更早的硬件工程文件 + v3.x 固件 / 工具开源（MIT）**；但 **v3.6 之后 / Pro / S1 / Micro 的板级文件与当前固件已闭源 / 不再公开**，公开的 v3.x 固件也不再活跃开发（[`odriverobotics/ODriveHardware`](https://github.com/odriverobotics/ODriveHardware)、[`odriverobotics/ODrive`](https://github.com/odriverobotics/ODrive)）。
 - **量产 / 成熟证据**：ODrive v3 系列多年商业销售，是开源电机控制领域最知名的产品之一；v3.x 固件 / 文档 / 社区积累深厚。
 - **资料清单**：硬件仓库含 `v2/`、`v3/`（Altium 工程、`Top.SchDoc`、`PCB.PcbDoc`、库、PDF、STEP 等）；`v3.5docs/schematic_v3.5.pdf` 可读；软件仓库含 `Firmware/`、`GUI/`、`tools/`、`docs/`。
@@ -2524,6 +2527,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **B1. EEZ BB3 / EEZ H24005 —— 开源可编程台式电源 / 电源测试系统**
 
+- **背景与商用**：由克罗地亚萨格勒布公司 **Envox d.o.o.**（EEZ / Envox Experimental Zone）开发；用于电子实验室、教学、维修与自动化测试。H24005 自 2015 年起开源，BB3 自 2018/2019 年起开发，两者均通过 Crowd Supply 众筹量产/长周期销售，属于小批量专业仪器而非海量消费电子。
 - **类型 / 开放度**：开源模块化可编程电源 / 测试测量系统；**硬件（KiCad / Eagle 原理图、PCB、Gerber、BOM、结构）+ 固件 + MicroPython / SCPI + 文档** 开放；OSHWA 认证：[BB3 `HR000002`](https://certification.oshwa.org/hr000002.html)、DCM224 `HR000007`、DCP405+ `HR000120`、BB3+ `HR000123`（各模块许可不同：TAPR / GPL / CC BY-SA 等，以仓库为准）。
 - **量产 / 成熟证据**：EEZ H24005 自 2015 年起开源，通过 Crowd Supply 众筹量产；EEZ BB3 自 2018/2019 起开发，OSHWA 认证、Crowd Supply 生产发货；固件 / EEZ Studio 长期维护，模块持续迭代。
 - **资料清单**：[`eez-open/modular-psu`](https://github.com/eez-open/modular-psu)（BB3 硬件：AUX-PS、STM32F7 MCU 板、DCP405、DCM220/224、背板、外壳、BOM、Gerber、文档）；[`modular-psu-firmware`](https://github.com/eez-open/modular-psu-firmware)；H24005 历史仓库 [`psu-hw`](https://github.com/eez-open/psu-hw) / [`psu-firmware`](https://github.com/eez-open/psu-firmware)；[`eez-kicad-libraries`](https://github.com/eez-open/eez-kicad-libraries)；[envox.eu/eez-bb3](https://www.envox.eu/eez-bb3)。
@@ -2533,6 +2537,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **B2. PD Micro（补充，USB-C PD 小功率电源）**
 
+- **背景与商用**：由 **Ryan Ma（中国香港）** 个人发起的开源硬件项目，通过 Crowd Supply 众筹；面向 USB-C PD 供电、电机控制 / 大功率 LED 等项目原型与测试。2021 年完成小批量交付（294 名支持者），属于已验证的小批量众筹产品，不是长期海量量产。
 - **类型 / 开放度**：Arduino 兼容的 USB-C PD 受电 / 控制板，可获取 5–20 V；全开源，KiCad 5 原理图 / PCB + 固件 + 文档（[`ryan-ma/PD_Micro`](https://github.com/ryan-ma/PD_Micro)，[Crowd Supply](https://www.crowdsupply.com/ryan-ma/pd-micro)）。
 - **量产 / 成熟证据**：Crowd Supply 众筹，已小批量试产 / 发货；不是多年海量量产，作为 USB-C PD 小案例使用。
 - **适合学什么**：USB-C PD 协议 / 受电端、电压请求、VBUS 功率路径、保护、Arduino 库、KiCad 小功率板布局。
@@ -2540,6 +2545,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **B3. 纯开关电源 / 反激 / LLC / PFC：用“原厂参考设计”补位（非 OSHW）**
 
+- **背景与商用**：TI（美国）、ST（瑞士/意法半导体）、Infineon（德国）、onsemi（美国）、MPS（美国）等芯片原厂发布的 Reference Design / EVM；面向工业电源、适配器、服务器、汽车等真实量产场景，参考设计通常经过实测并给出效率 / 热 / EMI 数据。它们不是开源硬件（按原厂条款使用），但工程成熟度和资料完整度很高。
 - 如果目标是学**反激 / 正激 / LLC / PFC / 多路输出电源**并接近量产，最完整的免费资料通常来自 TI、ST、Infineon、onsemi、MPS 等原厂的 **Reference Design / EVM**（如 TI 的 [Reference Designs](https://www.ti.com/reference-designs)）：带原理图、BOM、Gerber、变压器规格、测试报告、效率 / 热 / EMI 数据；很多是经过实测的“可量产参考”。它们**不是开源硬件许可**，但非常适合作为 §4.2 和 §10.2 的“抄板 / 复刻”对象（按原厂许可使用，商用需自行确认）。
 - **怎么用**：在官方 reference design 库里按“拓扑 + 功率 + 输入电压”筛选；先读测试报告与 BOM，再决定是否打样；对照原厂 layout / 变压器规格复刻；这和 §10.1 的“用成熟设计学习取舍”思路一致，只是对象换成了**公开的成熟参考设计**。
 - **建议的第一块电源抄板对象**：多路输出反激电源模块（自己绕变压器）——可在低电压 / 实验室安全条件下，用 **EEZ 的 AC/DC 辅助电源** 或原厂反激 EVM 作为第一块“电源抄板”练习；市电部分建议在实验室 / 导师指导下做。
@@ -2548,6 +2554,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **C1. BeagleBone Black（BeagleBoard.org）—— 经典开源 SoC 单板机**
 
+- **背景与商用**：由美国密歇根州非营利组织 **BeagleBoard.org Foundation** 设计，社区共同维护，授权制造伙伴生产；面向嵌入式 Linux 学习、教育、工业控制、机器人与创客。自 2013 年起长期商业销售，属于长期量产的开放硬件单板机（OSHW US000236）。
 - **类型 / 开放度**：开源硬件单板机（[OSHWA `US000236`](https://certification.oshwa.org/us000236.html)）；TI AM335x（Cortex-A8）+ DDR3 + PMIC + eMMC + Ethernet + HDMI + USB；Linux / Debian 软件生态成熟；长期在售（2013 年至今）。
 - **资料清单**：[`beagleboard/beaglebone-black`](https://github.com/beagleboard/beaglebone-black) 提供 OrCAD 原理图、Allegro PCB、Gerber、BOM、PDF 原理图、系统参考手册（System Reference Manual）、合规文件；BeagleBoard.org 文档 / 论坛 / 系统镜像完善；支持 PADS / xDX 参考设计。
 - **适合学什么**：应用处理器最小系统（电源树 / PMIC / DDR3 / eMMC / 时钟 / 复位 / 启动）；高速接口（Ethernet PHY、HDMI、USB）；多层板布局 / 叠层 / 回流 / 去耦；Linux 启动与驱动；原理图 / PCB 源文件（Allegro / OrCAD）规范；长生命周期产品的资料组织。
@@ -2555,6 +2562,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **C2. Olimex A20-OLinuXino-LIME2 / A20-SOM-EVB —— 长期工业供应的开源 Linux SBC**
 
+- **背景与商用**：由保加利亚 **Plovdiv** 的 **Olimex Ltd**（1991 年成立，自建工厂生产）设计制造；面向工业控制、嵌入式 Linux、教学与长期供货项目。OLinuXino 系列自 2012 年起持续迭代并销售，提供 `-40~+85°C` 工业级型号和长周期供货承诺，属于长期小批量工业商用。
 - **类型 / 开放度**：全开源 Linux 单板机（[OSHWA `BG000039`](https://certification.oshwa.org/bg000039.html)；A20-SOM-EVB `BG000127`）；Allwinner A20 双核 Cortex-A7 + DDR3 + 千兆以太网 + eMMC / NAND / SPI + SATA + PMIC；工业级 `-40~+85°C` 型号；Olimex 提供长周期供货承诺。
 - **量产 / 成熟证据**：Olimex 自 2012 年起维护 OLinuXino 系列并自行生产，板卡更新多个 revision，工业版本长期在售；官方提供硬件源文件（Eagle CAD）、原理图 PDF、用户手册、GPIO 文档、Linux 镜像 / Buildroot 支持。
 - **资料清单**：[`OLIMEX/OLINUXINO`](https://github.com/OLIMEX/OLINUXINO)（`HARDWARE/A20-OLinuXino-LIME2/` 含最新 / 旧 revision、Eagle 文件、模板、revision change log；`DOCUMENTS/`、`SOFTWARE/`）；产品页 [olimex.com](https://www.olimex.com/Products/OLinuXino/A20/A20-OLinuXino-LIME2/open-source-hardware)。
@@ -2563,6 +2571,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **C3. Arduino Uno R3 —— 入门级开源 MCU 板 / 海量量产经典**
 
+- **背景与商用**：由意大利公司 **Arduino**（Arduino S.r.l.，起源 2005 年意大利 Ivrea；2025 年被美国 Qualcomm 收购，仍以 Arduino 品牌独立运营，总部 / 研发主要在意大利）推出；面向教育、创客、原型开发与小型嵌入式项目。Uno 系列全球海量出货十余年，是“开源硬件 + 大规模商业化”的典型代表（官方板 + 大量兼容板）。
 - **类型 / 开放度**：ATmega328P 8 位 MCU 开发板；官方公开 EAGLE CAD、PDF 原理图、DXF、datasheet（[官方文档 / CAD 下载](https://docs.arduino.cc/hardware/uno-rev3)）；硬件开源（[官方 licensing 说明](https://support.arduino.cc/hc/en-us/articles/4415094490770-Licensing-for-products-based-on-Arduino)：衍生板通常需同许可开源，多为 `CC BY-SA 4.0`）；软件 IDE / 库 / 教程生态庞大。
 - **量产 / 成熟证据**：全球出货量巨大、持续销售十余年；大量兼容 / 衍生板；是“开源硬件 + 量产”最典型的案例之一。
 - **适合学什么**：**第一块抄板 / 读图练习**：2 层板、元件少、原理图直观；USB 转串口、5 V / 3.3 V 电源、晶振、复位、ICSP、排针、丝印 / 测试点；BOM 与封装；EAGLE → 其他 EDA 的迁移；成本 / 设计取舍。
@@ -2570,6 +2579,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **C4. MNT Reform（进阶：全开源笔记本 / 系统级整机）**
 
+- **背景与商用**：由德国柏林公司 **MNT Research GmbH** 开发；面向开源硬件爱好者、隐私 / 维修权 / 模块化计算用户与开发者。2020 年发布，通过 Crowd Supply 与官方商店小批量持续发货（数百台级别），不是海量消费电子，但属于真实小批量商用的全开源整机。
 - **类型 / 开放度**：全开源硬件笔记本（CERN OHL-S 2.0 + GPLv3）；主板 + 键盘 + 触控板 / 轨迹球 + 电池包 + 外壳 + 固件 + 文档；**KiCad 源文件** + STEP / STL / FreeCAD；Debian Linux。
 - **量产 / 成熟证据**：2019/2020 发布，2021 年起通过 Crowd Supply / 官方商店小批量持续发货（首批 25 台、计划 450 台，后续有 Reform Next / Pocket Reform 等）；不是海量消费电子，但属于**真实小批量、持续迭代、全套开源的系统级产品**。
 - **资料清单**：[MNT GitLab `reform/reform`](https://source.mnt.re/reform/reform)（`pcb` 目录 KiCad 工程：主板、键盘、轨迹球、触控板等；固件 C 源码；构建脚本）；[操作手册](https://mntre.com/documentation/reform-handbook/)（含完整原理图、BOM）；[mntre.com](https://mntre.com/)。
@@ -2578,11 +2588,11 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 #### D. 备选、谨慎参考与不建议作为主案例的项目
 
-- **Raspberry Pi**：不是完整开源硬件（官方仅公开部分原理图，不公开完整 PCB 源文件 / 全量 BOM）。只用作软件 / 接口 / 性能测试平台，不作为“开源抄板”对象。
-- **ODrive v3.6+ / Pro / S1 / Micro**：新硬件电路 / PCB 与当前固件不再公开（v3.x 为历史开放版本）。只学 v3 历史文件；需要现代资料改用 moteus / VESC。
-- **Tinymovr**（https://github.com/tinymovr/Tinymovr）：公开仓库是 v3.0 快照；硬件目录以模型 / 图纸为主，不是完整 PCB 生产发布；v3.1+ 固件为闭源二进制。只作为 FOC 固件 / 控制思路阅读材料。
-- **SimpleFOC**（[固件库](https://github.com/simplefoc/Arduino-FOC)、[Shield 硬件](https://github.com/simplefoc/Arduino-SimpleFOCShield)、[DriveShield](https://github.com/simplefoc/SimpleFOC-DriveShield)）：开源 FOC 库（MIT）+ 小功率驱动板（原理图 / PCB / Gerber / BOM）；适合入门软件 / 低电压 FOC，但不是长期大功率量产硬件。作为软件 / 控制算法的补充，配合 VESC / moteus 硬件。
-- **GitHub 上一次性 SMPS / 原型项目**：不少只有原理图 / PCB，缺 EMC、安规、热、长期可靠性、量产测试；项目自述多为“prototype / educational”。可练拓扑与 KiCad，但不要贴“量产级”标签；纯 SMPS 用原厂参考设计补位。
+- **Raspberry Pi**：英国 Raspberry Pi Ltd（剑桥）的商业单板机，面向教育、嵌入式与工业，海量量产；但不是完整开源硬件（官方仅公开部分原理图，不公开完整 PCB 源文件 / 全量 BOM）。只用作软件 / 接口 / 性能测试平台，不作为“开源抄板”对象。
+- **ODrive v3.6+ / Pro / S1 / Micro**：美国 ODrive Robotics 仍在售的商业产品，但新硬件电路 / PCB 与当前固件不公开（v3.x 为历史开放版本）。只学 v3 历史文件；需要现代资料改用 moteus / VESC。
+- **Tinymovr / Motionlayer**（https://github.com/tinymovr/Tinymovr）：希腊 Komotini 的公司（2019 年起，现更名 Motionlayer）的商业机器人 FOC 控制器；公开仓库是 v3.0 快照，硬件目录以模型 / 图纸为主，不是完整 PCB 生产发布；v3.1+ 固件为闭源二进制。只作为 FOC 固件 / 控制思路阅读材料。
+- **SimpleFOC**（[固件库](https://github.com/simplefoc/Arduino-FOC)、[Shield 硬件](https://github.com/simplefoc/Arduino-SimpleFOCShield)、[DriveShield](https://github.com/simplefoc/SimpleFOC-DriveShield)）：由 Antun Skuric（克罗地亚籍，项目起源于法国 INRIA / 现居瑞士）发起的开源社区项目（非公司），面向教育、创客与低功率 FOC；官方小板由团队成员 / Makerfabs 等销售，有社区小批量出货，但不是企业长期大功率量产硬件。作为软件 / 控制算法的补充，配合 VESC / moteus 硬件。
+- **GitHub 上一次性 SMPS / 原型项目**：多为个人 / 学生 / 小团队发布的学习或原型项目（来源分散、无公司量产记录），不少只有原理图 / PCB，缺 EMC、安规、热、长期可靠性、量产测试；项目自述多为“prototype / educational”。可练拓扑与 KiCad，但不要贴“量产级”标签；纯 SMPS 用原厂参考设计补位。
 - **VESC 克隆 / 无许可复刻板**：可能侵犯商标 / 许可，且安全、器件、工艺无保证。不买不抄不仿；买正版或按许可自己做学习板。
 
 ### 10.4 按阶段选用：现在该读 / 抄哪块板？
