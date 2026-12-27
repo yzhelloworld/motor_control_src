@@ -2430,7 +2430,13 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 **直接下载链接（均为官方公开页面；GitHub 仓库点 `Code → Download ZIP`，或 `git clone`；建议按 release tag 下载）**：
 
 - **VESC**
-  - 硬件（KiCad / Gerber / BOM / PDF / datasheets）：https://github.com/vedderb/bldc-hardware
+  - 仓库主页（可点 `Code → Download ZIP`）：https://github.com/vedderb/bldc-hardware
+  - VESC 4.12 原理图 PDF：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.pdf
+  - VESC 4.12 KiCad 原理图：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.sch
+  - VESC 4.12 KiCad PCB：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.kicad_pcb
+  - Gerber ZIP：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/Gerber/Gerber.zip
+  - BOM（.ods）：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC4.12_BOM.ods
+  - 整个仓库 ZIP：https://codeload.github.com/vedderb/bldc-hardware/zip/refs/heads/master
   - 固件：https://github.com/vedderb/bldc
   - VESC Tool 源码：https://github.com/vedderb/vesc_tool ；各平台预编译版：https://vesc-project.com/
   - VESC 6 原理图 PDF：https://vesc-project.com/file/251
