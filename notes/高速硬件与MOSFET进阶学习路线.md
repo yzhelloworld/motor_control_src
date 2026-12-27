@@ -2782,6 +2782,92 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 - [ ] 若做 Lab 13：先选简单、无盲埋孔、2~4 层的板；高压 / 市电 / BGA / 盲埋孔放到后面，并找导师 / 实验室支持。
 - [ ] 完成本周后，把项目卡 / 设计意图卡链接回本文件 §10.3 对应案例，形成自己的案例库。
 
+### 10.8 延伸：其他值得关注的电机控制开源项目（含国内）
+
+> 本节是 §10.3 的补充索引，只收录前面未展开的电机控制项目；**不参与 §10.3 各类别内的优先级排序，原内容与优先级不变**。所列 GitHub 链接已于 2026-12 实测可访问 / 可克隆；星数为 2026-12 约数，仅作社区热度参考。
+>
+> **总体判断**：国内有一批很好的“教学 / 低成本 FOC”开源项目（DengFOC、miniFOC、TinyFOC-HAL、FPGA-FOC 等），但工业级、大功率、长期维护且软硬件全开源的项目仍明显少于国外；多数国内项目采用 GPL / AGPL，商用前先看 LICENSE。大电流 / 高压项目（STMBL、MP2-ESC 等）必须先读安全说明。
+
+#### 国内项目
+
+**1. DengFOC（灯哥开源 FOC）—— 国内入门资料 / 社区首选**
+
+- **项目**：ESP32 双路无刷 FOC 驱动板 + 极简 FOC 库；由灯哥开源团队（ToanTech）维护；硬件仓库约 1550★（GPL-3.0），库约 690★（GPL-2.0）。
+- **介绍**：
+  - 硬件：12–24 V，双路总功率 240 W（单路最大 120 W），在线电流检测最大 3.3 A；ESP32（Lolin32 Lite）主控；支持 IIC（AS5600）、ABI / SPI（AS5047P / AS5048）、PWM、Hall 编码器；V3.0 含 BOM、原理图、PCB、Gerber（EasyEDA JSON）与配套 Arduino 例程。
+  - 资料：官方 PDF 使用文档、视频课程、配套平衡车 / 倒立摆 / 四足机器人示例；`DengFOC_Lib` 资源占用小，直接暴露电角度、Iα / Iβ 等中间量，适合学 FOC 算法实现。
+  - 注意：偏教育 / 小功率云台电机，最后更新 2024-02；GPL 许可（硬件 GPL-3.0、库 GPL-2.0），商用需评估传染性；官网仅 HTTP 可访问。
+- **资料下载链接**：
+  - 硬件仓库：https://github.com/ToanTech/Deng-s-foc-controller
+  - FOC 库：https://github.com/ToanTech/DengFOC_Lib
+  - 官方文档：http://dengfoc.com/
+
+**2. miniFOC —— 极致低成本的国产 FOC**
+
+- **项目**：面向国产供应链的低成本 FOC 方案（GD32F130G6U6 + EG2133），约 1130★，AGPL-3.0。
+- **介绍**：5–18 V，最大 5 A（约 90 W），最高 30 kHz PID；SVPWM、UART 力矩控制；硬件为 EasyEDA JSON / 原理图 PDF，含固件、Doxygen 文档与制造资料。定位是学“低成本选型 + 算法裁剪”；**无电流环**，V2 在 dev 分支开发但主仓停在 2023-10，不适合直接当高性能伺服。
+- **资料下载链接**：https://github.com/ZhuYanzhen1/miniFOC
+
+**3. TinyFOC-HAL —— 较新的 MIT 国产小功率 FOC**
+
+- **项目**：STM32F411 + DRV8313 的小型 FOC 驱动器，软硬件 + 教程，约 140★，MIT，2026-03 仍有更新。
+- **介绍**：硬件成本约 70 元；5 kHz 电流环、1 kHz 速度 / 位置环、七段式 SVPWM；AS5600 编码器、INA240 电流采样；含 EasyEDA Pro 工程、STEP 模型和完整 CubeMX / HAL 固件。适合国内入门第二看（许可比 DengFOC 更宽松、工程较现代），但只适合小功率云台电机，社区规模较小。
+- **资料下载链接**：https://github.com/wenzhenqian50/TinyFOC-HAL
+
+**4. FPGA-FOC —— FPGA / Verilog 方向的国内代表**
+
+- **项目**：基于 FPGA 的纯 Verilog FOC 控制器（电流环），约 1010★，GPL-3.0。
+- **介绍**：纯 Verilog、平台无关；AS5600 角度 + AD7928 相电流 ADC（12 bit）+ 3 路 PWM / EN；含 RTL 仿真（iverilog）、UART 电流监视、`gerber_pcb_foc_shield.zip`。适合学 FPGA 硬件加速 FOC、定点运算和 SVPWM 数据通路；不是 MCU 路线，需自备 FPGA 板与功率驱动板；最后更新 2023-09。
+- **资料下载链接**：https://github.com/WangXuan95/FPGA-FOC
+
+**5. Ctrl-FOC-Lite —— 名气大，但没有项目级 LICENSE 且已停更**
+
+- **项目**：稚晖君（peng-zhihui）基于 SimpleFOC 的 STM32F103 评估套件，约 1330★。
+- **介绍**：Altium 硬件工程（已打样验证）+ HAL 固件移植（README 标注 WIP）；适合看 STM32 HAL 下的 SimpleFOC 工程组织和硬件设计。注意：仓库**没有项目级 LICENSE 文件**（仅内置的第三方库带 LICENSE），最后更新 2022-02，复用 / 商用前需联系作者确认授权。
+- **资料下载链接**：https://github.com/peng-zhihui/Ctrl-FOC-Lite
+
+**6. 其他国内补充**
+
+- **EasyFOC**：https://github.com/ZhangKeLiang0627/EasyFOC —— STM32F401RET6 + DRV8313 + INA240A2 + OLED / 蓝牙 / 3D 打印外壳；MIT，含 EasyEDA Pro / Gerber / 模型 / 固件；基于 SimpleFOC 与 Ctrl-FOC-Lite，2026-11 仍更新；约 12★，资料完整但社区很小，适合周末练手。
+- **DengFOC_on_STM32**：https://github.com/haotianh9/DengFOC_on_STM32 —— 按 DengFOC 教程在 STM32 Blue Pill + STM32 电机控制套件上实现的固件，约 220★，2026-12 仍更新；只有软件、无完整硬件；许可证为 MIT + 附加条款的自定义 MITNC-1.0，用前读 LICENSE。
+- **立创开源硬件平台**：浏览器检索 FOC / 无刷驱动板有大量国内工程；质量差异大，至少确认原理图 + PCB + BOM + 固件 + 实测记录后再参考。
+
+#### 国外补充项目
+
+**1. STMBL —— 工业 AC 伺服 / CNC 改造**
+
+- **项目**：开源 AC / DC 伺服驱动器（STM32F4 + STM32F303），约 990★，GPL-3.0。
+- **介绍**：面向 CNC 机床 / 机器人改造，支持最高 320 V、2 kW；同步 / 异步 AC 伺服、DC 伺服、Resolver、增量编码器、多品牌绝对值编码器（Tamagawa、Sanyo Denki、Yaskawa、SICK HIPERFACE 等）；`hw/kicad/v4.0/` 提供 KiCad 硬件工程，固件 / 文档在仓库与 wiki。适合学高压伺服、反馈接口与工业可靠性；最后更新 2022 年；320 V 属危险电压，需具备高压安全条件后再看。
+- **资料下载链接**：https://github.com/rene-dev/stmbl
+
+**2. ODRI Open Robot Actuator Hardware —— 机器人关节系统级开源**
+
+- **项目**：Open Dynamic Robot Initiative 的开源机器人执行器硬件（机械 + 电子），约 1570★，BSD-3-Clause。
+- **介绍**：包含执行器模块、整机机械（Solo 四足 / TriFinger 等）、电子（TI 评估板、BLMC µDriver、Master Board）、编码器与接线文档；软件使用 MotorWare / Brushless Motor Control API 生态。适合学机器人关节执行器的系统级集成（机械 / 电子 / 编码器 / 实时控制），不是单独的电机驱动板；最后更新 2022-09。
+- **资料下载链接**：
+  - 仓库：https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware
+  - 项目文档：https://open-dynamic-robot-initiative.github.io/
+
+**3. MP2-ESC + MESC —— 大功率 ESC / 多固件平台**
+
+- **项目**：MP2-ESC 高功率模块化 ESC 硬件（约 150★，BSD-3-Clause） + MESC STM32 FOC 固件（约 300★，自定义许可）。
+- **介绍**：
+  - MP2-ESC：KiCad 工程，18 FET，100–300 A 级别（取决于 FET / 母排 / 散热），模块化 STM32 “pill”，带硬件过流保护（约 430 A 触发）；兼容 VESC（F405 / CG pill）、MESC、SmartESC、STM32 Motor Control Workbench 等；已有 v0.4 release 与 v0.6 prerelease，最后提交 2023-12。
+  - MESC：面向带 FPU 的 STM32F4 / F3 / F1 / L4，支持无感、HFI、编码器、Hall、弱磁、MTPA、转矩 / 速度 / 占空比控制；文档见 GitHub Pages。**注意**：MESC README 说明公开开发已暂停、后续转入私有仓库；适合学习参考，不宜当作长期活跃依赖。大电流 / 动力电池项目风险高，先读安全说明。
+- **资料下载链接**：
+  - MP2-ESC 硬件：https://github.com/badgineer/MP2-ESC
+  - MESC 固件：https://github.com/davidmolony/MESC_Firmware
+  - MESC 文档：https://davidmolony.github.io/MESC_Firmware/
+
+#### 建议的学习顺序（不改变 §10.3 既有优先级）
+
+- **国内入门**：DengFOC（教程 / 社区最友好）→ TinyFOC-HAL（MIT、较新、代码干净）→ miniFOC（看低成本设计取舍）。
+- **国内进阶 / 特色方向**：FPGA-FOC（Verilog + FPGA）；Ctrl-FOC-Lite / EasyFOC 仅作参考设计，注意许可和社区规模。
+- **国外进阶**：STMBL（高压工业伺服）→ ODRI（机器人关节系统）→ MP2-ESC + MESC（大功率 ESC）。
+- 工业 / 大功率且需要长期维护时，仍优先看 §10.3 中的 **moteus / VESC / ODrive v3 / STMBL**；国内项目更适合低成本教学与快速实践。
+
+> **许可证与安全提醒**：DengFOC / miniFOC / FPGA-FOC / STMBL 为 GPL / AGPL；Ctrl-FOC-Lite 无项目级 LICENSE；MESC 为自定义许可；商用 / 二次分发前逐项核对原文。高压（STMBL 320 V）、大电流（MP2-ESC）与动力电池测试必须限流、隔离、固定负载并在有安全条件的环境下进行。
+
 ## 附录 A：原文核心观点速记（可打印）
 
 1. 高速硬件 = 对复杂 SoC 核心板电气行为负责的系统级硬件负责人，不是高速 Layout。
@@ -2801,7 +2887,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 ## 附录 B：版本与维护
 
-- **版本**：v1.7（2026-12-27）：§10.3 A2 补充 moteus 五种硬件方案（r4.11 / r5 / c1 / n1 / x1）的规格差异、特点、硬件格式与学习优先级，并修正“全部为 KiCad”的表述。v1.6：按反馈取消跨类别混排的全局榜单，改为在 §10.3 各类别开头分别给出“本类优先级（方案成熟度 + 资料完整程度）”，不同类别不混排。v1.5：新增学习与参考优先级排序。v1.4：§10.3 重整结构，补充 VESC 6 非官方最新稳定资料（VESC6_OPEN_HARDWARE / Cheap-FOCer-2）并逐条实测链接。v1.3：将 §10 的大型表格 / 链接表及 §3.3、§4.0 等宽表改为列表，新增“抄板（逆向）学习法”与成熟开源硬件案例；v1.2 精简为只保留学习有用的方法、流程、案例与边界。
+- **版本**：v1.8（2026-12-27）：新增 §10.8 延伸：其他值得关注的电机控制开源项目（含国内），补充 DengFOC、miniFOC、TinyFOC-HAL、FPGA-FOC、Ctrl-FOC-Lite、EasyFOC、STMBL、ODRI、MP2-ESC + MESC 等项目与许可证 / 安全提示；不改动 §10.3 原有内容与优先级。v1.7（2026-12-27）：§10.3 A2 补充 moteus 五种硬件方案（r4.11 / r5 / c1 / n1 / x1）的规格差异、特点、硬件格式与学习优先级，并修正“全部为 KiCad”的表述。v1.6：按反馈取消跨类别混排的全局榜单，改为在 §10.3 各类别开头分别给出“本类优先级（方案成熟度 + 资料完整程度）”，不同类别不混排。v1.5：新增学习与参考优先级排序。v1.4：§10.3 重整结构，补充 VESC 6 非官方最新稳定资料（VESC6_OPEN_HARDWARE / Cheap-FOCer-2）并逐条实测链接。v1.3：将 §10 的大型表格 / 链接表及 §3.3、§4.0 等宽表改为列表，新增“抄板（逆向）学习法”与成熟开源硬件案例；v1.2 精简为只保留学习有用的方法、流程、案例与边界。
 - **资料核实**：所有推荐项目均给出官方 / 原作者上游可下载链接（GitHub / 官网 / OSHWA 页面，访问日期 2026-12-27）；非官方 VESC 6 资料已单独标注，所列链接实测可下载；版本、许可、供货与“量产”口径会变化，使用前请复查最新信息。
 - **原文来源**：用户提供的三段分享转录稿（高速硬件岗位认知、MOSFET 学习、抄板/逆向学习法）。
 - **开源案例来源与核实**：VESC、moteus、ODrive、EEZ、PD Micro、BeagleBone Black、Olimex OLinuXino、Arduino Uno、MNT Reform、SimpleFOC 等均给出官方公开链接；VESC 6 社区复刻（VESC6_OPEN_HARDWARE、Cheap-FOCer-2）为非官方资料；版本 / 许可 / 供应链以最新来源为准。
