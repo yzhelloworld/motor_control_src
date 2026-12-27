@@ -2410,7 +2410,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **本类优先级（方案成熟度 + 资料完整程度）**：
 
-1. **moteus（A2）** — 成熟度：高（美国 mjbots 商业产品，2019 年起持续销售、迭代多代）；资料：很完整（Apache-2.0，硬件 / 固件 / Python 库 / 文档 / 设计说明全开放）。现代 FOC 伺服首选参考。
+1. **moteus（A2）** — 成熟度：高（美国 mjbots 商业产品，2019 年起持续销售、迭代多代）；资料：很完整（Apache-2.0，硬件 / 固件 / Python 库 / 文档 / 设计说明全开放）。现代 FOC 伺服首选参考；子型号学习顺序 r4.11 → c1 → r5 → n1 → x1（见 A2）。
 2. **VESC 官方 4.12（A1，含官方固件 / VESC Tool 生态）** — 成熟度：很高（2014 年至今、商业兼容生态大、长期使用验证）；资料：官方 4.12 完整（KiCad / Gerber / BOM / 固件 / 工具），但官方 6+ 仅数据手册 / STEP。电机驱动打基础首选，之后看第 4 项。
 3. **ODrive v3（A3）** — 成熟度：较高（历史商业量产、已 NRND）；资料：v3 硬件 + 固件完整（Altium / PDF / STEP / MIT），但新版闭源、v3 固件停止更新。适合作为双轴 FOC 对照案例。
 4. **VESC6_OPEN_HARDWARE（A1，非官方）** — 成熟度：中高（2025 年 Release1 台架 + 路试、2026 年仍在维护；个人 / 社区维护、仅 1 个 release）；资料：完整（KiCad / Gerber / BOM / CPL / 3D / 原理图 / 板级固件配置，MIT）。官方 4.12 之后看 VESC 6 现代硬件的首选社区资料。
@@ -2470,14 +2470,30 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **A2. moteus（mjbots）—— 资料最完整的现代开源伺服**
 
-- **项目**：现代开源无刷伺服 / FOC 控制器；美国 **mjbots Robotic Systems LLC**（2019 年起）开发并商业销售；面向机器人关节、四足机器人、科研与工业自动化，已迭代 r3 / r4 / r5 / c1 / n1 / x1 等多代，属于专业小批量商用。
+- **项目**：现代开源无刷伺服 / FOC 控制器；美国 **mjbots Robotic Systems LLC**（2019 年起）开发并商业销售；面向机器人关节、四足机器人、科研与工业自动化，已迭代 r4 / r5 / c1 / n1 / x1 等多代，属于专业小批量商用。当前公开硬件方案有 **r4.11、r5、c1、n1、x1** 五种。
 - **介绍**：
-  - **开放度**：**硬件 + 固件 + Python 库 + 文档全开放**，仓库 `Apache-2.0`；`hw/` 含多个版本的 KiCad 原理图 / PCB、封装库、STEP、BOM；`fw/` 为 STM32 固件；`lib/` 是 Python 客户端；`docs/` 与各版本 `DESIGN.md` 齐全。
-  - **适合学**：现代 FOC 伺服（高动态、力矩 / 速度 / 位置控制）；STM32G4 / F4 实时控制；高精度电流采样 / 编码器（磁编码器 / 增量 / SPI）；CAN-FD / UART；高功率密度布局、散热、去耦、栅极驱动；KiCad 工程组织；硬件修订管理与 Python 工具链。对应 G6 / P7 高级，也可在 W3–W6 选读其功率级 / 驱动。
-  - **注意**：仓库 README 明确警告这是**中等功率电力电子**，有安全风险；先读 `docs/`、限流上电；bazel 构建与固件较复杂，第一遍先读硬件和文档，不急着改代码；`Apache-2.0` 需保留声明，商标属 mjbots。
+  - **开放度**：**硬件 + 固件 + Python 库 + 文档全开放**，仓库 `Apache-2.0`；`hw/` 含各型号原理图 / PCB（r5 / c1 / x1 为 KiCad，r4.11 / n1 为 Eagle）、封装库、STEP、BOM；`fw/` 为 STM32 固件；`lib/` 是 Python 客户端；`docs/` 含硬件规格、引脚、编码器、CAN 协议与各版本文档。
+  - **全系共同点**：STM32G4 主控；集成式磁编码器接口；FOC 位置 / 速度 / 力矩控制（带加速度 / 速度限制轨迹）；CAN-FD（5 Mbps）；控制环 15–30 kHz；同一套固件 / Python 库 / 文档；默认 PWM 频率与功率 / 电流限值因型号差异很大（见下）。
+  - **五种方案与学习优先级**（规格来自官方 README 与 hardware 文档；Peak Power 会随输入电压与 PWM 频率线性降额）：
+    1. **r4.11 —— 学习首选（经典主线，资料 / 示例最多）**：10–44 V（≤10S），900 W @30 V（≥38 V 降到 400 W），100 A 峰值；12 A 自然冷却 / 32 A 强制冷却；14.2 g，46×53 mm；默认 PWM 30 kHz。硬件是 **Eagle**（`hw/controller/`，含 r4.3–r4.11 多版）。优点：文档、教程、社区案例和固件验证最充分，最适合先建立 moteus 整体架构认知；缺点：Eagle 工程、44 V 耐压不是最高。
+    2. **c1 —— 第二看（小功率 + 改版 / 勘误教材）**：10–51 V（≤12S），250 W @28 V（≥41 V 降到 150 W），20 A 峰值；5 A 自然冷却 / 14 A 强制冷却；8.9 g，38×38×9 mm；默认 PWM 30 kHz。硬件是 **KiCad**（`hw/c1/`）+ `DESIGN.md`，记录了 r1.0 问题（3.3 V 稳压器、栅极电阻、CAN 终端位置等）与 r1.1 修复，是学原理图评审 / 改版的最好样本；功率最小，只适合小执行器 / 云台。
+    3. **r5 —— 第三看（最新紧凑型 KiCad 工程）**：10–34 V（≤8S），600 W @26 V（≥32 V 降到 200 W），100 A 峰值；15 A 自然冷却 / 42 A 强制冷却；10.0 g，40×40×9 mm；默认 PWM 20 kHz。硬件是 **KiCad** 模块化工程（`hw/r5/`：h_bridge / gate_driver / current_sense / power_input / stm32g4 等分页），适合学现代 KiCad 工程组织与高功率密度布局；短板是 34 V 耐压偏低、社区资料少于 r4.11。
+    4. **n1 —— 第四看（高功率 + 接口扩展，Eagle）**：10–54 V（≤12S），1.3 kW @36 V（≥44 V 降到 667 W），100 A 峰值；9 A 自然冷却 / 26 A 强制冷却；14.6 g，46×46×8 mm；默认 PWM 20 kHz。硬件是 **Eagle**（`hw/n1/`）+ 详细 `DESIGN.md`（引脚分配、AUX1/AUX2 复用、RS422、CAN 58 V 总线故障保护等）；适合学 12S 千瓦级功率级与接口扩展，但 Eagle 工程、文档偏工程笔记。
+    5. **x1 —— 第五看（最高连续电流 + 热设计进阶）**：10–54 V（≤12S），1 kW @36 V（≥44 V 降到 500 W），120 A 峰值；25 A 自然冷却 / 62 A 强制冷却；23.8 g，56×56×10 mm；默认 PWM 15 kHz。硬件是 **KiCad**（`hw/x1/`），含风扇电路、RS422、12 V 辅助电源；适合学风扇散热 / 大电流布局 / 扩展接口；体积重量最大、原理图最复杂，建议前四个看熟后再读。
+  - **只看 KiCad 的话**：顺序改为 **c1 → r5 → x1**，再回头读 r4.11 / n1 的 Eagle 工程对照。
+  - **适合学**：现代 FOC 伺服（高动态、力矩 / 速度 / 位置控制）；STM32G4 实时控制；高精度电流采样 / 编码器（磁编码器 / 增量 / SPI）；CAN-FD / UART；不同功率等级的功率级、栅极驱动、去耦与散热取舍；KiCad 与 Eagle 工程组织；硬件修订与 errata 管理；Python 工具链。对应 G6 / P7 高级，也可在 W3–W6 选读其功率级 / 驱动。
+  - **注意**：仓库 README 明确警告这是**中等功率电力电子**，有安全风险；先读 `docs/`、限流上电；bazel 构建与固件较复杂，第一遍先读硬件和文档，不急着改代码；`Apache-2.0` 需保留声明，商标属 mjbots；同型号不同 revision 的耐压 / 器件 / 接线有差异，打样前按对应 revision 的工程与 `DESIGN.md` 核对。
 - **资料下载链接**：
   - 全部设计 / 固件 / Python 库 / 文档：https://github.com/mjbots/moteus
   - 在线文档：https://mjbots.github.io/moteus/
+  - 硬件规格 / 电气限值 / 功率降额：https://mjbots.github.io/moteus/reference/hardware/
+  - 各方案硬件目录：
+    - `hw/` 总目录：https://github.com/mjbots/moteus/tree/main/hw
+    - r4.11（Eagle，`hw/controller`）：https://github.com/mjbots/moteus/tree/main/hw/controller
+    - r5（KiCad，`hw/r5`）：https://github.com/mjbots/moteus/tree/main/hw/r5
+    - c1（KiCad + DESIGN.md，`hw/c1`）：https://github.com/mjbots/moteus/tree/main/hw/c1 ；设计说明：https://github.com/mjbots/moteus/blob/main/hw/c1/DESIGN.md
+    - n1（Eagle + DESIGN.md，`hw/n1`）：https://github.com/mjbots/moteus/tree/main/hw/n1 ；设计说明：https://github.com/mjbots/moteus/blob/main/hw/n1/DESIGN.md
+    - x1（KiCad，`hw/x1`）：https://github.com/mjbots/moteus/tree/main/hw/x1
 
 **A3. ODrive v3.x（历史开源版本）—— 双轴 FOC 经典**
 
@@ -2686,7 +2702,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
   - 产出：评审记录 + DVT 清单。
   - 不要做：只抄加屏蔽罩等表面做法。
 
-- **G6 / P7 高级：moteus（现代全开源）或 MNT Reform（系统级整机）或 EEZ BB3（电源系统）**
+- **G6 / P7 高级：moteus（现代全开源；先看 r4.11，再看 c1 / r5 / n1 / x1）或 MNT Reform（系统级整机）或 EEZ BB3（电源系统）**
   - 本周动作：选 1 个，按 §10.5 的 7 天案例法深入研究；做 1 个小复刻 / 改进（如 VESC 电流采样、EEZ Buck 子块、moteus 功率级中一块）；读其固件 / 配置 / 测试；核对许可。
   - 产出：案例报告 + 小复刻 / 改进板 + 设计意图卡 + 模块库。
   - 不要做：只停留在收藏仓库。
@@ -2785,7 +2801,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 ## 附录 B：版本与维护
 
-- **版本**：v1.6（2026-12-27）：按反馈取消跨类别混排的全局榜单，改为在 §10.3 各类别开头分别给出“本类优先级（方案成熟度 + 资料完整程度）”，不同类别不混排。v1.5：新增学习与参考优先级排序。v1.4：§10.3 重整结构，补充 VESC 6 非官方最新稳定资料（VESC6_OPEN_HARDWARE / Cheap-FOCer-2）并逐条实测链接。v1.3：将 §10 的大型表格 / 链接表及 §3.3、§4.0 等宽表改为列表，新增“抄板（逆向）学习法”与成熟开源硬件案例；v1.2 精简为只保留学习有用的方法、流程、案例与边界。
+- **版本**：v1.7（2026-12-27）：§10.3 A2 补充 moteus 五种硬件方案（r4.11 / r5 / c1 / n1 / x1）的规格差异、特点、硬件格式与学习优先级，并修正“全部为 KiCad”的表述。v1.6：按反馈取消跨类别混排的全局榜单，改为在 §10.3 各类别开头分别给出“本类优先级（方案成熟度 + 资料完整程度）”，不同类别不混排。v1.5：新增学习与参考优先级排序。v1.4：§10.3 重整结构，补充 VESC 6 非官方最新稳定资料（VESC6_OPEN_HARDWARE / Cheap-FOCer-2）并逐条实测链接。v1.3：将 §10 的大型表格 / 链接表及 §3.3、§4.0 等宽表改为列表，新增“抄板（逆向）学习法”与成熟开源硬件案例；v1.2 精简为只保留学习有用的方法、流程、案例与边界。
 - **资料核实**：所有推荐项目均给出官方 / 原作者上游可下载链接（GitHub / 官网 / OSHWA 页面，访问日期 2026-12-27）；非官方 VESC 6 资料已单独标注，所列链接实测可下载；版本、许可、供货与“量产”口径会变化，使用前请复查最新信息。
 - **原文来源**：用户提供的三段分享转录稿（高速硬件岗位认知、MOSFET 学习、抄板/逆向学习法）。
 - **开源案例来源与核实**：VESC、moteus、ODrive、EEZ、PD Micro、BeagleBone Black、Olimex OLinuXino、Arduino Uno、MNT Reform、SimpleFOC 等均给出官方公开链接；VESC 6 社区复刻（VESC6_OPEN_HARDWARE、Cheap-FOCer-2）为非官方资料；版本 / 许可 / 供应链以最新来源为准。
