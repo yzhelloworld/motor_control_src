@@ -2429,14 +2429,20 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **直接下载链接（均为官方公开页面；GitHub 仓库点 `Code → Download ZIP`，或 `git clone`；建议按 release tag 下载）**：
 
-- **VESC（仅官方链接）**
-  - 官方硬件文档页（持续更新）：https://vesc-project.com/node/311
-  - 官方文档总入口：https://vesc-project.com/documentation
-  - **官方最新 VESC 6 原理图（MK5，2020-12-09）**：https://vesc-project.com/sites/default/files/Benjamin%20Posts/VESC_6_mk5.pdf
-  - 官方 VESC 6 Plus（6.5）原理图：https://vesc-project.com/sites/default/files/Benjamin%20Posts/VESC_6_plus.pdf
-  - 官方 VESC 6.4 原理图：https://vesc-project.com/sites/default/files/Benjamin%20Posts/VESC_6.pdf
-  - 官方 VESC 75/300（高功率）原理图：https://vesc-project.com/sites/default/files/Benjamin%20Posts/vesc_75_300.pdf
-  - **官方完整开源硬件工程（VESC 4.12；KiCad、PCB、Gerber、BOM）**：https://github.com/vedderb/bldc-hardware
+- **VESC（官方；2026 新官网迁移后，旧 VESC 6 原理图外链已 404；以下链接均已实测可访问 / 可下载）**
+  - 官方 VESC Project 新站：https://vesc-project.com/
+  - 官方文档（VESC Tool / 固件 / 硬件说明）：https://vesc-project.com/docs/
+  - 官方资源页：https://vesc-project.com/resources/
+  - 官方硬件公司 VESC Labs（瑞典）：https://www.vesclabs.com/
+  - **官方最新稳定版硬件资料下载页（数据手册 + STEP 模型；2025–2026 在售产品）**：https://vesclabs.com/downloads/
+    - VESC Classic 100V 数据手册 PDF：https://vesclabs.com/datasheets/vesc_classic_datasheet.pdf
+    - VESC Classic+ 100V 数据手册 PDF：https://vesclabs.com/datasheets/vesc_classic+_datasheet.pdf
+    - VESC Duet 100V 数据手册 PDF：https://vesclabs.com/datasheets/vesc_duet_datasheet.pdf
+    - VESC Maxim+ 150V 数据手册 PDF：https://vesclabs.com/datasheets/vesc_maxim_plus_150v_datasheet.pdf
+    - VESC Pronto 100V 数据手册 PDF：https://vesclabs.com/datasheets/vesc_pronto_datasheet.pdf
+    - VESC Minim 100V 数据手册 PDF：https://vesclabs.com/datasheets/vesc_minim_datasheet.pdf
+    - VESC Classic 100V STEP 模型 ZIP：https://www.vesclabs.com/wp-content/uploads/2026/01/classic_step.zip
+  - **官方公开的完整开源硬件工程（最新仍是 VESC 4.12：KiCad、PCB、Gerber、BOM；已实测可下载）**：https://github.com/vedderb/bldc-hardware
     - 原理图 PDF：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.pdf
     - KiCad 原理图：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.sch
     - KiCad PCB：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.kicad_pcb
@@ -2444,7 +2450,10 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
     - BOM（.ods）：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC4.12_BOM.ods
     - 整个仓库 ZIP：https://codeload.github.com/vedderb/bldc-hardware/zip/refs/heads/master
   - 官方固件：https://github.com/vedderb/bldc
-  - 官方 VESC Tool 源码：https://github.com/vedderb/vesc_tool ；各平台预编译版：https://vesc-project.com/
+  - 官方 VESC Tool 源码：https://github.com/vedderb/vesc_tool
+  - 官方 VESC Tool 下载与文档：https://vesc-project.com/
+
+> **VESC 资料现状说明**：VESC 官方在 2026 年更换网站，原 `vesc-project.com/sites/default/files/...` 下的 VESC 6 / 6 Plus / 6 MK5 / 75/300 原理图 PDF 链接已全部 404。当前官方对在售的 VESC 6 后续产品（Classic / Classic+ / Duet / Minim / Pronto / Maxim 等）只提供**数据手册和 STEP 模型**，不再公开完整原理图 / PCB；官方最后公开的完整开源硬件工程是 **VESC 4.12**。本文不推荐非官方复刻 / 社区电路资料（新手无法辨别正确性）。
 - **moteus**
   - 全部设计 / 固件 / Python 库 / 文档：https://github.com/mjbots/moteus
   - 在线文档：https://mjbots.github.io/moteus/
@@ -2496,9 +2505,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 - **背景与商用**：起源于瑞典工程师 Benjamin Vedder 2014 年发起的开源电调项目；2025 年成立瑞典公司 **VESC Labs AB** 负责官方硬件，此前官方硬件长期由英国 **Trampa Boards Ltd** 生产销售。应用覆盖电动滑板、e-bike、机器人、电动船等；有长期商业销售和大量 VESC 兼容产品，属于成熟商用平台（非海量消费电子单品）。
 - **类型 / 开放度**：开源 BLDC / PMSM 电调；核心 VESC 4.12 硬件工程 + 固件 + 配置工具开放；硬件许可 `CC BY-SA 4.0`（[`vedderb/bldc-hardware`](https://github.com/vedderb/bldc-hardware)）。
 - **量产 / 成熟证据**：2014 年发布、2015 年命名 VESC；长期在电动滑板 / e-bike / 机器人等市场有商业产品与兼容生态（如 Trampa 等）；固件与工具持续维护（[vesc-project.com](https://vesc-project.com/about)）。
-- **资料清单**：KiCad 原理图 / PCB（`design/`）、Gerber、BOM（`.ods`）、数据手册、3D / PDF 预览；固件 [`vedderb/bldc`](https://github.com/vedderb/bldc)；配置工具 [`vedderb/vesc_tool`](https://github.com/vedderb/vesc_tool)；官方最新 VESC 6 原理图见 [VESC 6 MK5 PDF](https://vesc-project.com/sites/default/files/Benjamin%20Posts/VESC_6_mk5.pdf) 与 [官方硬件文档页](https://vesc-project.com/node/311)（三电阻采样 / 新架构参考；官方不公开完整 PCB）。
+- **资料清单**：VESC 4.12 官方完整硬件工程（KiCad 原理图 / PCB、Gerber、BOM、数据手册、3D / PDF 预览）；官方固件 [`vedderb/bldc`](https://github.com/vedderb/bldc)；官方配置工具 [`vedderb/vesc_tool`](https://github.com/vedderb/vesc_tool)；当前在售产品的官方数据手册 / STEP 模型见 [VESC Labs Downloads](https://vesclabs.com/downloads/)（官方已不再公开 VESC 6+ 的原理图 / PCB）。
 - **适合学什么**：4 层大电流三相桥；MOSFET / 栅极驱动 / 自举 / 死区 / 电流采样（分流器 + 运放）；STM32F4 + CAN / USB / PPM；辅助电源；温度 / 电压 / 电流保护；大电流地 / 散热 / 布局；固件与硬件配置对应。
-- **注意**：**官方只公开到 VESC 6 MK5 / VESC 6 Plus / VESC 75/300 的原理图，不公开 VESC 6 及后续版本的完整 PCB / Gerber；官方最后一个公开完整硬件工程的是 VESC 4.12**。新手建议：先用官方 VESC 4.12 完整工程学 PCB / Gerber，再对照官方最新 VESC 6 MK5 原理图看架构变化；非官方复刻 / 社区工程无法保证正确性，本文不推荐。VESC 是商标，商业生产需遵守 [trademark policy](https://vesc-project.com/node/21)，不要做山寨；大电流 / 电机测试必须限流、固定负载、注意安全。
+- **注意**：**VESC 官方当前只对在售的 VESC 6 后续产品提供数据手册 / STEP 模型，不再公开原理图与 PCB；官方最后公开的完整硬件工程是 VESC 4.12**。新手建议：先用官方 VESC 4.12 完整工程学 PCB / Gerber，再用官方最新产品数据手册了解当前硬件规格；非官方复刻 / 社区工程无法保证正确性，本文不推荐。VESC 是商标，商业生产需遵守 [trademark policy](https://vesc-project.com/trademark-policy/)，不要做山寨；大电流 / 电机测试必须限流、固定负载、注意安全。
 - **对应本路线**：W3–W6 MOSFET / 驱动 / DPT；G1–G4；Lab 1–4、Lab 10。
 
 **A2. moteus（mjbots）—— 资料最完整的现代开源伺服**
