@@ -22,37 +22,33 @@ cube-cmake --preset Debug; cube-cmake --build --preset Debug
 
 ## 2. 日常操作速查
 
-| 目的 | 操作 |
-|---|---|
-| 选配置预设 | `Ctrl+Shift+P` → `CMake: Select Configure Preset` → Debug/Release |
-| 构建 | 底部 **生成** / `CMake: Build` / `F7` |
-| 清理重建 | `CMake: Delete Cache and Reconfigure` 或删 `build/` |
-| 打开输出面板 | `Ctrl+Shift+U`，通道选 `CMake/生成` |
-| 打开终端 | `` Ctrl+` `` |
-| 启动调试 | 连接 ST-Link 与目标板 → `F5`（选择 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`） |
-| 断点/单步 | `F9` 断点 · `F10` 单步跳过 · `F11` 单步进入 · `Shift+F5` 停止 |
-| 转到定义/引用 | `F12` / `Alt+F12` / `Shift+F12` |
-| 看悬停文档 | 光标放符号上 `Ctrl+K Ctrl+I` |
-| 重启 clangd | `Ctrl+Shift+P` → `STM32Cube clangd: Restart` |
-| 打开 STM32Cube 侧栏 | 点击活动栏 STM32Cube（芯片/蝴蝶）图标 |
-| 启动 CubeMX | 侧栏 → 启动 STM32CubeMX（经典版） |
-| 重新识别工程 | `STM32Cube CMake: Setup projects` |
-| 打开导览 | `STM32Cube: 打开导览` |
+- **选配置预设**：`Ctrl+Shift+P` → `CMake: Select Configure Preset` → Debug/Release
+- **构建**：底部 **生成** / `CMake: Build` / `F7`
+- **清理重建**：`CMake: Delete Cache and Reconfigure` 或删 `build/`
+- **打开输出面板**：`Ctrl+Shift+U`，通道选 `CMake/生成`
+- **打开终端**：`` Ctrl+` ``
+- **启动调试**：连接 ST-Link 与目标板 → `F5`（选择 `STM32Cube: ST-Link 调试 (FOC_SpeedLoop)`）
+- **断点/单步**：`F9` 断点 · `F10` 单步跳过 · `F11` 单步进入 · `Shift+F5` 停止
+- **转到定义/引用**：`F12` / `Alt+F12` / `Shift+F12`
+- **看悬停文档**：光标放符号上 `Ctrl+K Ctrl+I`
+- **重启 clangd**：`Ctrl+Shift+P` → `STM32Cube clangd: Restart`
+- **打开 STM32Cube 侧栏**：点击活动栏 STM32Cube（芯片/蝴蝶）图标
+- **启动 CubeMX**：侧栏 → 启动 STM32CubeMX（经典版）
+- **重新识别工程**：`STM32Cube CMake: Setup projects`
+- **打开导览**：`STM32Cube: 打开导览`
 
 ## 3. 关键路径（本机）
 
-| 内容 | 路径 |
-|---|---|
-| VS Code | `D:\Program Files\Microsoft VS Code\Code.exe`（`code` 未在 PATH） |
-| ST 扩展 | `%USERPROFILE%\.vscode\extensions\stmicroelectronics.stm32-vscode-extension-3.12.0` |
-| `cube.exe` | `%USERPROFILE%\.vscode\extensions\stmicroelectronics.stm32cube-ide-core-1.6.0-win32-x64\resources\binaries\win32\x86_64\cube.exe` |
-| `cube-cmake.exe` | `%USERPROFILE%\.vscode\extensions\stmicroelectronics.stm32cube-ide-build-cmake-1.48.0-win32-x64\resources\cube-cmake\win32\x86_64\cube-cmake.exe` |
-| 工具 Bundles | `%LOCALAPPDATA%\stm32cube\bundles` |
-| DFP Packs | `%LOCALAPPDATA%\stm32cube\packs` |
-| 固件仓库 | `%USERPROFILE%\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3` |
-| CubeMX 6.18.1 | `D:\Program Files\STMicroelectronics\STM32Cube\STM32CubeMX\STM32CubeMX.exe` |
-| 构建产物 | `example/STM32G4_FOC_SpeedLoop/build/Debug/STM32G4_FOC_SpeedLoop.elf` |
-| 原理图 PNG/PDF | `docs/images/hardware_schematic.png` · `docs/reference/STM32G4开发板原理图.pdf` |
+- **VS Code**：`D:\Program Files\Microsoft VS Code\Code.exe`（`code` 未在 PATH）
+- **ST 扩展**：`%USERPROFILE%\.vscode\extensions\stmicroelectronics.stm32-vscode-extension-3.12.0`
+- **`cube.exe`**：`%USERPROFILE%\.vscode\extensions\stmicroelectronics.stm32cube-ide-core-1.6.0-win32-x64\resources\binaries\win32\x86_64\cube.exe`
+- **`cube-cmake.exe`**：`%USERPROFILE%\.vscode\extensions\stmicroelectronics.stm32cube-ide-build-cmake-1.48.0-win32-x64\resources\cube-cmake\win32\x86_64\cube-cmake.exe`
+- **工具 Bundles**：`%LOCALAPPDATA%\stm32cube\bundles`
+- **DFP Packs**：`%LOCALAPPDATA%\stm32cube\packs`
+- **固件仓库**：`%USERPROFILE%\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3`
+- **CubeMX 6.18.1**：`D:\Program Files\STMicroelectronics\STM32Cube\STM32CubeMX\STM32CubeMX.exe`
+- **构建产物**：`example/STM32G4_FOC_SpeedLoop/build/Debug/STM32G4_FOC_SpeedLoop.elf`
+- **原理图 PNG/PDF**：`docs/images/hardware_schematic.png` · `docs/reference/STM32G4开发板原理图.pdf`
 
 ## 4. 离线设置与验证
 
@@ -98,36 +94,32 @@ cube-cmake --preset Debug; cube-cmake --build --preset Debug
 
 ## 7. 实例工程关键参数
 
-| 项目 | 值 |
-|---|---|
-| MCU / 时钟 | STM32G431CBU6 · HSE 24 MHz → SYSCLK 160 MHz（PLLM /3, PLLN ×40, PLLR /2）· Flash 4 WS |
-| PWM / FOC | TIM1 中心对齐 ARR=7999 PSC=0 RCR=1 死区 120 → **10 kHz**；CCR4=7998 触发 ADC 注入 |
-| 电流采样 | OPAMP1→PA2/ADC1_IN3（A，JDR1）、OPAMP2→PA6/ADC2_IN3（B，JDR1）、OPAMP3→PB1/ADC1_IN12（C，JDR2）；系数 `0.02197265625 A/LSB` |
-| 母线电压 | PA0/ADC2_IN1；分压比 26；`Vbus = raw × 3.3/4096 × 26` |
-| Hall | PB8/PB7/PB6 → TIM4 Hall 模式，3.2 MHz；220° 相位补偿；α=0.3 LPF；2 对极 |
-| 电流环 PI | Kp=0.26，Ki=35.0，Ts=0.1 ms（10 kHz），限幅 ±12.47 V；Id*=0，Iq*=iq_ref |
-| 速度环 PI | Kp=0.003389，Ki=0.00144，Ts=1 ms（1 kHz），限幅 ±3 A；`g_speed_ref=1000 rpm` |
-| 状态机 | IDLE → OFFSET_CALIB（1600 点 @10 kHz ≈ 160 ms）→ CHARGE_BOOT（10 ms）→ RUN；STOP 400 ms → IDLE；故障立即封波 |
-| 启动按键 | PC13（Button3）上升沿翻转 `g_motor_on_off` |
-| 保护 | COMP1（PB1 与 DAC3≈2.4 V 比较）→ TIM1_BRK 硬件封波 |
-| 串口 | USART3 PB10/PB11，921600-8N1，`fputc` 重定向 |
-| CAN | FDCAN1 PA11/PA12，**500 kbps** Classic，预留 |
-| 调试镜像变量 | `g_dbg_v_bus/ia/ib/ic/theta/speed/id/iq/iq_ref/cl_state`（`volatile` 全局，适合 Live Watch） |
+- **MCU / 时钟**：STM32G431CBU6 · HSE 24 MHz → SYSCLK 160 MHz（PLLM /3, PLLN ×40, PLLR /2）· Flash 4 WS
+- **PWM / FOC**：TIM1 中心对齐 ARR=7999 PSC=0 RCR=1 死区 120 → **10 kHz**；CCR4=7998 触发 ADC 注入
+- **电流采样**：OPAMP1→PA2/ADC1_IN3（A，JDR1）、OPAMP2→PA6/ADC2_IN3（B，JDR1）、OPAMP3→PB1/ADC1_IN12（C，JDR2）；系数 `0.02197265625 A/LSB`
+- **母线电压**：PA0/ADC2_IN1；分压比 26；`Vbus = raw × 3.3/4096 × 26`
+- **Hall**：PB8/PB7/PB6 → TIM4 Hall 模式，3.2 MHz；220° 相位补偿；α=0.3 LPF；2 对极
+- **电流环 PI**：Kp=0.26，Ki=35.0，Ts=0.1 ms（10 kHz），限幅 ±12.47 V；Id*=0，Iq*=iq_ref
+- **速度环 PI**：Kp=0.003389，Ki=0.00144，Ts=1 ms（1 kHz），限幅 ±3 A；`g_speed_ref=1000 rpm`
+- **状态机**：IDLE → OFFSET_CALIB（1600 点 @10 kHz ≈ 160 ms）→ CHARGE_BOOT（10 ms）→ RUN；STOP 400 ms → IDLE；故障立即封波
+- **启动按键**：PC13（Button3）上升沿翻转 `g_motor_on_off`
+- **保护**：COMP1（PB1 与 DAC3≈2.4 V 比较）→ TIM1_BRK 硬件封波
+- **串口**：USART3 PB10/PB11，921600-8N1，`fputc` 重定向
+- **CAN**：FDCAN1 PA11/PA12，**500 kbps** Classic，预留
+- **调试镜像变量**：`g_dbg_v_bus/ia/ib/ic/theta/speed/id/iq/iq_ref/cl_state`（`volatile` 全局，适合 Live Watch）
 
 ## 8. 故障速查
 
-| 现象 | 先做什么 |
-|---|---|
-| “无法获取生成目录” | 选预设：`CMake: Select Configure Preset` → Debug |
-| 缺 Bundle / 离线报网络错 | 开 `LocalOnly=true`；检查 `%LOCALAPPDATA%\stm32cube\bundles`；`cube --list` |
-| clangd 报红但能编译 | 重启 clangd；检查 `compile_commands.json` 与 `.clangd` 路径；检查 `--query-driver` |
-| `sinf/cosf/fmodf` 未定义 | 根 `CMakeLists.txt` 把 `m` 放在 `stm32cubemx` 之后 |
-| ST-Link 连不上目标 | 查 SWDIO/PA13、SWCLK/PA14、GND、3V3、NRST；降频；`connect-under-reset` |
-| Flash 下载失败 | CubeProgrammer 查读保护/擦除；检查供电；降低 SWD 频率 |
-| Live Watch 不更新 | 目标运行中、Debug 构建、变量加 `volatile`、采样率 |
-| 调试停 HardFault | 展开 STM32Cube 故障状态寄存器；看 Call Stack/反汇编；检查栈 `.su` |
-| 串口乱码 | 确认 921600-8N1、TX/RX 交叉、共地、端口未被占用 |
-| CubeMX 弹固件版本迁移 | Continue 保持旧版兼容 / Migrate 升级 V1.6.3 |
+- **“无法获取生成目录”**：选预设：`CMake: Select Configure Preset` → Debug
+- **缺 Bundle / 离线报网络错**：开 `LocalOnly=true`；检查 `%LOCALAPPDATA%\stm32cube\bundles`；`cube --list`
+- **clangd 报红但能编译**：重启 clangd；检查 `compile_commands.json` 与 `.clangd` 路径；检查 `--query-driver`
+- **`sinf/cosf/fmodf` 未定义**：根 `CMakeLists.txt` 把 `m` 放在 `stm32cubemx` 之后
+- **ST-Link 连不上目标**：查 SWDIO/PA13、SWCLK/PA14、GND、3V3、NRST；降频；`connect-under-reset`
+- **Flash 下载失败**：CubeProgrammer 查读保护/擦除；检查供电；降低 SWD 频率
+- **Live Watch 不更新**：目标运行中、Debug 构建、变量加 `volatile`、采样率
+- **调试停 HardFault**：展开 STM32Cube 故障状态寄存器；看 Call Stack/反汇编；检查栈 `.su`
+- **串口乱码**：确认 921600-8N1、TX/RX 交叉、共地、端口未被占用
+- **CubeMX 弹固件版本迁移**：Continue 保持旧版兼容 / Migrate 升级 V1.6.3
 
 ## 9. 上电调试顺序（电机）
 

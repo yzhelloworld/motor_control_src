@@ -51,14 +51,12 @@ stm32cube_vscode_guide/
 
 ## 已验证与未验证范围
 
-| 项目 | 状态 |
-|---|---|
-| 环境：VS Code 1.151.1 + STM32CubeIDE for VS Code 3.12.0 + CubeMX 6.18.1（FW_G4 V1.6.3）+ Bundles（CMake 4.0.1+st.3 / Ninja 1.13.1 / GCC 14.3.1 / clangd 19.1.2） | ✅ 本机确认 |
-| CubeMX 6.18.1 从空 MCU 工程生成新工程骨架 | ✅ 完成（新 `.ioc`、`Core/`、`Drivers/`、`cmake/` 全部新生成） |
-| 实例工程 CMake 配置、Debug/Release 编译链接（0 警告）、ELF/MAP 生成 | ✅ 通过（Debug：RAM 3240 B / 9.89%，FLASH 53100 B / 40.51%；Release：RAM 3240 B / 9.89%，FLASH 29892 B / 22.81%） |
-| clangd 索引与 `--check`（0 errors，42 条编译命令）、VS Code 识别项目/CMake 预设/内联提示 | ✅ 通过 |
-| ST-Link 在线调试、Live Watch 实际数据、电机上板旋转 | ⏳ **未验证**：当前环境未连接 ST-Link 与电机控制板；操作步骤见手册第 7、9.7、10.10 节 |
-| DAPLink（CMSIS-DAP）+ OpenOCD 烧录/调试 | ⏳ **未验证（可选方案）**：当前环境未连接 DAPLink 探针；配置与命令见手册 **7.9 节**、工程 README 6.6 节、速查卡第 11 节 |
+- **环境：VS Code 1.151.1 + STM32CubeIDE for VS Code 3.12.0 + CubeMX 6.18.1（FW_G4 V1.6.3）+ Bundles（CMake 4.0.1+st.3 / Ninja 1.13.1 / GCC 14.3.1 / clangd 19.1.2）**：✅ 本机确认
+- **CubeMX 6.18.1 从空 MCU 工程生成新工程骨架**：✅ 完成（新 `.ioc`、`Core/`、`Drivers/`、`cmake/` 全部新生成）
+- **实例工程 CMake 配置、Debug/Release 编译链接（0 警告）、ELF/MAP 生成**：✅ 通过（Debug：RAM 3240 B / 9.89%，FLASH 53100 B / 40.51%；Release：RAM 3240 B / 9.89%，FLASH 29892 B / 22.81%）
+- **clangd 索引与 `--check`（0 errors，42 条编译命令）、VS Code 识别项目/CMake 预设/内联提示**：✅ 通过
+- **ST-Link 在线调试、Live Watch 实际数据、电机上板旋转**：⏳ **未验证**：当前环境未连接 ST-Link 与电机控制板；操作步骤见手册第 7、9.7、10.10 节
+- **DAPLink（CMSIS-DAP）+ OpenOCD 烧录/调试**：⏳ **未验证（可选方案）**：当前环境未连接 DAPLink 探针；配置与命令见手册 **7.9 节**、工程 README 6.6 节、速查卡第 11 节
 
 ## 重新生成示意图（可选）
 
