@@ -1,27 +1,40 @@
 # 高速硬件与 MOSFET 进阶学习路线
 
-把资深硬件工程师的三段分享（高速硬件的系统级定位 + MOSFET 深度学习 + 抄板逆向学习法）整理成可执行的成长路线：原文精粹、围绕 moteus c1 边复刻边学的项目驱动路线与实操节奏、分模块入口卡与学习内容、实验与项目验收、抄板流程与成熟开源硬件案例、完整书单与资料；并整合原《电机驱动板软硬件全栈 24 周学习开发方案》中可迁移的通用工程实践、数值感、故障速查与 FOC 最小闭环。
+本文按“**先建立认知 → 再看成熟参照 → 最后动手做核心项目**”的顺序组织：
 
-**文档结构**：§0 先读这一页 · §1 原文精粹整理 · §2 能力模型与自评 · §3 项目驱动路线总览（围绕 moteus c1 边复刻边学）· §4 分模块学习内容 · §5 实验与项目清单 · §6 作品集与面试 · §7 完整资料推荐 · §8 模板、评审清单与避坑 · §9 30 天快速启动 · §10 抄板学习法与成熟开源硬件案例 · §11 工程实践、速查与故障闭环 · §12 电机驱动软件与 FOC 最小闭环 · 附录
+1. **三段分享与能力自评（§1）**：整理资深硬件工程师的三段分享——高速硬件的系统级定位 + MOSFET 深度学习 + 抄板逆向学习法，回答“学什么、为什么学、怎么学”；§1.5 用能力模型与 30 项自评把“听懂了”翻译成“现在会到哪、下一步补什么”。
+2. **成熟开源硬件案例（§2）**：介绍经过筛选、有真实交付和完整资料的开源硬件项目，回答“好的硬件长什么样、怎么读、选谁当参照”。
+3. **moteus c1 边做边学（§3，配 §4~§11）**：选择已量产、开源的 **moteus c1** 作为学习 / 研究与复刻的核心案例，按 S0~S6 详细说明每一步做什么、学什么、看什么、交什么、怎么验收；§4 分模块字典、§5 实验、§6 工程实践与故障速查、§7 FOC 最小闭环、§8 作品集、§9 资料、§10 模板、§11 30 天启动作为配套按需查；附录 A/B/C 为速记、清单与版本维护。
+
+**文档结构**：§0 阅读指南 · **第一部分 三段分享与能力地图**（§1 高速硬件 / MOSFET / 抄板逆向；§1.5 能力模型与自评）· **第二部分 成熟开源硬件案例**（§2 案例库、选板、7 天研读、许可边界）· **第三部分 moteus c1 边做边学 + 配套工具箱**（§3 核心方法与 S0~S6 分阶段任务；§4 分模块学习字典；§5 实验与项目清单；§6 工程实践、速查与故障闭环；§7 电机驱动软件与 FOC 最小闭环；§8 作品集、简历与面试；§9 完整资料推荐；§10 模板、评审清单与避坑；§11 30 天快速启动）· 附录 A 原文速记、附录 B 检查清单/自评/预算、附录 C 版本与维护
 
 > **原始经验来源**：资深高速硬件工程师的分享（高速硬件岗位认知 + MOSFET 深度学习 + 抄板）  
-> **整理日期**：2026-12-28（v1.13 合并原 24 周全栈方案）  
+> **整理日期**：2026-12-28（v1.14 按“三段分享 → 成熟开源案例 → moteus c1 边做边学”重构；v1.13 合并原 24 周全栈方案）  
 > **适用对象**：有少量电路 / 单片机基础、正在做或想做硬件工程的初学者  
-> **文档定位**：**本文是唯一主路线**；原《电机驱动板软硬件全栈 24 周学习开发方案》已删除（其通用内容已并入 §11 / §12 / 附录 B，历史见 Git）  
+> **文档定位**：**本文是唯一主路线**；原《电机驱动板软硬件全栈 24 周学习开发方案》已删除（其通用内容并入 §6 / §7 / 附录 B，历史见 Git）  
 > **配套笔记**：[模电第1章·常用半导体器件](电路和硬件/模电/第1章-常用半导体器件.md)、[驱动板电路分析-STM32G431](电路和硬件/驱动板电路分析-STM32G431.md)、[电路和硬件·参考资料](电路和硬件/参考资料.md)、[SVPWM](FOC与算法/SVPWM.md)、[无感FOC估算方法详解](FOC与算法/无感FOC估算方法详解_SMO_PLL_HFI.md)、[观测器学习路线](观测器学习路线.md)、[mc_foc_调试分析报告](mc_foc_调试分析报告.md)
 
 ---
 
-## 0. 先读这一页
+## 0. 阅读指南
 
-### 0.1 原文的两条主线
+### 0.1 全文的三段结构与三条主线
 
-| 主线 | 一句话概括 | 在你路线中的位置 |
+| 部分 | 内容 | 章节 | 回答的问题 |
+|---|---|---|---|
+| **第一部分** | 三段分享 + 能力模型与自评 | §1 | 学什么、为什么学、怎么学、现在到什么水平 |
+| **第二部分** | 成熟开源硬件案例 | §2 | 好的硬件长什么样、向谁学、怎么读案例 |
+| **第三部分** | moteus c1 边做边学 + 配套工具箱 | §3（配套 §4~§11） | 具体怎么一步步做、每一步学什么看什么、工具与模板在哪 |
+
+原文三条主线：
+
+| 主线 | 一句话概括 | 在本文中的位置 |
 |---|---|---|
-| **主线一：高速硬件** | 高速硬件不是“会画高速线的 Layout”，而是对一颗 / 几颗 SoC 组成的核心板电气行为负责的**系统级硬件负责人** | 决定你天花板和岗位方向；对应本路线第 3~8 阶段 |
-| **主线二：MOSFET** | “能搞懂 MOS 管，硬件这条路上轻舟可过万重山”；**寄生参数**与 **SOA** 是多数人没吃透的两个关键 | 贯穿所有方向的地基；对应第 1~2 阶段，并持续贯穿到电源 / 电机 / 接口 / EMC |
+| **分享一：高速硬件** | 高速硬件不是“会画高速线的 Layout”，而是对一颗 / 几颗 SoC 组成的核心板电气行为负责的**系统级硬件负责人** | §1.1 整理原文；它决定长期上限，c1 完成后再向高速 SoC / SI / PI 扩展 |
+| **分享二：MOSFET** | “能搞懂 MOS 管，硬件这条路上轻舟可过万重山”；**寄生参数**与 **SOA** 是多数人没吃透的两个关键 | §1.2 整理原文；是所有功率 / 电源 / 电机 / 防护方向的地基，也是 c1 S1 的核心 |
+| **分享三：抄板逆向** | 选成熟产品 / 开源参考设计 → 逆向原理图 → 复刻 PCB → 选型 / 打样 / 测试 → 改进；不是盗用 Gerber 去生产 | §1.3 方法与边界；§2 成熟案例库；§3 用 moteus c1 完整落地 |
 
-**合起来的一句话**：用 **MOSFET（器件与物理）** 打地基，用 **电源 / 电源完整性** 建躯干，用 **SoC 核心板与高速接口（SI/PI/EMC/热/量产）** 建系统，最后用**真实项目与故障闭环**把知识变成能力。
+**一句话**：先用三条分享建立“系统视野 + 器件地基 + 逆向学习方法”，并完成 §1.5 自评；再从 §2 的成熟开源案例里理解“好设计长什么样”；最后在 §3 以 **moteus c1** 为核心边做边学；其余 §4~§11 是字典和工具箱，按阶段查阅。
 
 ### 0.2 先说清楚：多久能到什么水平
 
@@ -31,20 +44,16 @@
 - **进阶 → 把 c1 做到可小批量交付**：完成二版 / DVT 测试 / 热与 EMC 预扫 / DFM / BOM 第二货源 / 测试与校准流程 / 许可与商标核查；证据：c1 二版设计包 + DVT 报告 + 可制造性 / 量产前缺口清单 + 作品集。
 - **高级 → 对产品负责**：量产 / 可靠性 / 供应链 / 团队评审 / 跨域故障闭环，需要真实项目机会；不是靠本书单速成。
 
-> 本路线给出的分阶段计划（§3.3）对应前两档；在职标准档约 24~32 周（6~8 个月）、保底档约 36~48 周（9~11 个月）、加强档约 18~24 周（4~6 个月）。但板子打样、贴片、调试通常还要额外 2~6 周，不要把“交 Gerber”当成“项目结束”。之后想扩展到大功率 / 双轴，再按 §3.6 选下一个项目（如 ODrive v3）。
+> 分阶段计划（§3.6）对应前两档；在职标准档约 24~32 周（6~8 个月）、保底档约 36~48 周（9~11 个月）、加强档约 18~24 周（4~6 个月）。但板子打样、贴片、调试通常还要额外 2~6 周，不要把“交 Gerber”当成“项目结束”。之后想扩展到大功率 / 双轴，再按 §3.9 选下一个项目（如 ODrive v3）。
 
 ### 0.3 这套路线怎么用
 
-1. **单项目主线**：只盯 **moteus c1**（KiCad 高密度单轴 FOC，已量产出货的成熟参考设计）一个项目；MOSFET / 电源 / 驱动 / 采样 / MCU / PCB / 测试按 §3.3 的阶段任务逐步加变量，边复刻边学，不再按“先学完理论再实践”推进，也不在本轮同时开第二个项目。
-2. **理论只学当周用得到的 20%~30%**：先带着设计问题读，读到“能算、能选、能解释、能测量”为止，不要从第一页啃完整本书。
-3. **每个知识点走完“算 → 仿 → 测 → 写”闭环**：
-   - **算**：手算公式 / 最坏情况 / 降额；
-   - **仿**：LTspice / SI/PI 工具验证趋势；
-   - **测**：示波器 / 万用表 / 热像仪 / 负载实测；
-   - **写**：一页理论卡、设计计算书、测试报告或故障卡。
-4. **一次只改一个变量**：每次实验都保留基线；改参数前写下预测，改完后对比实测，不要“一把梭”。
-5. **输出倒逼输入**：每周至少产出 1 页可给别人看的东西（计算、波形、评审稿、故障分析）；没有产出的学习不算完成。
-6. **先完成，再完美**：第一块 c1 板目标是“能稳定跑起来 + 能测 + 能复盘”，不是一次做到商业旗舰指标。
+1. **先读第一部分（§1）**：理解高速硬件 / MOSFET / 抄板逆向三条主线；完成 §1.5.3 的 30 项自评，找出当前短板。
+2. **再看第二部分（§2）**：用筛选标准和成熟案例建立参照；不要同时读 8 个项目，只选 1 个主案例 + 1 个小练习。
+3. **最后进入第三部分（§3）**：只盯 **moteus c1** 一个项目，按 §3.6 的 S0~S6 单线程推进，边复刻边学；每一步先做“实践”，卡住再查“理论 / 看什么”，周末交一件可验证的交付物。
+4. **配套内容按需查**：模块理论 §4、实验 §5、工程实践 / 故障速查 §6、FOC 最小闭环 §7、作品集 §8、资料 §9、模板 §10、30 天启动 §11、附录 B 检查清单。不要一次通读。
+5. **一次只改一个变量**：每次实验都保留基线；改参数前写下预测，改完后对比实测，不要“一把梭”。
+6. **输出倒逼输入**：每周至少产出 1 页可给别人看的东西（计算、波形、评审稿、故障分析）；没有产出的学习不算完成。
 
 ### 0.4 安全红线
 
@@ -61,25 +70,27 @@
 
 原《电机驱动板软硬件全栈 24 周学习开发方案》（STM32G431 / AD25 / 自研 48V/10A 阶梯板，V0→H1→S0/S1/S2/S3→V1.1）是一个**未量产、未开源的小众自研方案**，不再作为并行路线，也不再单独维护；该文档已删除，历史版本见 Git。
 
-**本文是唯一主路线**；实际学习和自己复刻的项目仍以 **moteus c1**（已量产、开源、KiCad 原生工程）为核心，按 §3 的 S0~S6 推进。旧方案中**可迁移的通用工程内容**已并入本文，不再保留其项目计划 / 周表 / ATK-PD6010B 专线：
+**本文是唯一主路线**；实际学习和自己复刻的项目以 **moteus c1**（已量产、开源、KiCad 原生工程）为核心，按 §3.6 的 S0~S6 推进。旧方案中**可迁移的通用工程内容**已并入本文，不再保留其项目计划 / 周表 / ATK-PD6010B 专线：
 
-- 数值感、真实器件非理想性、理论→设计决策 → §11.1
-- 电机驱动 PCB / 载流 / 间距 / 保护速查 → §11.2
-- 专业工程实践（需求与架构、最坏情况与裕量、器件与供应链、PDR/CDR/PCB/DFM/TRR 评审、仿真与计算纪律、调试方法论、DVT、可靠性/NPI、安全合规、12 条铁律） → §11.3
-- 上电、波形判据与故障排查速查 → §11.4
-- 电机驱动软件分层与 FOC 最小闭环（六步/开环 VF、Clarke/Park/SVPWM、PI、编码器、SMO/PLL、启动切换、状态机、参数、调试） → §12
-- 公式、检查清单、专项自评、预算与避坑 → 附录 B；FOC / 控制 20 问（含简要答案） → §12.8
-- 原 24 周逐周表、G0–G15 / D0–D10、V0/H1/V1.0/V1.1 板级阶梯、ATK-PD6010B 分阶段路线不再沿用；需要阶段节奏时按 §3.3 与 §3.4，需要验收时按 §3.5；c1 读完后的扩展方向按 §3.6 / §10.3。
+- 数值感、真实器件非理想性、理论→设计决策 → §6.1
+- 电机驱动 PCB / 载流 / 间距 / 保护速查 → §6.2
+- 专业工程实践（需求与架构、最坏情况与裕量、器件与供应链、PDR/CDR/PCB/DFM/TRR 评审、仿真与计算纪律、调试方法论、DVT、可靠性/NPI、安全合规、12 条铁律） → §6.3
+- 上电、波形判据与故障排查速查 → §6.4
+- 电机驱动软件分层与 FOC 最小闭环 → §7
+- 公式、检查清单、专项自评、预算与避坑 → 附录 B；FOC / 控制 20 问（含简要答案） → §7.8
+- 原 24 周逐周表、G0–G15 / D0–D10、V0/H1/V1.0/V1.1 板级阶梯、ATK-PD6010B 分阶段路线不再沿用；阶段节奏 / 验收按 §3.6 / §3.7 / §3.8，c1 读完后的扩展方向按 §3.9 / §2.2。
 
 > 现有 [驱动板电路分析-STM32G431](电路和硬件/驱动板电路分析-STM32G431.md)、[驱动板电路分析-ATK-PD6010B](电路和硬件/驱动板电路分析-ATK-PD6010B.md) 等笔记仍可作为读图 / 模拟采样分析练习，但**不是复刻项目或进度主线**。
 
 ---
 
-## 1. 原文精粹整理
+> **第一部分｜三段分享与能力地图：先理解“为什么学、学什么、怎么学”（§1）**
 
-> 说明：原文是口语分享的录音转写（三篇：高速硬件、MOSFET、抄板），本文按上下文修正明显同音错字、去重、结构化，只保留对学习有用的内容；抄板篇完整方法与开源案例见 §10；原文判断属于个人经验，必要处补充工程解释和边界。
+## 1. 三段分享精粹整理
 
-### 1.1 主线一：高速硬件工程师到底是做什么的
+> 说明：原文是口语分享的录音转写（三篇：高速硬件、MOSFET、抄板）。下面按三篇分别整理：1.1 高速硬件的系统级定位、1.2 MOSFET 深度学习、1.3 抄板逆向学习法；1.4 说明三条主线如何合流。成熟开源案例见 §2，c1 的具体落地见 §3。
+
+### 1.1 分享一：高速硬件工程师的系统级定位
 
 #### 1.1.1 原文的定位判断
 
@@ -200,7 +211,7 @@
 > 如果你只是会画 DDR / PCIe / MIPI 等长，那你只是在执行规则；如果你能理解规则背后的物理原因，并能在异常时定位到真正的原因，你才算真正进入高速硬件的核心。  
 > **值钱的不是知道规则，而是知道为什么有规则，以及规则失效后怎么救。**
 
-### 1.2 主线二：MOSFET——硬件工程师的地基
+### 1.2 分享二：MOSFET——硬件工程师的地基
 
 #### 1.2.1 原文为什么说“搞懂 MOS 管，轻舟可过万重山”
 
@@ -276,9 +287,118 @@
 | 芯片内部 | 反相器、与非门、触发器、比较器、LDO、运放 | MOS 工作区、跨导、增益、电流镜、共源共栅（进阶） |
 | 制造 / SMT | 功率封装、散热焊盘、焊接空洞 | 热阻、散热过孔、回流焊、X-ray、空洞率、IPC 标准 |
 
-### 1.4 两条主线如何合流
+### 1.3 分享三：抄板（逆向）学习法
 
-高速硬件不是“MOSFET 的替代品”，而是 MOSFET / 电源 / 器件的**系统级放大**：
+> 抄板逆向是“怎么学”的方法：面对成熟产品 / 开源参考设计，先逆向理解并复刻验证，再改进。成熟案例库见 §2，法律与安全边界见 §2.6。
+
+#### 1.3.1 什么是“抄板学习法”？为什么值得学
+
+
+**定义**：选一个成熟的实物产品（或开源 / 原厂参考设计）→ **逆向画出原理图** → 按原 PCB 的布局 / 布线复刻 → 元件、变压器自己选 / 自己绕 → 打样、贴片、测试 → 在原设计基础上改进。它**不是**把别人的 Gerber 文件复制去生产。
+
+**为什么值得学**：
+
+1. **成熟产品是“被市场验证过的参考设计”**：能长期卖，说明成本、良率、可靠性、供应链至少过了市场关；拆开看它的取舍，比只看理想化教材更真实。
+2. **逆向是最高强度的读图 / 读板训练**：从实物反推原理图、BOM、layout、测试点，会强迫你思考“这个元件为什么在这里、这个地为什么这样连、这个封装为什么选它”。
+3. **横向对比产生模式识别**：同一类产品看 3~5 个，会发现共用的经典模块（输入防护、DC-DC、LDO、MCU 最小系统、栅极驱动、电流采样、ESD、滤波……），形成自己的模块库。
+4. **开源 / 原厂参考设计是合法且完整的补充**：有完整文件、可复现、可验证；两者不矛盾——**商业拆解学“取舍与量产细节”，开源 / 参考设计学“完整可复现与验证”**。
+
+**5 个常见误区**：
+
+- **只抄形，不抄“为什么”**：画完原理图 ≠ 掌握；每个关键元件都要写“设计意图卡”（见 §2.5）。
+- **只信成熟产品 / 只信开源**：两者都可能是次优设计或有已知问题；必须自己按 §4 / §10 做最坏情况、降额、热、EMC 验证。
+- **开源 ≠ 随便用 / 能卖**：按 §2.6 核对 LICENSE、商标、固件；不要把参考设计复刻板直接当产品卖。
+- **一上来挑战 BGA / 盲埋孔 / 射频 / 市电**：先从 2~4 层、无盲埋孔、丝印清晰、datasheet 齐全的电源板 / MCU 板做起。
+- **以为画完图就掌握了产品**：固件算法、芯片内部、校准参数、变压器磁芯 / 气隙、结构模具、生产工艺，这些常抄不到。
+
+**适合新手的切入顺序**：
+
+1. 简单 2 层 MCU 板（如 **Arduino Uno R3**）→ 2. 低压电源模块（Buck / 多路输出反激，变压器自己绕）→ 3. 电机驱动功率级（如 **VESC**）→ 4. 4 层 MCU / SoC 最小系统 → 5. 6 层以上 SoC / 高速板（G6 后）。
+
+**边界提醒（否则容易踩坑）**：
+
+- **目的与去向**：个人学习、课程 / 授权项目、互操作性研究，与“把复刻板拿去卖 / 抄别家固件 / 用别家商标”是两件事；后者可能涉及著作权、专利、商标、商业秘密与不正当竞争；商用前找法务评估（见 §2.6）。
+- **安全**：市电 / 高压 / 大电容 / 电池 / 电机 / 变压器绕制，必须限流、放电、隔离、绝缘耐压测试，最好在实验室 / 有经验的人指导下进行。
+
+
+#### 1.3.2 抄板（逆向）标准流程：10 步法
+
+
+> 适用对象：个人学习 / 课程项目 / 经授权的竞品分析。**第一块板不要选 BGA、盲埋孔、射频、市电或灌封模块**；先从 2~4 层、丝印清晰、datasheet 齐全的电源板 / MCU 板开始。每一步都留下文件，否则不算完成。
+
+1. **选目标**
+   - 做什么：明确学习目标（学电源 / 电机驱动 / MCU 最小系统）；选成熟、简单、可测、资料可查的板；确认法律边界（个人学习 / 授权）。
+   - 产出：目标板 1 块 + 可选的参考设计 / 开源工程。
+   - 常见坑：一上来选 BGA、盲埋孔、射频、灌封 / 打磨芯片、市电产品。
+
+2. **外部资料**
+   - 做什么：产品手册 / 规格书 / 接口定义 / 认证资料 / 官方开源文件 / 版本变更记录 / 已知问题；先看别人怎么总结，再自己验证。
+   - 产出：资料文件夹、框图草稿。
+   - 常见坑：只看拆解视频不自己测；把不同版本原理图混用。
+
+3. **外观与记录**
+   - 做什么：高清正反面 / 局部微距照片；记录板框尺寸、安装孔、连接器、丝印、芯片丝印、PCB 板号 / 版本；防静电。
+   - 产出：照片集、器件位置图、板框 / 尺寸记录。
+   - 常见坑：照片模糊 / 遮挡；拆件前不拍照；忽略板号 / 版本。
+
+4. **识别器件**
+   - 做什么：列出所有 IC / 连接器 / 变压器 / 功率器件 / 保护器件；查 datasheet；记录封装、极性、丝印、位号；建 BOM 草稿。
+   - 产出：器件清单、datasheet 文件夹、封装 / 极性标注。
+   - 常见坑：把相似丝印认错；忽略 DNP / 空焊 / 兼容焊盘。
+
+5. **电源树与框图**
+   - 做什么：从输入 → 保护 → 变换 → 各级电源 → 负载 / 接口，画系统框图和电源树；限流上电测各节点电压。
+   - 产出：框图、电源树、电压 / 电流测量表。
+   - 常见坑：不分清功率域 / 模拟域 / 数字域；不先测电源就乱量信号。
+
+6. **逆向原理图**
+   - 做什么：从连接器 / 电源 / 主芯片最小系统开始；用万用表通断 / 二极管档 / 限流上电测压对照；用 KiCad / 立创 EDA / Altium 复画；不确定项标“待确认”。
+   - 产出：原理图初版 + 待确认清单。
+   - 常见坑：死盯一根线；忽略地平面 / 网络名 / 0 Ω / 磁珠 / 不同地；带电测通断。
+
+7. **元件值与 BOM**
+   - 做什么：读阻容代码、查 datasheet；必要时拆件用 LCR 测；记录变压器匝比 / 电感 / 线径 / 磁芯（先拆解 / 测量，注意安全）；标精度 / 耐压 / 封装 / 第二货源。
+   - 产出：BOM（含实测值 / 备注 / DNP）、磁性元件参数表。
+   - 常见坑：只看丝印不测值；忽略电容直流偏压 / 极性 / 耐压；变压器只抄外形不测参数。
+
+8. **复刻 PCB**
+   - 做什么：测尺寸 / 孔位 / 板厚 / 层数；按原布局布线复刻（学习阶段先“一模一样”）；输出叠层 / 阻抗 / 规则 / Gerber / 坐标；盲埋孔确认板厂能力。
+   - 产出：PCB 工程、Gerber、BOM、坐标、叠层说明。
+   - 常见坑：把盲埋孔当通孔；忽略铜厚 / 孔径 / 热焊盘 / 敷铜；板厂做不了你的工艺。
+
+9. **打样 / 贴片 / 测试**
+   - 做什么：打样、贴片 / 手焊、限流上电；逐级测电源、时钟、复位、功能；与原板 / 参考设计对比关键点波形、效率、温升；记录差异。
+   - 产出：测试记录、波形对比、问题清单。
+   - 常见坑：一上电就满压满载；不带限流；差异不记录；不复核焊点 / 极性。
+
+10. **改版 / 创新 / 归档**
+    - 做什么：在理解原设计的前提下改一个变量（输入范围 / 保护 / 成本 / 热 / EMC），测通并复盘；写“设计意图卡” + 模块库；商用前做法律 / 安全 / 认证评估。
+    - 产出：改版报告、设计意图卡、模块库、差异 / 改进清单。
+    - 常见坑：只抄不改；或没抄明白就乱改；把原设计的 bug 一起抄走。
+
+**第 8 步的工艺提醒**：
+
+- **盲埋孔 / HDI**：不是所有板厂都能做；需要确认盲孔 / 埋孔的叠层、激光钻孔、填孔 / 电镀、阻抗能力与成本。初学先选无盲埋孔的 2~4 层板；确需盲埋孔时换有工艺能力的板厂。
+- **板厚 / 铜厚 / 载流**：大电流功率板（电机驱动 / 电源）要看铜厚、过孔数量、散热焊盘、开窗；不能只抄线宽。
+- **丝印 / 位号 / 测试点**：复刻时保留测试点与丝印含义，但别把原厂商标 / 型号丝印直接抄到要商用的板子上。
+
+**抄板记录模板（每个模块一张卡）**：
+
+```text
+模块 / 位号：
+在原产品中的功能：
+原设计为什么这样（拓扑 / 选型 / 布局 / 成本 / 散热 / EMC）：
+关键器件与参数（实测 / datasheet）：
+关键走线 / 回流 / 测试点：
+可能的失效模式 / 实测结果：
+我能改进什么（更便宜 / 更稳 / 更好测 / 更安全？）：
+是否可复用为模块（输入输出条件 / 注意事项）：
+```
+
+
+### 1.4 三条主线如何合流
+
+高速硬件不是“MOSFET 的替代品”，而是 MOSFET / 电源 / 器件的**系统级放大**；抄板逆向则是把别人的成熟设计变成自己能力的**学习路径**。
 
 | 高速硬件环节 | 底层 MOSFET / 器件知识 | 实际例子 |
 |---|---|---|
@@ -290,19 +410,21 @@
 | 信号完整性 | 小信号 MOS 的 Cgd / Cds 引起回踢、振铃、过冲 | 缓冲器 / 开关的边沿、时钟 / 数据过冲、串扰 |
 | EMC | 开关沿、寄生电感 / 电容、体二极管反向恢复 | 功率回路辐射、地弹、线缆共模噪声 |
 | 散热 / 结构 / 量产 | Rθ、热过孔、散热焊盘焊接空洞 | MOSFET / PMIC 温升、SMT 空洞率、高低温可靠性 |
+| **抄板 / 逆向复刻** | 通过成熟产品 / 开源工程反推原理图、BOM、Layout 与设计取舍 | 用 §2 的 VESC / moteus / EEZ 等案例练习，再在 §3 用 moteus c1 完整复刻与改版 |
 
-**理解方式**：MOSFET 是“原子”，电源 / 模拟是“分子”，单板是“细胞”，SoC 核心板是“器官”，高速硬件工程师是“系统负责人”。
+**理解方式**：MOSFET 是“原子”，电源 / 模拟是“分子”，单板是“细胞”，SoC 核心板是“器官”，高速硬件工程师是“系统负责人”；抄板逆向则是从“看懂别人的系统”到“自己负责一个系统”的训练方法。
 
-### 1.5 主线三：抄板（逆向）学习法（摘要，完整内容见 §10）
+**三句话记住第一部分**：
 
-- **核心定义**：抄板学习法不是把别人的 Gerber 复制去生产，而是选成熟实物产品 → **逆向画出原理图** → 按原 PCB 布局 / 布线复刻 → 元件、变压器自己选 / 自己绕 → 打样、测试 → 在原设计上改进。
-- **为什么有用**：成熟产品经过市场验证，能看到成本、器件、布局、结构、测试的真实取舍；同类产品看多了会形成模块库和设计直觉；配合同样完整、可复现的开源 / 原厂参考设计效果更好。
-- **新手切入点**：先从不需要写代码、能直接测功能的低压电源板 / 2 层 MCU 板开始（如 Arduino Uno、低压 Buck / 反激模块），再到电机驱动功率级、4 层 MCU / SoC 最小系统，最后才是 6 层以上高速板。
-- **必须知道的坑**：盲埋孔等 PCB 工艺要找对板厂；只抄外形、不写“为什么”等于没学；商业产品 / 开源项目都有许可与安全边界（详见 §10）。
+1. 高速硬件决定你的系统视野和岗位天花板（§1.1）；
+2. MOSFET 是所有功率 / 电源 / 防护方向的地基，寄生参数与 SOA 必须吃透（§1.2）；
+3. 抄板逆向 + 成熟开源案例是最高效的学习方式；本文最终把它落到 **moteus c1 边做边学**（§1.3、§2、§3）。
 
-## 2. 能力模型：初级、中级、高级到底差什么
+---
 
-### 2.1 三级能力对照
+### 1.5 能力模型与自评：初级、中级、高级到底差什么
+
+#### 1.5.1 三级能力对照
 
 | 维度 | 初级 / 入门 | 中级 | 高级 / 准高级 |
 |---|---|---|---|
@@ -316,7 +438,7 @@
 | 量产 / 可靠性 | 知道 DFM / 测试点概念 | 能输出 DFM / DFT 要求、配合打样贴片、做测试工装计划 | 能负责 EVT / DVT / PVT / MP、良率提升、FA、8D、物料替代、认证 |
 | 文档 / 协作 | 能写实验记录 | 能写规范的设计文档 / 测试报告 / 评审材料 | 能主导评审、定标准、带新人、推动跨团队闭环 |
 
-### 2.2 高级工程师的真正分界线
+#### 1.5.2 高级工程师的真正分界线
 
 - **初级**问“这个电路怎么连”；**中级**问“这个参数为什么这么选、怎么验证”；**高级**问“这个系统在最坏情况下会不会失效、量产会不会翻车、出了问题怎么定位”。
 - 高级不是“知道更多公式”，而是：
@@ -326,7 +448,7 @@
   4. 能把设计意图写成别人能复现 / 能评审的文档；
   5. 能在成本、时间、性能、可靠性之间做取舍，并对结果负责。
 
-### 2.3 30 项能力自评表
+#### 1.5.3 30 项能力自评表
 
 评分：**0 = 没听过；1 = 能解释概念；2 = 能独立计算 / 设计 / 测量；3 = 能定位疑难、设计验证方法、教别人。** 满分 90 分。
 
@@ -382,35 +504,514 @@
 
 ---
 
-## 3. 学习路线总览：围绕 moteus c1 边复刻边学
+> **第二部分｜成熟开源硬件案例：先看被验证过的设计，再选参照（§2）**
+
+## 2. 成熟开源硬件案例
+
+> 在选自己的项目之前，先看一批“被市场 / 长期使用验证过、资料公开”的案例：知道好硬件长什么样，再决定读谁、抄谁、怎么读。抄板 / 逆向的方法论见 §1.3；看完案例后，§3 选定 **moteus c1** 作为主线并给出边做边学路径。
+
+### 2.1 筛选标准与成熟度口径
+
+
+> **筛选标准**（5 条）：① 有长期在售 / 多批次交付 / 商业出货记录，而不只是 demo；② 公开**原始设计文件**（原理图、PCB、BOM / Gerber）；③ 有**配套固件 / 软件 / 文档**；④ 版本 / 修订记录清晰；⑤ 许可清晰、可合法学习复用。  
+> **成熟度说明**：这里的“量产”不等于年销百万台；不少优秀的开源硬件是**长期小批量 / 工业长供 / 众筹量产**，但质量、资料和真实交付是可信的。以下成熟度判断来自公开资料，不是审计结论；访问日期 2026-12；许可 / 版本 / 链接以官方最新为准。
+
+> **使用方法**：每个类别开头先给出**本类优先级**（只按方案成熟度 + 资料完整程度排序，不同类别不混排）；需要按阶段选板时看 §2.4。
+
+
+### 2.2 按类别精选案例
+
+#### A. 电机驱动 / FOC 控制器
+
+**本类优先级（方案成熟度 + 资料完整程度）**：
+
+1. **moteus（A2）** — 成熟度：高（美国 mjbots 商业产品，2019 年起持续销售、迭代多代）；资料：很完整（Apache-2.0，硬件 / 固件 / Python 库 / 文档 / 设计说明全开放）。现代 FOC 伺服首选参考；子型号学习顺序 r4.11 → c1 → r5 → n1 → x1（见 A2）。
+2. **VESC 官方 4.12（A1，含官方固件 / VESC Tool 生态）** — 成熟度：很高（2014 年至今、商业兼容生态大、长期使用验证）；资料：官方 4.12 完整（KiCad / Gerber / BOM / 固件 / 工具），但官方 6+ 仅数据手册 / STEP。电机驱动打基础首选，之后看第 4 项。
+3. **ODrive v3（A3）** — 成熟度：较高（历史商业量产、已 NRND）；资料：v3 硬件 + 固件完整（Altium / PDF / STEP / MIT），但新版闭源、v3 固件停止更新。适合作为双轴 FOC 对照案例。
+4. **VESC6_OPEN_HARDWARE（A1，非官方）** — 成熟度：中高（2025 年 Release1 台架 + 路试、2026 年仍在维护；个人 / 社区维护、仅 1 个 release）；资料：完整（KiCad / Gerber / BOM / CPL / 3D / 原理图 / 板级固件配置，MIT）。官方 4.12 之后看 VESC 6 现代硬件的首选社区资料。
+5. **Cheap-FOCer-2（A1，非官方）** — 成熟度：中（社区验证多、417★，但 v0.9 停在 2023 年，有 DRV8301 SMT 已知问题）；资料：较完整（原理图 / Gerber / BOM / CPL / 订购与装配指南，CC BY-SA 4.0）。低成本 VESC 6 入门备选。
+
+**A1. VESC（Vedder Electronic Speed Controller）**
+
+- **项目**：开源 BLDC / PMSM 电调；2014 年由瑞典工程师 Benjamin Vedder 发起；2025 年起官方硬件由 **VESC Labs AB** 负责（此前长期由英国 Trampa Boards 生产）；应用覆盖电动滑板、e-bike、机器人、电动船等，有长期商业销售与大量兼容产品，属于成熟商用平台。
+- **介绍**：
+  - **官方开放度**：官方**最后公开的完整硬件工程是 VESC 4.12**（2014–2015 年代；KiCad 原理图 / PCB、Gerber、BOM，CC BY-SA 4.0）。2026 年官网迁移后，旧 VESC 6 / 6 Plus / 6 MK5 / 75/300 原理图外链已 404；当前在售的 VESC 6 后续产品（Classic / Classic+ / Duet / Minim / Pronto / Maxim 等）官方公开的硬件资料主要是**数据手册 + STEP 模型**，不再公开完整原理图 / PCB。
+  - **非官方最新稳定资料**（补官方 4.12 之后的空白）：
+    - **VESC6_OPEN_HARDWARE**：按官方 VESC 6 原理图实现的完整 KiCad 工程，MIT 许可，2025–2026 持续维护；`Release1`（2025-09）含原理图 / PCB、Gerber、BOM / CPL、3D 与板级固件配置；作者称已通过台架测试与数月 e-bike 路试（持续 2 kW+）。适合学 VESC 6 的新架构（三电阻采样、更新布局）。
+    - **Cheap-FOCer-2**：基于 VESC 6 的低成本社区版（v0.9，417★ / 91 fork，最后更新 2023，CC BY-SA 4.0）；2 层 PCB + TO-220 MOSFET，35 A 持续 / 70 A 峰值、12S；配套原理图 PDF、Gerber、BOM / CPL、订购与装配指南，适合低成本入门练习。
+  - **适合学**：4 层大电流三相桥；MOSFET / 栅极驱动 / 自举 / 死区；分流器 + 运放电流采样；STM32F4 + CAN / USB / PPM；辅助电源；过流 / 过压 / 温度保护；大电流地与散热布局；固件与硬件配置对应。
+  - **注意**：官方与社区资料都要自己复核；社区版未经 VESC 官方认证，打样前核对原理图 / BOM / 封装 / 勘误，先限流上电、固定负载测试。Cheap-FOCer-2 有 DRV8301 SMT 连锡导致 5 V 失控的已知问题，首次上电前建议补焊 / 检查；且其固件为社区维护版。VESC 是商标，商业生产遵守官方 trademark policy，不要做山寨；大电流 / 电机测试必须限流、固定负载、注意安全。
+  - **对应本路线**：W3–W6 MOSFET / 驱动 / DPT；G1–G4；Lab 1–4、Lab 10。
+- **资料下载链接**：
+  - **官方入口**
+    - VESC Project 新站（含 VESC Tool 下载入口）：https://vesc-project.com/
+    - 官方文档：https://vesc-project.com/docs/
+    - 官方资源页：https://vesc-project.com/resources/
+    - 官方商标政策：https://vesc-project.com/trademark-policy/
+    - 官方硬件公司 VESC Labs：https://www.vesclabs.com/ ，硬件下载页（数据手册 + STEP）：https://vesclabs.com/downloads/
+    - 在售产品官方数据手册 PDF：[Classic](https://vesclabs.com/datasheets/vesc_classic_datasheet.pdf)、[Classic+](https://vesclabs.com/datasheets/vesc_classic+_datasheet.pdf)、[Duet](https://vesclabs.com/datasheets/vesc_duet_datasheet.pdf)、[Maxim+](https://vesclabs.com/datasheets/vesc_maxim_plus_150v_datasheet.pdf)、[Pronto](https://vesclabs.com/datasheets/vesc_pronto_datasheet.pdf)、[Minim](https://vesclabs.com/datasheets/vesc_minim_datasheet.pdf)；[Classic STEP 模型](https://www.vesclabs.com/wp-content/uploads/2026/01/classic_step.zip)
+  - **官方 VESC 4.12 完整开源硬件工程（KiCad / PCB / Gerber / BOM）**：https://github.com/vedderb/bldc-hardware
+    - 原理图 PDF：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.pdf
+    - KiCad 原理图：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.sch
+    - KiCad PCB：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.kicad_pcb
+    - Gerber ZIP：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/Gerber/Gerber.zip
+    - BOM（.ods）：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC4.12_BOM.ods
+    - 整个仓库 ZIP：https://codeload.github.com/vedderb/bldc-hardware/zip/refs/heads/master
+  - **官方固件 / 工具**
+    - 官方固件：https://github.com/vedderb/bldc
+    - 官方 VESC Tool 源码：https://github.com/vedderb/vesc_tool
+  - **非官方最新稳定资料：VESC6_OPEN_HARDWARE（MIT，推荐）**
+    - 仓库：https://github.com/craigg96/VESC6_OPEN_HARDWARE
+    - Release1 页面：https://github.com/craigg96/VESC6_OPEN_HARDWARE/releases/tag/Release1
+    - Release1 快照 ZIP（约 6 MB）：https://codeload.github.com/craigg96/VESC6_OPEN_HARDWARE/zip/refs/tags/Release1
+    - main 最新 ZIP（约 34 MB）：https://codeload.github.com/craigg96/VESC6_OPEN_HARDWARE/zip/refs/heads/main
+    - 原理图 PDF（仓库内副本）：[V6mk6](https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/Published%20Schematics/V6mk6.pdf)、[VESC 6 MK5](https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/Published%20Schematics/VESC_6_mk5.pdf)
+    - KiCad PCB：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/VESC6_OPEN_HARDWARE.kicad_pcb
+    - Gerber ZIP：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/FABRICATION/RELEASE1/gerber/VESC6_OPEN_HARDWARE.zip
+    - BOM CSV：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/FABRICATION/RELEASE1/bom/VESC6_OPEN_HARDWARE-bom.csv
+    - CPL CSV：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/FABRICATION/RELEASE1/cpl/VESC6_OPEN_HARDWARE-all-pos.csv
+  - **非官方成熟低成本方案：Cheap-FOCer-2（CC BY-SA 4.0）**
+    - 仓库：https://github.com/shamansystems/Cheap-FOCer-2
+    - 整个仓库 ZIP（约 94 MB）：https://codeload.github.com/shamansystems/Cheap-FOCer-2/zip/refs/heads/master
+    - 原理图 PDF：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/Schematic.pdf
+    - Gerber ZIP：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/gerber.zip
+    - BOM CSV：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/bom.csv
+    - CPL CSV：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/cpl.csv
+    - 5 板 LCSC BOM：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/5XBomLcsc.csv
+    - 订购指南：https://github.com/shamansystems/Cheap-FOCer-2/blob/master/guides/ordering/readme.md
+    - 装配指南：https://github.com/shamansystems/Cheap-FOCer-2/blob/master/guides/assembly/readme.md
+
+> **VESC 资料现状说明**：VESC 官方在 2026 年更换网站，原 `vesc-project.com/sites/default/files/...` 下的 VESC 6 / 6 Plus / 6 MK5 / 75/300 原理图 PDF 链接已全部 404。官方目前只对在售的 VESC 6 后续产品提供数据手册 / STEP 模型，不再公开原理图 / PCB；官方最后公开的完整开源硬件工程是 **VESC 4.12**。想看更接近现代的 VESC 6 硬件，用上面的 **VESC6_OPEN_HARDWARE**（最新、MIT、有 Release1）或 **Cheap-FOCer-2**（低成本、社区验证多、但更新停在 2023）；两者都是非官方资料，未经 VESC 官方认证，必须自行验证后再打样，且不得使用 VESC 商标或冒充正版。
+
+**A2. moteus（mjbots）—— 资料最完整的现代开源伺服**
+
+- **项目**：现代开源无刷伺服 / FOC 控制器；美国 **mjbots Robotic Systems LLC**（2019 年起）开发并商业销售；面向机器人关节、四足机器人、科研与工业自动化，已迭代 r4 / r5 / c1 / n1 / x1 等多代，属于专业小批量商用。当前公开硬件方案有 **r4.11、r5、c1、n1、x1** 五种。
+- **介绍**：
+  - **开放度**：**硬件 + 固件 + Python 库 + 文档全开放**，仓库 `Apache-2.0`；`hw/` 含各型号原理图 / PCB（r5 / c1 / x1 为 KiCad，r4.11 / n1 为 Eagle）、封装库、STEP、BOM；`fw/` 为 STM32 固件；`lib/` 是 Python 客户端；`docs/` 含硬件规格、引脚、编码器、CAN 协议与各版本文档。
+  - **全系共同点**：STM32G4 主控；集成式磁编码器接口；FOC 位置 / 速度 / 力矩控制（带加速度 / 速度限制轨迹）；CAN-FD（5 Mbps）；控制环 15–30 kHz；同一套固件 / Python 库 / 文档；默认 PWM 频率与功率 / 电流限值因型号差异很大（见下）。
+  - **c1 成熟度 / 可量产确认（2026-12）**：mjbots 官方商店持续在售（$69；10–99 件 $65、100+ 件 $61；2026-12 检索时显示 2,478 in stock；产品页提供 EC declaration of conformity；另有 $149 开发者套件、$19 散热片）；2024-04-30 发布，硬件经 r1.0 → r1.1 → r1.2 多版迭代；`DESIGN.md` 公开 errata 与修复；2025 年官方更新功率 / 连续电流标定；主仓库至 2026-12 仍在维护。结论：**已量产出货的成熟专业小批量参考设计**；但自产 / 改版仍需自行导出 Gerber / BOM / CPL，完成 SMT、热管理、DVT、EMC / 安规认证并遵守 Apache-2.0 与 mjbots 商标政策（CE 声明只覆盖原产品，不自动覆盖你的板）。
+  - **五种方案与学习优先级**（规格来自官方 README 与 hardware 文档；Peak Power 会随输入电压与 PWM 频率线性降额）：
+    1. **r4.11 —— 学习首选（经典主线，资料 / 示例最多）**：10–44 V（≤10S），900 W @30 V（≥38 V 降到 400 W），100 A 峰值；12 A 自然冷却 / 32 A 强制冷却；14.2 g，46×53 mm；默认 PWM 30 kHz。硬件是 **Eagle**（`hw/controller/`，含 r4.3–r4.11 多版）。优点：文档、教程、社区案例和固件验证最充分，最适合先建立 moteus 整体架构认知；缺点：Eagle 工程、44 V 耐压不是最高。
+    2. **c1 —— §3 当前实践主线（KiCad 小功率 + 可量产参考 + 改版 / 勘误教材）**：10–51 V（≤12S），250 W @28 V（≥41 V 降到 150 W），20 A 峰值；5 A 自然冷却 / 14~15 A 强制冷却；8.9 g，38×38×9 mm；默认 PWM 30 kHz。硬件是 **KiCad**（`hw/c1/`）+ `DESIGN.md`，记录了 r1.0 问题（3.3 V 稳压器、栅极电阻、CAN 终端位置等）与 r1.1 修复，是学原理图评审 / 改版的最好样本；功率最小，只适合小执行器 / 云台。若按本文件 §3 做实践项目，**先用 c1**；其余型号作为后续扩展。
+    3. **r5 —— 第三看（最新紧凑型 KiCad 工程）**：10–34 V（≤8S），600 W @26 V（≥32 V 降到 200 W），100 A 峰值；15 A 自然冷却 / 42 A 强制冷却；10.0 g，40×40×9 mm；默认 PWM 20 kHz。硬件是 **KiCad** 模块化工程（`hw/r5/`：h_bridge / gate_driver / current_sense / power_input / stm32g4 等分页），适合学现代 KiCad 工程组织与高功率密度布局；短板是 34 V 耐压偏低、社区资料少于 r4.11。
+    4. **n1 —— 第四看（高功率 + 接口扩展，Eagle）**：10–54 V（≤12S），1.3 kW @36 V（≥44 V 降到 667 W），100 A 峰值；9 A 自然冷却 / 26 A 强制冷却；14.6 g，46×46×8 mm；默认 PWM 20 kHz。硬件是 **Eagle**（`hw/n1/`）+ 详细 `DESIGN.md`（引脚分配、AUX1/AUX2 复用、RS422、CAN 58 V 总线故障保护等）；适合学 12S 千瓦级功率级与接口扩展，但 Eagle 工程、文档偏工程笔记。
+    5. **x1 —— 第五看（最高连续电流 + 热设计进阶）**：10–54 V（≤12S），1 kW @36 V（≥44 V 降到 500 W），120 A 峰值；25 A 自然冷却 / 62 A 强制冷却；23.8 g，56×56×10 mm；默认 PWM 15 kHz。硬件是 **KiCad**（`hw/x1/`），含风扇电路、RS422、12 V 辅助电源；适合学风扇散热 / 大电流布局 / 扩展接口；体积重量最大、原理图最复杂，建议前四个看熟后再读。
+  - **只看 KiCad 的话**：顺序改为 **c1 → r5 → x1**，再回头读 r4.11 / n1 的 Eagle 工程对照。
+  - **适合学**：现代 FOC 伺服（高动态、力矩 / 速度 / 位置控制）；STM32G4 实时控制；高精度电流采样 / 编码器（磁编码器 / 增量 / SPI）；CAN-FD / UART；不同功率等级的功率级、栅极驱动、去耦与散热取舍；KiCad 与 Eagle 工程组织；硬件修订与 errata 管理；Python 工具链。对应 G6 / P7 高级，也可在 W3–W6 选读其功率级 / 驱动。
+  - **注意**：仓库 README 明确警告这是**中等功率电力电子**，有安全风险；先读 `docs/`、限流上电；bazel 构建与固件较复杂，第一遍先读硬件和文档，不急着改代码；`Apache-2.0` 需保留声明，商标属 mjbots；同型号不同 revision 的耐压 / 器件 / 接线有差异，打样前按对应 revision 的工程与 `DESIGN.md` 核对。
+- **资料下载链接**：
+  - 全部设计 / 固件 / Python 库 / 文档：https://github.com/mjbots/moteus
+  - 在线文档：https://mjbots.github.io/moteus/
+  - 硬件规格 / 电气限值 / 功率降额：https://mjbots.github.io/moteus/reference/hardware/
+  - 各方案硬件目录：
+    - `hw/` 总目录：https://github.com/mjbots/moteus/tree/main/hw
+    - r4.11（Eagle，`hw/controller`）：https://github.com/mjbots/moteus/tree/main/hw/controller
+    - r5（KiCad，`hw/r5`）：https://github.com/mjbots/moteus/tree/main/hw/r5
+    - c1（KiCad + DESIGN.md，`hw/c1`）：https://github.com/mjbots/moteus/tree/main/hw/c1 ；设计说明：https://github.com/mjbots/moteus/blob/main/hw/c1/DESIGN.md
+    - n1（Eagle + DESIGN.md，`hw/n1`）：https://github.com/mjbots/moteus/tree/main/hw/n1 ；设计说明：https://github.com/mjbots/moteus/blob/main/hw/n1/DESIGN.md
+    - x1（KiCad，`hw/x1`）：https://github.com/mjbots/moteus/tree/main/hw/x1
+
+**A3. ODrive v3.x（历史开源版本）—— 双轴 FOC 经典**
+
+- **项目**：高性能双轴 FOC 伺服控制器；美国加州 **ODrive Robotics**（2017 年成立）推出；面向机器人、自动化与科研，v3 系列多年商业销售（现已 NRND）；当前 Pro / S1 / Micro 仍在售，但硬件与固件不再开源。
+- **介绍**：
+  - **开放度**：v3.4 及更早的**硬件工程文件 + v3.x 固件 / 工具开源（MIT）**；v3.6 之后与 Pro / S1 / Micro 的板级文件、当前固件已闭源 / 不再公开，公开的 v3.x 固件也不再活跃开发。
+  - **适合学**：双轴 FOC + 编码器；STM32F4 + DRV8301 等外置栅极驱动 / 电流采样；大电流 4 层板；制动电阻 / 能量回馈；USB / CAN / UART；上位机配置与校准；量产产品版本演进与“开源转闭源”的商业教训。作为 A1 / A2 的对照案例。
+  - **注意**：**不要拿 ODrive 名字做产品**；不要以为最新 ODrive 硬件还开源——选 v3 历史文件；v3.x 固件 MIT 但已停止更新；商标 / 许可按官方仓库；大电流安全注意同上。
+- **资料下载链接**：
+  - 硬件仓库（v2 / v3 Altium、PDF、STEP、库）：https://github.com/odriverobotics/ODriveHardware
+  - v3.5 原理图 PDF：https://raw.githubusercontent.com/odriverobotics/ODriveHardware/master/v3/v3.5docs/schematic_v3.5.pdf
+  - 固件 / GUI / 工具 / 文档：https://github.com/odriverobotics/ODrive
+
+#### B. 开关电源 / 电源系统 / 电源测试
+
+> **先说实话**：**“纯开关电源（充电器 / 适配器 / 服务器电源）+ 长期海量量产 + 全部开源”的项目非常少**（安规、EMC、成本、工艺都是门槛）。下面以 **EEZ 开源电源系统**为主案例，补充小功率 USB-C PD 开源项目，以及“非开源但资料完整”的原厂参考设计。
+
+**本类优先级（开源项目，按方案成熟度 + 资料完整程度）**：
+
+1. **EEZ BB3 / H24005（B1）** — 成熟度：高（OSHWA 认证、Crowd Supply 量产 / 长周期销售、固件与模块长期维护）；资料：很完整（硬件 + 固件 + MicroPython / SCPI + 文档，多模块）。开源电源系统首选；注意市电安全与各模块许可不同。
+2. **PD Micro（B2）** — 成熟度：中低（2021 年单次众筹小批量交付 294 名支持者）；资料：较完整（KiCad 5 / 固件 / 文档）。仅作 USB-C PD 小功率专题参考。
+
+**非开源参考（不计入开源排序）**：
+
+- **原厂参考设计（B3，TI / ST / Infineon / onsemi / MPS 等）** — 不是开源硬件，但方案成熟度、实测数据与资料完整度很高；做反激 / 正激 / LLC / PFC 等纯开关电源时，参考优先级高于大多数开源项目。
+
+**B1. EEZ BB3 / EEZ H24005 —— 开源可编程台式电源 / 电源测试系统**
+
+- **项目**：开源模块化可编程电源 / 测试测量系统；克罗地亚萨格勒布公司 **Envox d.o.o.**（EEZ / Envox Experimental Zone）开发；用于电子实验室、教学、维修与自动化测试；H24005 自 2015 年起开源，BB3 自 2018/2019 年起开发，均通过 Crowd Supply 众筹量产 / 长周期销售，属于小批量专业仪器。
+- **介绍**：
+  - **开放度**：**硬件（KiCad / Eagle 原理图、PCB、Gerber、BOM、结构）+ 固件 + MicroPython / SCPI + 文档**开放；OSHWA 认证：BB3 `HR000002`、DCM224 `HR000007`、DCP405+ `HR000120`、BB3+ `HR000123`（各模块许可不同：TAPR / GPL / CC BY-SA 等，以仓库为准）。
+  - **适合学**：AC 输入保护 / 软启动 / 辅助电源；**同步 Buck（DCM224 用 LT3763，双路 1–24 V / 4.9 A）**；可编程 CV / CC、电压 / 电流采样与校准；DCP405 0–40 V / 5 A 功率级；STM32F769 + TFT + 编码器 + USB / Ethernet / SCPI / MicroPython；模块化背板与模块 ID / 校准存储；结构 / 散热 / 风扇控制；量产测试 / BOM / 修订管理。对应 W7–W9、G2；高级可研究 DCM224 的同步 Buck 与 STM32F7 系统板。
+  - **注意**：**市电 / 高压部分必须严格按安规与实验室安全操作**；DCM224 已 retired；BB3 的 DCP405 / 模块需要 48 V 工业电源模块（部分 AC/DC 是外购模块，不是全部从市电开始设计）；各模块许可 / OSHWA 范围不同，商用逐项核对；H24005 是较早版本，入门可先看 BB3。
+- **资料下载链接**：
+  - BB3 硬件 / 文档：https://github.com/eez-open/modular-psu
+  - BB3 固件：https://github.com/eez-open/modular-psu-firmware
+  - H24005 硬件：https://github.com/eez-open/psu-hw
+  - H24005 固件：https://github.com/eez-open/psu-firmware
+  - KiCad 库：https://github.com/eez-open/eez-kicad-libraries
+  - 官方介绍：https://www.envox.eu/eez-bb3
+  - OSHWA 认证：[BB3 HR000002](https://certification.oshwa.org/hr000002.html)
+
+**B2. PD Micro（补充，USB-C PD 小功率电源）**
+
+- **项目**：Arduino 兼容的 USB-C PD 受电 / 控制板，可获取 5–20 V；由 **Ryan Ma（中国香港）** 个人发起，通过 Crowd Supply 众筹；面向 USB-C PD 供电、电机控制 / 大功率 LED 原型与测试，2021 年完成小批量交付（294 名支持者）。
+- **介绍**：
+  - **开放度**：全开源，KiCad 5 原理图 / PCB + 固件 + 文档；Crowd Supply 项目页含交付记录与更新。
+  - **适合学**：USB-C PD 协议 / 受电端、电压请求、VBUS 功率路径、保护、Arduino 库、KiCad 小功率板布局。
+  - **注意**：小批量 / 非长期海量；PD 控制器 / 电源路径设计与高功率适配器不同；不要拿它当“大功率开关电源”教材。
+- **资料下载链接**：
+  - 硬件 / 固件 / 文档：https://github.com/ryan-ma/PD_Micro
+  - 项目页：https://www.crowdsupply.com/ryan-ma/pd-micro
+
+**B3. 纯开关电源 / 反激 / LLC / PFC：用原厂参考设计补位（非 OSHW）**
+
+- **项目**：TI（美国）、ST（瑞士 / 意法半导体）、Infineon（德国）、onsemi（美国）、MPS（美国）等芯片原厂的 Reference Design / EVM。
+- **介绍**：
+  - 面向工业电源、适配器、服务器、汽车等真实量产场景，参考设计通常带原理图、BOM、Gerber、变压器规格、测试报告与效率 / 热 / EMI 数据，很多经过实测，接近“可量产参考”；它们**不是开源硬件**（按原厂条款使用），但工程成熟度和资料完整度很高。
+  - 如果目标是学**反激 / 正激 / LLC / PFC / 多路输出电源**并接近量产，最完整的免费资料通常来自这些原厂参考设计；按“拓扑 + 功率 + 输入电压”筛选，先读测试报告与 BOM，再决定是否打样；复刻 / 改版前按原厂许可确认商用权限。
+  - 建议第一块电源抄板对象：多路输出反激电源模块（自己绕变压器）——可在低电压 / 实验室安全条件下，用 EEZ 的 AC/DC 辅助电源或原厂反激 EVM 练习；市电部分建议在实验室 / 导师指导下做。
+- **资料下载链接**：
+  - TI Reference Designs：https://www.ti.com/reference-designs
+  - ST、Infineon、onsemi、MPS 等原厂官网的 Reference Design / EVM 搜索页（按拓扑与功率筛选）。
+
+#### C. MCU / SoC 系统级主板
+
+**本类优先级（方案成熟度 + 资料完整程度）**：
+
+1. **Arduino Uno R3（C3）** — 成熟度：极高（十余年海量出货）；资料：对它的复杂度而言完整（官方 EAGLE / PDF / CAD / 文档，生态大）。第一块抄板 / 读图首选，但设计简单，不能代表高速 / 高功率。
+2. **BeagleBone Black（C1）** — 成熟度：高（2013 年至今长期在售，OSHW US000236）；资料：完整（OrCAD / Allegro / Gerber / BOM / 系统参考手册 / Linux）。SoC 主板首选参考；源文件为 Allegro / OrCAD，复杂度高。
+3. **Olimex A20-OLinuXino-LIME2（C2）** — 成熟度：高（2012 年至今、工业级长期供货、OSHWA BG000039）；资料：较完整（Eagle、原理图、手册、revision、Linux / Buildroot）。工业长供 SoC 参考；工程较老。
+4. **MNT Reform（C4）** — 成熟度：中（小批量数百台持续发货、多个版本）；资料：很完整（KiCad / 固件 / 外壳 / 手册，CERN OHL-S 2.0 + GPLv3）。系统级全开源整机进阶参考；复杂度高，不宜作为第一块板。
+
+**C1. BeagleBone Black（BeagleBoard.org）—— 经典开源 SoC 单板机**
+
+- **项目**：开源硬件单板机（OSHWA `US000236`）；美国密歇根州非营利组织 **BeagleBoard.org Foundation** 设计，社区共同维护，授权制造伙伴生产；面向嵌入式 Linux 学习、教育、工业控制、机器人与创客；2013 年起长期商业销售。
+- **介绍**：
+  - **开放度**：TI AM335x（Cortex-A8）+ DDR3 + PMIC + eMMC + Ethernet + HDMI + USB；Linux / Debian 软件生态成熟；官方仓库提供 OrCAD 原理图、Allegro PCB、Gerber、BOM、PDF 原理图、系统参考手册（System Reference Manual）、合规文件；支持 PADS / xDX 参考设计。
+  - **适合学**：应用处理器最小系统（电源树 / PMIC / DDR3 / eMMC / 时钟 / 复位 / 启动）；高速接口（Ethernet PHY、HDMI、USB）；多层板布局 / 叠层 / 回流 / 去耦；Linux 启动与驱动；原理图 / PCB 源文件（Allegro / OrCAD）规范；长生命周期产品的资料组织。对应 W10–W19 选读。
+  - **注意**：板子复杂度不低（DDR3 + 多层板），**不要第一块就整板复刻**；先读 PDF 原理图 + 电源树 + DDR 章节，再挑一个子系统画；源文件是 Allegro / OrCAD，不是 KiCad，但 PDF / Gerber / BOM 可直接学习；硬件许可按官方仓库 / OSHW 标注。
+- **资料下载链接**：
+  - OrCAD / Allegro / Gerber / BOM / 手册：https://github.com/beagleboard/beaglebone-black
+  - OSHWA 认证：https://certification.oshwa.org/us000236.html
+
+**C2. Olimex A20-OLinuXino-LIME2 / A20-SOM-EVB —— 长期工业供应的开源 Linux SBC**
+
+- **项目**：全开源 Linux 单板机（OSHWA `BG000039`；A20-SOM-EVB `BG000127`）；保加利亚 **Plovdiv** 的 **Olimex Ltd**（1991 年成立，自建工厂生产）设计制造；面向工业控制、嵌入式 Linux、教学与长期供货项目；OLinuXino 系列自 2012 年起持续迭代并销售，提供 `-40~+85°C` 工业级型号和长周期供货承诺。
+- **介绍**：
+  - **开放度**：Allwinner A20 双核 Cortex-A7 + DDR3 + 千兆以太网 + eMMC / NAND / SPI + SATA + PMIC；硬件源文件（Eagle CAD）、原理图 PDF、用户手册、GPIO 文档、Linux 镜像 / Buildroot 支持齐全；官方提供多个 revision 与变更记录。
+  - **适合学**：低成本 / 工业级 SoC SBC 的电源树、DDR3、PMIC、以太网、SATA / eMMC、USB、调试口、扩展接口；Eagle CAD 工程；硬件 revision 管理与兼容性；长生命周期 / 工业温度设计。对应 W10–W19 选读。
+  - **注意**：Eagle 工程较老但完整；第一遍可只读原理图 / 变更日志与关键模块；工业级选型 / 长期供货思路比“性能”更值得学；硬件许可 `CC BY-SA 3.0 US`，保留署名 / 相同方式共享。
+- **资料下载链接**：
+  - 硬件目录（Eagle / 旧 revision / 模板 / revision log）：https://github.com/OLIMEX/OLINUXINO/tree/master/HARDWARE/A20-OLinuXino-LIME2
+  - 主仓库（文档 / 软件）：https://github.com/OLIMEX/OLINUXINO
+  - 产品页：https://www.olimex.com/Products/OLinuXino/A20/A20-OLinuXino-LIME2/open-source-hardware
+  - OSHWA 认证：https://certification.oshwa.org/bg000039.html
+
+**C3. Arduino Uno R3 —— 入门级开源 MCU 板 / 海量量产经典**
+
+- **项目**：ATmega328P 8 位 MCU 开发板；意大利公司 **Arduino**（Arduino S.r.l.，起源 2005 年意大利 Ivrea；2025 年被美国 Qualcomm 收购，仍以 Arduino 品牌独立运营，总部 / 研发主要在意大利）；面向教育、创客、原型开发与小型嵌入式项目；Uno 系列全球海量出货十余年，是“开源硬件 + 大规模商业化”的典型代表（官方板 + 大量兼容板）。
+- **介绍**：
+  - **开放度**：官方公开 EAGLE CAD、PDF 原理图、DXF、datasheet；硬件开源（官方 licensing 说明：衍生板通常需同许可开源，多为 `CC BY-SA 4.0`）；软件 IDE / 库 / 教程生态庞大。
+  - **适合学**：**第一块抄板 / 读图练习**：2 层板、元件少、原理图直观；USB 转串口、5 V / 3.3 V 电源、晶振、复位、ICSP、排针、丝印 / 测试点；BOM 与封装；EAGLE → 其他 EDA 的迁移；成本 / 设计取舍。对应 W1–W2。
+  - **注意**：太简单，不能代表高速 / 高功率设计；**Arduino 是商标**，衍生板不能用 Arduino 名称且通常需按官方许可开源；适合作为“入门第一块”，后面必须升级到 VESC / EEZ / BeagleBone 等复杂板。
+- **资料下载链接**：
+  - 官方文档 / 下载入口：https://docs.arduino.cc/hardware/uno-rev3
+  - 原理图 PDF：https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf
+  - CAD 文件 ZIP：https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip
+  - EAGLE 参考 ZIP：https://content.arduino.cc/assets/UNO-TH_Rev3e-reference.zip
+  - 许可说明：https://support.arduino.cc/hc/en-us/articles/4415094490770-Licensing-for-products-based-on-Arduino
+
+**C4. MNT Reform（进阶：全开源笔记本 / 系统级整机）**
+
+- **项目**：全开源硬件笔记本（CERN OHL-S 2.0 + GPLv3）；德国柏林公司 **MNT Research GmbH** 开发；面向开源硬件爱好者、隐私 / 维修权 / 模块化计算用户与开发者；2020 年发布，通过 Crowd Supply 与官方商店小批量持续发货（数百台级别），属于真实小批量商用的全开源整机。
+- **介绍**：
+  - **开放度**：主板 + 键盘 + 触控板 / 轨迹球 + 电池包 + 外壳 + 固件 + 文档；**KiCad 源文件** + STEP / STL / FreeCAD；Debian Linux；后续有 Reform Next / Pocket Reform 等版本。
+  - **适合学**：系统级硬件集成；SoM / 核心板 + 载板架构；DDR4 / LPDDR4、eDP / MIPI-DSI、PCIe / M.2、USB、Gigabit Ethernet、LiFePO4 电池与电源路径、机械 / 结构 / 散热 / 键盘 / 轨迹球；KiCad 大型工程设计；开源固件 / Linux 集成。只适合 G6 / 高级阶段选读。
+  - **注意**：系统复杂度高，**不要作为第一块板**；小批量模式，性能 / 供应与量产消费电子不同；部分 CPU 模块的固件 / 内部设计开放程度不同（以具体版本为准）；许可证要求署名 / 相同方式共享 / 源代码。
+- **资料下载链接**：
+  - KiCad / 固件 / 外壳源文件：https://source.mnt.re/reform/reform
+  - 手册（原理图 / BOM）：https://mntre.com/documentation/reform-handbook/
+  - 官网：https://mntre.com/
+
+#### D. 备选、谨慎参考与不建议作为主案例的项目
+
+**本类仅作补充 / 避坑，不参与主案例优先级；按参考价值排序**：
+
+1. **SimpleFOC（D4）** — 成熟度：中（软件 / 社区生态强，官方板为教育 / 创客小批量，不是企业级大功率量产硬件）；资料：较完整（固件库 / Shield / DriveShield / 文档）。FOC 算法与调试的软件补充。
+2. **Tinymovr（D3）** — 成熟度：中（商业产品，但公开仓库只到 v3.0 快照，v3.1+ 固件闭源）；资料：硬件以模型 / 图纸为主，不是完整生产 PCB 发布。仅作 FOC 固件 / 控制思路阅读材料。
+3. **Raspberry Pi（D1）** — 成熟度：极高（海量量产），但不是完整开源硬件（不公开完整 PCB / BOM）；只作平台 / 测试，不作开源抄板对象。
+4. **ODrive v3.6+ / Pro / S1 / Micro（D2）** — 商业闭源，只作对照；学 ODrive 用 A3 的 v3 历史文件。
+5. **GitHub 一次性 SMPS / 原型（D5）** — 成熟度 / 资料不足，只练拓扑与 KiCad，不贴“量产级”标签。
+6. **三无 VESC 克隆 / 无许可复刻板（D6）** — 不买不抄不仿；社区 VESC 6 只看 A1 的 VESC6_OPEN_HARDWARE / Cheap-FOCer-2。
+
+**D1. Raspberry Pi**
+
+- **项目**：英国 **Raspberry Pi Ltd**（剑桥）的商业单板机，面向教育、嵌入式与工业，海量量产。
+- **介绍**：不是完整开源硬件（官方仅公开部分原理图，不公开完整 PCB 源文件 / 全量 BOM）。只用作软件 / 接口 / 性能测试平台，不作为“开源抄板”对象。
+- **资料下载链接**：无（商业单板机，官方仅公开部分文档 / 原理图，不公开完整 PCB / BOM 源文件）
+
+**D2. ODrive v3.6+ / Pro / S1 / Micro**
+
+- **项目**：美国 ODrive Robotics 仍在售的商业产品。
+- **介绍**：新硬件电路 / PCB 与当前固件不公开（v3.x 为历史开放版本，见 A3）。只学 v3 历史文件；需要现代资料改用 moteus / VESC。
+- **资料下载链接**：见 A3 的 ODriveHardware / ODrive 历史仓库（仅 v3 历史文件）
+
+**D3. Tinymovr / Motionlayer**
+
+- **项目**：希腊 Komotini 的公司（2019 年起，现更名 Motionlayer）的商业机器人 FOC 控制器。
+- **介绍**：公开仓库是 v3.0 快照，硬件目录以模型 / 图纸为主，不是完整 PCB 生产发布；v3.1+ 固件为闭源二进制。只作为 FOC 固件 / 控制思路阅读材料。
+- **资料下载链接**：https://github.com/tinymovr/Tinymovr
+
+**D4. SimpleFOC（补充）**
+
+- **项目**：开源 FOC 固件库与配套驱动板；由 Antun Skuric（克罗地亚籍，项目起源于法国 INRIA / 现居瑞士）发起的开源社区项目（非公司），面向教育、创客与低功率 FOC；官方小板由团队成员 / Makerfabs 等销售，有社区小批量出货，但不是企业长期大功率量产硬件。
+- **介绍**：作为软件 / 控制算法的补充，配合 VESC / moteus 硬件学习；适合先理解 FOC 算法、PID、编码器、电流采样，再对照 VESC / moteus 的工业实现。
+- **资料下载链接**：
+  - 固件库：https://github.com/simplefoc/Arduino-FOC
+  - Shield 硬件：https://github.com/simplefoc/Arduino-SimpleFOCShield
+  - DriveShield 硬件：https://github.com/simplefoc/SimpleFOC-DriveShield
+  - 文档：https://docs.simplefoc.com/
+
+**D5. GitHub 上一次性 SMPS / 原型项目**
+
+- **项目**：多为个人 / 学生 / 小团队发布的学习或原型项目（来源分散、无公司量产记录）。
+- **介绍**：不少只有原理图 / PCB，缺 EMC、安规、热、长期可靠性、量产测试；项目自述多为“prototype / educational”。可练拓扑与 KiCad，但不要贴“量产级”标签；纯 SMPS 用 B3 原厂参考设计补位。
+- **资料下载链接**：无固定链接；在 GitHub 按项目 README、LICENSE、release、实测记录筛选。
+
+**D6. 三无 VESC 克隆 / 无许可复刻板**
+
+- **项目**：电商 / 论坛上来路不明、无 LICENSE、无版本、无测试记录的 VESC 克隆板。
+- **介绍**：可能侵犯商标 / 许可，且安全、器件、工艺无保证，不买不抄不仿。社区 VESC 6 资料只选 A1 中有 LICENSE、有 release、有测试记录的 **VESC6_OPEN_HARDWARE** / **Cheap-FOCer-2**；买正版或用官方 VESC 4.12 / 上述社区资料自己做学习板。
+- **资料下载链接**：无（不建议使用）；参考 A1 的官方与社区链接。
+
+
+### 2.3 延伸：其他值得关注的电机控制开源项目（含国内）
+
+> 本节是 §2.2 的补充索引，只收录前面未展开的电机控制项目；**不参与 §2.2 各类别内的优先级排序，原内容与优先级不变**。所列 GitHub 链接已于 2026-12 实测可访问 / 可克隆；星数为 2026-12 约数，仅作社区热度参考。
+>
+> **总体判断**：国内有一批很好的“教学 / 低成本 FOC”开源项目（DengFOC、miniFOC、TinyFOC-HAL、FPGA-FOC 等），但工业级、大功率、长期维护且软硬件全开源的项目仍明显少于国外；多数国内项目采用 GPL / AGPL，商用前先看 LICENSE。大电流 / 高压项目（STMBL、MP2-ESC 等）必须先读安全说明。
+
+#### 国内项目
+
+**1. DengFOC（灯哥开源 FOC）—— 国内入门资料 / 社区首选**
+
+- **项目**：ESP32 双路无刷 FOC 驱动板 + 极简 FOC 库；由灯哥开源团队（ToanTech）维护；硬件仓库约 1550★（GPL-3.0），库约 690★（GPL-2.0）。
+- **介绍**：
+  - 硬件：12–24 V，双路总功率 240 W（单路最大 120 W），在线电流检测最大 3.3 A；ESP32（Lolin32 Lite）主控；支持 IIC（AS5600）、ABI / SPI（AS5047P / AS5048）、PWM、Hall 编码器；V3.0 含 BOM、原理图、PCB、Gerber（EasyEDA JSON）与配套 Arduino 例程。
+  - 资料：官方 PDF 使用文档、视频课程、配套平衡车 / 倒立摆 / 四足机器人示例；`DengFOC_Lib` 资源占用小，直接暴露电角度、Iα / Iβ 等中间量，适合学 FOC 算法实现。
+  - 注意：偏教育 / 小功率云台电机，最后更新 2024-02；GPL 许可（硬件 GPL-3.0、库 GPL-2.0），商用需评估传染性；官网仅 HTTP 可访问。
+- **资料下载链接**：
+  - 硬件仓库：https://github.com/ToanTech/Deng-s-foc-controller
+  - FOC 库：https://github.com/ToanTech/DengFOC_Lib
+  - 官方文档：http://dengfoc.com/
+
+**2. miniFOC —— 极致低成本的国产 FOC**
+
+- **项目**：面向国产供应链的低成本 FOC 方案（GD32F130G6U6 + EG2133），约 1130★，AGPL-3.0。
+- **介绍**：5–18 V，最大 5 A（约 90 W），最高 30 kHz PID；SVPWM、UART 力矩控制；硬件为 EasyEDA JSON / 原理图 PDF，含固件、Doxygen 文档与制造资料。定位是学“低成本选型 + 算法裁剪”；**无电流环**，V2 在 dev 分支开发但主仓停在 2023-10，不适合直接当高性能伺服。
+- **资料下载链接**：https://github.com/ZhuYanzhen1/miniFOC
+
+**3. TinyFOC-HAL —— 较新的 MIT 国产小功率 FOC**
+
+- **项目**：STM32F411 + DRV8313 的小型 FOC 驱动器，软硬件 + 教程，约 140★，MIT，2026-03 仍有更新。
+- **介绍**：硬件成本约 70 元；5 kHz 电流环、1 kHz 速度 / 位置环、七段式 SVPWM；AS5600 编码器、INA240 电流采样；含 EasyEDA Pro 工程、STEP 模型和完整 CubeMX / HAL 固件。适合国内入门第二看（许可比 DengFOC 更宽松、工程较现代），但只适合小功率云台电机，社区规模较小。
+- **资料下载链接**：https://github.com/wenzhenqian50/TinyFOC-HAL
+
+**4. FPGA-FOC —— FPGA / Verilog 方向的国内代表**
+
+- **项目**：基于 FPGA 的纯 Verilog FOC 控制器（电流环），约 1010★，GPL-3.0。
+- **介绍**：纯 Verilog、平台无关；AS5600 角度 + AD7928 相电流 ADC（12 bit）+ 3 路 PWM / EN；含 RTL 仿真（iverilog）、UART 电流监视、`gerber_pcb_foc_shield.zip`。适合学 FPGA 硬件加速 FOC、定点运算和 SVPWM 数据通路；不是 MCU 路线，需自备 FPGA 板与功率驱动板；最后更新 2023-09。
+- **资料下载链接**：https://github.com/WangXuan95/FPGA-FOC
+
+**5. Ctrl-FOC-Lite —— 名气大，但没有项目级 LICENSE 且已停更**
+
+- **项目**：稚晖君（peng-zhihui）基于 SimpleFOC 的 STM32F103 评估套件，约 1330★。
+- **介绍**：Altium 硬件工程（已打样验证）+ HAL 固件移植（README 标注 WIP）；适合看 STM32 HAL 下的 SimpleFOC 工程组织和硬件设计。注意：仓库**没有项目级 LICENSE 文件**（仅内置的第三方库带 LICENSE），最后更新 2022-02，复用 / 商用前需联系作者确认授权。
+- **资料下载链接**：https://github.com/peng-zhihui/Ctrl-FOC-Lite
+
+**6. 其他国内补充**
+
+- **EasyFOC**：https://github.com/ZhangKeLiang0627/EasyFOC —— STM32F401RET6 + DRV8313 + INA240A2 + OLED / 蓝牙 / 3D 打印外壳；MIT，含 EasyEDA Pro / Gerber / 模型 / 固件；基于 SimpleFOC 与 Ctrl-FOC-Lite，2026-11 仍更新；约 12★，资料完整但社区很小，适合周末练手。
+- **DengFOC_on_STM32**：https://github.com/haotianh9/DengFOC_on_STM32 —— 按 DengFOC 教程在 STM32 Blue Pill + STM32 电机控制套件上实现的固件，约 220★，2026-12 仍更新；只有软件、无完整硬件；许可证为 MIT + 附加条款的自定义 MITNC-1.0，用前读 LICENSE。
+- **立创开源硬件平台**：浏览器检索 FOC / 无刷驱动板有大量国内工程；质量差异大，至少确认原理图 + PCB + BOM + 固件 + 实测记录后再参考。
+
+#### 国外补充项目
+
+**1. STMBL —— 工业 AC 伺服 / CNC 改造**
+
+- **项目**：开源 AC / DC 伺服驱动器（STM32F4 + STM32F303），约 990★，GPL-3.0。
+- **介绍**：面向 CNC 机床 / 机器人改造，支持最高 320 V、2 kW；同步 / 异步 AC 伺服、DC 伺服、Resolver、增量编码器、多品牌绝对值编码器（Tamagawa、Sanyo Denki、Yaskawa、SICK HIPERFACE 等）；`hw/kicad/v4.0/` 提供 KiCad 硬件工程，固件 / 文档在仓库与 wiki。适合学高压伺服、反馈接口与工业可靠性；最后更新 2022 年；320 V 属危险电压，需具备高压安全条件后再看。
+- **资料下载链接**：https://github.com/rene-dev/stmbl
+
+**2. ODRI Open Robot Actuator Hardware —— 机器人关节系统级开源**
+
+- **项目**：Open Dynamic Robot Initiative 的开源机器人执行器硬件（机械 + 电子），约 1570★，BSD-3-Clause。
+- **介绍**：包含执行器模块、整机机械（Solo 四足 / TriFinger 等）、电子（TI 评估板、BLMC µDriver、Master Board）、编码器与接线文档；软件使用 MotorWare / Brushless Motor Control API 生态。适合学机器人关节执行器的系统级集成（机械 / 电子 / 编码器 / 实时控制），不是单独的电机驱动板；最后更新 2022-09。
+- **资料下载链接**：
+  - 仓库：https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware
+  - 项目文档：https://open-dynamic-robot-initiative.github.io/
+
+**3. MP2-ESC + MESC —— 大功率 ESC / 多固件平台**
+
+- **项目**：MP2-ESC 高功率模块化 ESC 硬件（约 150★，BSD-3-Clause） + MESC STM32 FOC 固件（约 300★，自定义许可）。
+- **介绍**：
+  - MP2-ESC：KiCad 工程，18 FET，100–300 A 级别（取决于 FET / 母排 / 散热），模块化 STM32 “pill”，带硬件过流保护（约 430 A 触发）；兼容 VESC（F405 / CG pill）、MESC、SmartESC、STM32 Motor Control Workbench 等；已有 v0.4 release 与 v0.6 prerelease，最后提交 2023-12。
+  - MESC：面向带 FPU 的 STM32F4 / F3 / F1 / L4，支持无感、HFI、编码器、Hall、弱磁、MTPA、转矩 / 速度 / 占空比控制；文档见 GitHub Pages。**注意**：MESC README 说明公开开发已暂停、后续转入私有仓库；适合学习参考，不宜当作长期活跃依赖。大电流 / 动力电池项目风险高，先读安全说明。
+- **资料下载链接**：
+  - MP2-ESC 硬件：https://github.com/badgineer/MP2-ESC
+  - MESC 固件：https://github.com/davidmolony/MESC_Firmware
+  - MESC 文档：https://davidmolony.github.io/MESC_Firmware/
+
+#### 建议的学习顺序（不改变 §2.2 既有优先级）
+
+- **国内入门**：DengFOC（教程 / 社区最友好）→ TinyFOC-HAL（MIT、较新、代码干净）→ miniFOC（看低成本设计取舍）。
+- **国内进阶 / 特色方向**：FPGA-FOC（Verilog + FPGA）；Ctrl-FOC-Lite / EasyFOC 仅作参考设计，注意许可和社区规模。
+- **国外进阶**：STMBL（高压工业伺服）→ ODRI（机器人关节系统）→ MP2-ESC + MESC（大功率 ESC）。
+- 工业 / 大功率且需要长期维护时，仍优先看 §2.2 中的 **moteus / VESC / ODrive v3 / STMBL**；国内项目更适合低成本教学与快速实践。
+
+> **许可证与安全提醒**：DengFOC / miniFOC / FPGA-FOC / STMBL 为 GPL / AGPL；Ctrl-FOC-Lite 无项目级 LICENSE；MESC 为自定义许可；商用 / 二次分发前逐项核对原文。高压（STMBL 320 V）、大电流（MP2-ESC）与动力电池测试必须限流、隔离、固定负载并在有安全条件的环境下进行。
+
+
+### 2.4 按阶段 / 目标选用：现在该读哪块板？
+
+> **不要同时读 8 个项目**。按你的阶段只选 1 个主案例 + 1 个小练习；同一阶段的其他项目只看目录 / 框图，不深入。选板前先看 §2.2 各类别开头的“本类优先级”。本节 W 编号沿用原高速硬件路线阶段名，仅作选板主题参考；本路线执行阶段以 §3 的 S0~S6 为准。
+
+- **W1–W2 基础：Arduino Uno R3（最简单）**
+  - 本周动作：下载官方 EAGLE / PDF 原理图；按“电源 → USB 串口 → MCU → 晶振 / 复位 → 排针”分块读；用万用表 / 示波器测一块 Uno 或兼容板的关键点；尝试重画 1 页原理图。
+  - 产出：1 页逆向原理图 + BOM 草稿。
+  - 不要做：现在碰 DDR / 盲埋孔。
+
+- **W3–W6 MOSFET / 驱动：VESC 4.12 + 社区 VESC 6 + 现有驱动板 / 电机板**
+  - 本周动作：读 VESC 4.12 原理图的三相桥、栅极驱动、自举、电流采样、保护；对照 §4.1 的 MOSFET / DPT，在自己的驱动板上测 Vgs / Vds / 采样波形；学有余力再对照 §2.2 A1 的 VESC6_OPEN_HARDWARE（或 Cheap-FOCer-2）看 VESC 6 的三电阻采样与布局差异。
+  - 产出：功率级 / 驱动 / 采样“设计意图卡”。
+  - 不要做：直接复刻整块电调。
+
+- **W7–W9 电源 / PI：EEZ DCM224 / BB3 AUX-PS + Buck EVM**
+  - 本周动作：读 DCM224 同步 Buck 原理图、采样 / 限流 / 输出滤波；读 BB3 AUX-PS 输入保护 / 软启动；对照 EEZ 测试报告与自己的 Buck 实验（Lab 5–6）。
+  - 产出：Buck 拓扑 / 器件 / 布局对照表 + 1 页“若我改版怎么改”。
+  - 不要做：一上来抄市电部分。
+
+- **W10–W12 MCU / SoC / PCB：BeagleBone Black 或 Olimex A20-LIME2（先读，不整板抄）**
+  - 本周动作：读电源树 / PMIC / DDR / eMMC / 以太网 / 调试口；对照自己的 4 层板设计；W13 后再读叠层 / 回流 / 等长章节。
+  - 产出：电源树 / 启动框图 / 器件清单。
+  - 不要做：第一块板就抄 BBB / LIME2 整板。
+
+- **W13–W19 SI / 接口：BeagleBone Black + MNT Reform（选读高速部分）**
+  - 本周动作：读 DDR3 / eMMC / HDMI / Ethernet / PCIe / eDP / MIPI-DSI 相关原理图与 PCB 布局；把 §4.4 checklist 用在上面；做仿真 / 局部复刻（如 DDR 端接 / 去耦）。
+  - 产出：接口 checklist + 叠层 / 回流 / 布局笔记。
+  - 不要做：同时深挖所有接口。
+
+- **W20 EMC / 热 / 测试：任意上面项目的原理图 / 布局 + 现有板**
+  - 本周动作：用 §10.3 评审清单审 VESC 功率级或 EEZ 电源模块；找它的保护 / 接地 / 滤波 / 散热设计；写一份 DVT 测试项。
+  - 产出：评审记录 + DVT 清单。
+  - 不要做：只抄加屏蔽罩等表面做法。
+
+- **G6 / P7 高级：moteus（现代全开源；先看 r4.11，再看 c1 / r5 / n1 / x1）或 MNT Reform（系统级整机）或 EEZ BB3（电源系统）**
+  - 本周动作：选 1 个，按 §2.5 的 7 天案例法深入研究；做 1 个小复刻 / 改进（如 VESC 电流采样、EEZ Buck 子块、moteus 功率级中一块）；读其固件 / 配置 / 测试；核对许可。
+  - 产出：案例报告 + 小复刻 / 改进板 + 设计意图卡 + 模块库。
+  - 不要做：只停留在收藏仓库。
+
+- **抄板专项（Lab 13）：多路输出低压反激 / Buck 模块 → 电机驱动功率级 → 4 层 MCU 最小系统 → 6 层以上（G6 后）**
+  - 本周动作：按 §1.3.2 的 10 步法完整走一次：选板 → 逆向原理图 → BOM → 复刻 PCB → 打样测试 → 改进；高压 / 市电必须有人指导。
+  - 产出：逆向报告 + 复刻板 + 测试对比 + 设计意图卡。
+  - 不要做：一上来抄盲埋孔 / BGA / 射频 / 市电板。
+
+**按目标的一句话选择**：
+
+- 想转高速硬件 / 做 SoC 核心板：重点 **BeagleBone Black、Olimex A20-LIME2、MNT Reform**；VESC / EEZ 补功率与电源底层。
+- 想做电源 / 电机驱动：重点 **VESC、moteus、EEZ DCM224 / BB3**；BeagleBone / Arduino 补 MCU / 系统 / 软件边界。
+- MNT Reform 含 KiCad 工程、7 块开源 PCB、结构 / 固件 / OS，是“系统级全开源”的极佳进阶教材，但不是消费级海量量产，不要把它当唯一标准。
+
+
+### 2.5 案例学习模板：7 天吃透一个开源硬件项目
+
+> 适用于 §2.2 任意项目；目标是“读懂为什么”，不是“下载完仓库就收藏”。每天 45–90 分钟，第 7 天输出一页报告。
+
+| 天 | 任务 | 产出 |
+|---|---|---|
+| **D1 概览与边界** | 读 README / 产品页 / 版本历史 / LICENSE / 已知 bug；确认它解决什么问题、指标是什么、哪个版本适合读；下载 1 个 release tag（不要追 main 最新） | 1 页项目卡：定位 / 指标 / 版本 / 许可 / 最大风险 |
+| **D2 框图与电源树** | 看原理图第一页 / 框图；画系统框图、电源树、接口清单；标出关键 IC 与连接器 | 框图 + 电源树 + 接口表 |
+| **D3 关键电路** | 读功率级 / 模拟前端 / 驱动 / 接口 / MCU 最小系统中 2~3 个模块；对照 §4 相关知识；写“为什么这样设计” | 2~3 张设计意图卡 |
+| **D4 BOM 与选型** | 对照 BOM / 原理图，挑 5~10 个关键器件查 datasheet；记录选型依据、降额、第二货源、成本量级 | 关键器件选型表 |
+| **D5 PCB 与布局** | 看 PCB 源文件 / Gerber / 3D / 布局图：叠层、功率回路、栅极回路、去耦、地平面、热、连接器、测试点；对照 §10.3 检查表 | 布局 / 叠层 / 热检查笔记 |
+| **D6 软件 / 固件 / 测试** | 找到固件入口、板级配置、采样 / 控制环路 / 通信 / 保护阈值；读测试 / 校准方法；对照原理图网络 | 硬件-软件映射表（哪个引脚 / 采样 / 保护） |
+| **D7 输出与改进** | 写 1 页案例报告：3 个值得学的设计、1 个我认为可改进 / 有风险的设计、如果我来改会怎么做；归档到模块库 | 案例报告 + 改版 / 小复刻清单 |
+
+**从“抄”到“改”的四级台阶（对应能力成长）**：
+
+1. **1:1 复刻**：原理图 / PCB / BOM 能对上，能测通 → 学会“看得懂、画得出”。
+2. **改一个参数 / 器件**：换耐压 / 电流 / 成本 / 封装，验证最坏情况 → 学会“会选型 / 会算”。
+3. **改一个功能 / 保护 / 指标**：加输入保护、软启动、CAN、提高耐压 / 降低纹波、改善热 / EMC → 学会“会设计”。
+4. **重新架构 / 自研产品**：根据需求定义平台、选 SoC / 电源 / 拓扑、做 DFM / 测试 / 量产 → 学会“对产品负责”。
+
+**模块库建议**（每抄完一块板都往这个库里加卡）：
+
+- 输入保护 / 反接 / 热插拔 / 软启动；DC-DC（Buck / Boost / 反激）；LDO / 基准 / 模拟滤波；
+- MCU / SoC 最小系统（电源 / 时钟 / 复位 / Boot / 调试）；存储（DDR / eMMC / QSPI / SD）；
+- 电机驱动（半桥 / 栅极驱动 / 自举 / 电流采样 / 保护 / 编码器接口）；
+- 接口（USB / Ethernet / CAN / I2C / SPI / UART / MIPI / HDMI / PCIe）；
+- ESD / 浪涌 / EMC 滤波 / 屏蔽 / 接地；热 / 结构 / 测试点 / DFM。
+
+
+### 2.6 法律、许可与安全边界（必读）
+
+#### 2.6.1 法律 / 许可底线
+
+- **不要把复刻板直接当产品卖**：个人学习、课程 / 授权逆向、互操作性研究，与“复制别人产品外观 / PCB / 固件 / 商标去销售”不同；后者可能涉及著作权、专利、商标、商业秘密与不正当竞争。商业项目请先咨询公司法务并做专利 / 商标检索。
+- **不要复制固件 / 私有密钥 / 校准数据**：硬件抄板只能帮助你理解硬件，固件常受著作权保护；需要固件功能时，自己写或使用有许可的开源固件。
+- **开源项目按 LICENSE 使用（逐层核对）**：
+
+  - **CC BY-SA 4.0**（VESC 4.12 官方硬件、Cheap-FOCer-2、Arduino 硬件）：署名、提供许可链接、标明修改、衍生作品相同方式共享；不要用原作者 / Arduino / VESC 商标。
+  - **Apache-2.0**（moteus）：保留版权 / 许可 / NOTICE；含专利授权条款；商标另行许可。
+  - **MIT**（ODrive 旧版硬件 / 固件、SimpleFOC、VESC6_OPEN_HARDWARE）：保留版权与许可声明；无担保；商标不授权。
+  - **CERN OHL-S 2.0**（MNT Reform）：源码 / 设计文件可得、通知、署名、相同方式共享；文档 / 固件常另有 GPL 等许可。
+  - **TAPR OHL / GPL / CC BY-SA 混合**（EEZ BB3 各模块）：逐模块核对；硬件、固件、文档可能不同许可；GPL 固件分发需提供对应源码 / 安装信息。
+  - **OSHWA 认证**（BeagleBone Black、Olimex、EEZ）：OSHWA 只是“符合开源硬件定义”的标识，不是许可证；实际权限看硬件 / 固件 / 文档各自的 LICENSE。
+
+> 以上不是法律意见；许可原文与最新版本以项目仓库为准；商用 / 二次分发前务必让法务确认。
+
+#### 2.6.2 安全底线
+
+- **市电 / 高压**：隔离变压器、漏电保护、限流、放电、绝缘 / 耐压测试；非专业 / 无人指导下不要碰 220 V 及以上；抄板时不要通电徒手触摸。
+- **大电容 / 电池 / 电机**：断电后测残压；电池防短路 / 防过充；电机固定 + 防护罩 + 急停；大电流母线 / 驱动板需预充 / 保险丝 / 泄放。
+- **变压器绕制**：绝缘胶带 / 挡墙 / 线径 / 匝数 / 气隙 / 耐压测试；温升 / 饱和 / 漏感要验证；不要只抄外形。
+- **焊接 / 拆件 / 化学处理**：通风、护目镜、防烫；不随意打磨芯片 / 用腐蚀性化学品开封；需要时找专业 FA 实验室。
+- **仪器**：示波器探头额定电压 / 差分 / 隔离；不能用普通探头测浮地高边；限流电源先接好再上电。
+
+
+### 2.7 本周行动清单（开源案例版）
+
+- [ ] 从 §2.2 中按当前阶段只选 **1 个主案例**（例如 W1–W2 选 Arduino Uno；W3–W6 选 VESC；W7–W9 选 EEZ DCM224；W10–W12 选 BeagleBone Black / Olimex）。
+- [ ] 下载 1 个 release tag 的原理图 PDF + BOM + LICENSE；先读 README 与版本说明，不急着克隆 / 编译全部代码。
+- [ ] 完成 D1–D2：一页项目卡 + 框图 + 电源树。
+- [ ] 在 §2.4 的行动里选一个“小输出”：1 页逆向原理图 / 1 张模块卡 / 1 份 BOM 对比 / 1 次实测波形对比。
+- [ ] 把新学到的 1 个成熟模块加入 §2.5 的模块库；写下“如果我来改，会改什么”。
+- [ ] 若做 Lab 13：先选简单、无盲埋孔、2~4 层的板；高压 / 市电 / BGA / 盲埋孔放到后面，并找导师 / 实验室支持。
+- [ ] 完成本周后，把项目卡 / 设计意图卡链接回本文件 §2.2 对应案例，形成自己的案例库。
+
+
+### 2.8 从案例库过渡到 c1 主线
+
+- **先看参照，再做主线**：§2 的案例用于建立“好设计长什么样”的判断力；真正动手复刻 / 改版时只选 **moteus c1** 做主线（§3），不要同时开 VESC、ODrive 等多个项目。
+- **案例怎么用**：按 §2.5 的 7 天模板读一个案例；读完后写 1 页“3 个值得学的设计 / 1 个风险或可改进点 / 如果是我会怎么改”，把模块卡归档到自己的模块库。
+- **什么时候选别的案例**：如果以后要扩展到大功率 / 双轴（ODrive v3）、高压伺服（STMBL）、电源（EEZ）或高速 SoC（BeagleBone / MNT Reform），按 §2.4 选板；本轮 c1 完成前只把它们当对照资料。
+- **法律与安全底线**：复用开源项目按 §2.6 核对 LICENSE / 商标；高压 / 大电流 / 电机 / 电池实验按 §0.4 与 §2.6.2 执行。
+
+---
+
+> **第三部分｜核心执行：以 moteus c1 为主线，边做边学（§3~§11）**
+
+## 3. 核心案例：moteus c1 边做边学
 
 > **如果只记住一句话**：不要“先学完理论再动手”，而是**拿 moteus c1 的真实原理图、KiCad 工程与板子先做一个小任务 → 卡住 → 只为解决问题查 20%~30% 理论 → 用计算 / 仿真 / 实测验证 → 留下一个交付物**。理论只为当前任务服务，不再从第一页啃完整本书。
 >
 > **执行方式（边复刻边学）**：只盯 **moteus c1** 这一个项目：**读图 → 照着算 / 照着画 / 照着测 → 改一个变量 → 做二版**；每个阶段都在 c1 的工程 / 板子上留下文件，不另开项目、不先通读教材、不只抄 Gerber。
 >
-> **本节是执行主线**：§4 是随用随查的模块字典，§5 是实验库，§10 是抄板 / 开源案例库；§4、§5 中原来的 W 编号与高速 SoC Capstone 内容保留作资料索引，不再要求先按旧路线学完理论。
+> **第三部分怎么读**：§3 是核心方法与 S0~S6 分阶段任务；§4 是随用随查的模块字典，§5 是实验库，§6 是工程实践 / 故障速查，§7 是 FOC 最小闭环，§8~§11 是作品集 / 资料 / 模板 / 30 天启动；附录 B 是专项检查清单。§4、§5 中原来的 W 编号与高速 SoC Capstone 内容保留作资料索引，不再要求先按旧路线学完理论。
 >
 > **“独立完成”的标准**：不是照抄 Gerber 点亮一块板，而是能对一块类似 **moteus c1**（小型高密度单轴 FOC 伺服）的项目，独立完成：需求与规格 → 读图 / 改图 → 关键计算 → 原理图与 PCB → Gerber / BOM → 打样 bring-up → FOC 调试 → 测试报告与改版，并能讲清每个关键选择的理论依据。做完 c1 后，若以后要扩展到大功率 / 双轴，再把 ODrive v3 等作为下一个项目（本轮不作要求）。
 
-### 3.0 为什么改成“边实践边学理论”
-
-- **旧顺序的坑**：先啃模电、电力电子、STM32、FOC 再看项目 → 内容无限多、没有输出、非脱产永远觉得没准备好；知识没有挂在真实问题上，过两周就忘。
-- **新顺序（实践倒逼理论）**：**真实任务 → 卡住 → 最小理论 → 计算 / 仿真 → 实测或改板 → 写 3 行结论**。你只学当前任务用得到的 20%~30%，其余留在“以后再看”清单，遇到再查。
-- **每个知识点都走闭环**：算（最坏情况 / 降额）→ 仿（LTspice 或系统模型）→ 测（现有板 / 打样板 / 波形）→ 写（理论卡 / 计算书 / 故障卡 / 评审记录）；没有文件的事等于没做。
-- **三条硬规则**：① 一次只推进一个阶段（单线程）；② 先限流 / 低压 / 小功率，再升压 / 加负载；③ 理论只为当前任务服务，一本书一次最多读 1~2 节。
-- **时间期望**（只做 c1 单板，含打样等待与调试；比“看懂”难，不要拿脱产节奏要求自己）：
-  - 保底档 6~8 h/周：约 36~48 周（9~11 个月）。
-  - 标准档 10~12 h/周：约 24~32 周（6~8 个月）。
-  - 加强档 15~20 h/周：约 18~24 周（4~6 个月）。
-  - 关键不是日历周，而是完成 S0→S6 的证据；漏周不重来，按 §3.4 降档继续。
-
-**今天就能开始（30~60 分钟，不用先买书 / 买板）**：
-
-1. 打开 moteus `hw/c1/moteus_c1.kicad_pro`（或 GitHub 网页），看顶层 `moteus_c1.kicad_sch` 与 `DESIGN.md` 前 30 行；只回答一个问题：“输入电源进来后，先经过哪些块？”
-2. 打开 `docs/reference/hardware.md`（或 `hw/c1/r1.2/20240305-moteus-c1-r1_2.pdf`），找到输入 / 功率级 / 采样 / MCU / CAN 几块区域，各画 1 个框；不用看懂全部。
-3. 写下“我现在最想搞懂的 3 个东西”（例如：为什么采样要 Kelvin、栅极电阻怎么选、FOC 电流环怎么跑），贴到笔记里——它们就是后面 S1~S3 的路线图。
-
-### 3.1 核心项目：moteus c1（已确认成熟、可量产）
+### 3.1 为什么选 moteus c1（项目卡、成熟度、学什么）
 
 - **定位**：mjbots 的 moteus 小型高密度单轴 FOC 伺服；10–51 V（≤12S）、250 W@28 V（≥41 V 降到 150 W）、峰值相电流 20 A、连续相电流 5 A（无散热）/ 14~15 A（加强散热）、默认 PWM 30 kHz、38×38×9 mm、8.9 g；STM32G474 + DRV8323 + 分流器采样 + CAN-FD + 磁编码器接口；工作温度 −40~85°C。
 - **为什么作为唯一核心**：**KiCad 原生工程**、单轴、分页清晰；有完整原理图 / PCB / 3D / 文档；`hw/c1/DESIGN.md` 记录 r1.0 errata 与 r1.1 修复；功率与控制规模适合非脱产边做边学，学完即可独立完成一块类似的小型 FOC 伺服板。
@@ -421,10 +1022,57 @@
   - **结论**：moteus c1 是**已量产出货的成熟商用参考设计**（专业小批量，不是消费电子海量出货），可以作为“可量产方案”来学。**但“可量产参考设计”≠“照抄就免验证量产”**：仓库没有直接提供量产 Gerber / BOM / CPL，需要自己从 KiCad 导出并核对；c1 是 4 层高密度小板（38×38 mm、铜厚约 1 oz、含 UFQFPN / TSON 等细间距或无引脚封装），需要 SMT / PCBA、测试夹具、热管理（5 A 自然冷却 / 14~15 A 需良好散热）与供应链；CE / EMC / 安规只覆盖 mjbots 原产品，不自动覆盖你的复刻 / 改版；**moteus 是 mjbots 商标**，自产 / 商用前看商标政策并保留 Apache-2.0 声明。
 - **学什么**：完整 KiCad 流程、高密度 4 层布局、功率级 / 栅极驱动 / 采样链、STM32G4 固件与 CAN-FD、设计评审与 errata 管理、从参考设计到可制造 / 可测试改版。
 - **官方资料**：https://github.com/mjbots/moteus （`hw/c1/`）；https://github.com/mjbots/moteus/tree/main/hw/c1 ；https://github.com/mjbots/moteus/blob/main/hw/c1/DESIGN.md ；https://mjbots.github.io/moteus/reference/hardware/ ；https://mjbots.github.io/moteus/ ；产品页：https://mjbots.com/products/moteus-c1 。
-- **可选参考（本轮不需要）**：§10.3 的 ODrive v3（大功率双轴、Altium、STM32F4）等只在 c1 做完后想扩展高压 / 大功率 / 双轴方向时再读；不要在本轮同时开两条主线。
+- **可选参考（本轮不需要）**：§2.2 的 ODrive v3（大功率双轴、Altium、STM32F4）等只在 c1 做完后想扩展高压 / 大功率 / 双轴方向时再读；不要在本轮同时开两条主线。
 - **安全边界**：c1 虽是“小功率”，仍可到 51 V、峰值 20 A、250 W；第一次上电必须限流、先低压小电机，禁止直接满压 / 满流 / 大电池上电；功率板按 §0.4 预充 / 保险丝 / 急停 / 固定负载规则执行。
 
-### 3.2 单线程路线图（一次只推进一个阶段）
+
+### 3.2 边做边学总方法：问题驱动、算仿测写、一次只改一个变量
+
+- **旧顺序的坑**：先啃模电、电力电子、STM32、FOC 再看项目 → 内容无限多、没有输出、非脱产永远觉得没准备好；知识没有挂在真实问题上，过两周就忘。
+- **新顺序（实践倒逼理论）**：**真实任务 → 卡住 → 最小理论 → 计算 / 仿真 → 实测或改板 → 写 3 行结论**。你只学当前任务用得到的 20%~30%，其余留在“以后再看”清单，遇到再查。
+- **每个知识点都走闭环**：算（最坏情况 / 降额）→ 仿（LTspice 或系统模型）→ 测（现有板 / 打样板 / 波形）→ 写（理论卡 / 计算书 / 故障卡 / 评审记录）；没有文件的事等于没做。
+- **三条硬规则**：① 一次只推进一个阶段（单线程）；② 先限流 / 低压 / 小功率，再升压 / 加负载；③ 理论只为当前任务服务，一本书一次最多读 1~2 节。
+- **时间期望**（只做 c1 单板，含打样等待与调试；比“看懂”难，不要拿脱产节奏要求自己）：
+  - 保底档 6~8 h/周：约 36~48 周（9~11 个月）。
+  - 标准档 10~12 h/周：约 24~32 周（6~8 个月）。
+  - 加强档 15~20 h/周：约 18~24 周（4~6 个月）。
+  - 关键不是日历周，而是完成 S0→S6 的证据；漏周不重来，按 §3.8 降档继续。
+
+**今天就能开始（30~60 分钟，不用先买书 / 买板）**：
+
+1. 打开 moteus `hw/c1/moteus_c1.kicad_pro`（或 GitHub 网页），看顶层 `moteus_c1.kicad_sch` 与 `DESIGN.md` 前 30 行；只回答一个问题：“输入电源进来后，先经过哪些块？”
+2. 打开 `docs/reference/hardware.md`（或 `hw/c1/r1.2/20240305-moteus-c1-r1_2.pdf`），找到输入 / 功率级 / 采样 / MCU / CAN 几块区域，各画 1 个框；不用看懂全部。
+3. 写下“我现在最想搞懂的 3 个东西”（例如：为什么采样要 Kelvin、栅极电阻怎么选、FOC 电流环怎么跑），贴到笔记里——它们就是后面 S1~S3 的路线图。
+
+
+### 3.3 实践优先的资料规则：项目文件第一，理论按需补给
+
+- **资料优先级**：① 项目本身（moteus `hw/c1/*.kicad_sch`、`DESIGN.md`、`hw/c1/r1.2` PDF / STEP、固件 / 官方文档）；② 芯片 datasheet / 原厂应用笔记；③ §4 对应模块小节 / §5 Lab / §9 书单按需查阅；④ 视频只用于解决具体卡点。
+- **同一周只开 3 样**：1 份项目文件（或 datasheet）+ 1 个 §4 / §5 对应资料或实验 + 1 块板 / 仿真环境；其他全部放进“以后再看（Parking Lot）”清单，不打开。
+- **打开新资料前先答 3 个问题**：它帮我解决当前 S 阶段哪个具体问题？我准备读哪几页 / 哪一节？读完要产出什么（计算 / 波形 / 卡片）？答不出就不打开。
+- **书当字典用，不当小说读**：只读当前任务对应的 1~2 节；同一主题第二本书先不打开；确实需要时先看目录、图和结论，再决定读哪 1~2 节。
+- **理论卡模板（每阶段 3~5 张）**：是什么 / 为什么这样设计 / 关键公式或数量级 / 在 c1 的哪个位号 / 怎么测或怎么验证；可参考 §10.2 的模板。
+- **阅读时间盒**：每次 15~30 min；先看标题 / 图 / 表 / 结论，再决定读不读正文；读完写 3 行（是什么 / 为什么 / 怎么用）到理论卡。
+- **每周清理**：周日复盘时，把 3 周没打开的活跃资料移出本周；取关 / 静音让你焦虑的“资料轰炸”账号。
+- **衡量标准不是“读完几本”**，而是“本周能算 1 个、能测 1 个、能讲清 1 个，并留下 1 个文件”。
+
+
+### 3.4 卡住、没时间、没板子：应急预案
+
+- **不知道从哪开始**：打开 §3.6 当前 S 阶段的第一条“先做（实践）”；只做 1 小步 + 保底动作；不要同时打开 §4 全部或 §9 书单。
+- **读不懂 / 看不懂波形**：先写 1 个具体问题（哪位号 / 哪个信号 / 哪个量）；回项目原理图或 datasheet 对应页，最多查 30 min；做 1 个仿真或测 1 个点；仍不懂就写问题卡求助。
+- **卡住超过 2 小时**：停；写问题卡（现象 / 已做 / 猜测 / 需要什么）；改做相邻的简单实验、仿真或读图；避免硬耗和一次改多个变量。
+- **卡住超过 2 天**：降到保底档；把问题缩成 1 个可验证的小实验；先绕过做同一阶段的下一小步（不跳阶段）；发论坛 / 社区 / 导师前先附上波形与照片。
+- **加班 / 只有碎片时间**：做 10 分钟保底：打开交付物 / 项目文件写 3 行，或看 1 个原理图局部；周末补 1 个小实验。
+- **漏了一周 / 一月**：回到当前 S 阶段，从“保底动作”重启；不要从头再来，也不要因为落后就放弃。
+- **没有仪器 / 板子**：先用现有开发板 / 实验室 / 借用仪器；用 LTspice / 仿真 / 读图代替部分实验；先在低压小电流下用便宜模块验证；不要因为“装备不全”停学，也不要为第一块板买超规格仪器。
+- **板子没回来 / 等料**：继续做 S4 堆叠 / 布局 / DFM 预研、仿真、写测试计划 / 准备物料清单与测试夹具；不要空等。
+- **板子坏了 / 炸管**：断电、放电、安全确认；写故障卡；按 §6.4 故障速查表与 c1 原理图逐项查（短路 / 直通 / 自举 / 过压 / SOA / 焊接 / 采样）；找到根因再上电，禁止带着故障反复上电。
+- **没动力 / 焦虑**：回看已完成交付物；做一个 30 分钟能完成的小任务；发一次分享或复盘；不要和脱产 / 大神比进度。
+- **想换项目 / 换方向**：先过当前 S 阶段的门；新方向写进 Parking Lot；S6 后再选；不要同时开两条主线。
+
+
+### 3.5 单线程路线图：S0→S6 一次只推进一个阶段
 
 ```text
 S0 读图 / 仪器 / 安全（2~3 阶段周）
@@ -449,16 +1097,29 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
    先做：c1 二版 + DVT / 热 / EMC 预扫 + 测试报告 + 作品集
 ```
 
+**S0~S6 总览表（每一步做什么 / 学什么 / 看什么 / 交什么；详细任务见 §3.6）**：
+
+| 阶段 | 主要任务（做什么） | 学什么 / 看什么 | 必须交付 / 过关证据 |
+|---|---|---|---|
+| **S0 读图 / 仪器 / 安全** | 打开 c1 KiCad 顶层 + `DESIGN.md` + `hardware.md`；画框图 / 电源树；Lab 0；整理 10 个关键器件 datasheet | 看：c1 顶层原理图 / 分页、`DESIGN.md`、`hardware.md`、r1.2 PDF；学：V/I/R/P、分压限流、示波器探头 / 纹波测法、CC/CV、识图、安全红线（详细书籍章节见 §3.6 S0） | 1 页项目卡 + 系统框图 / 电源树 + 10 张器件卡 + Lab 0 波形 + 安全卡 |
+| **S1 功率级 / 栅极驱动 / 保护** | 读 `power_input` / `bulk_capacitance` / `h_bridge` / `gate_driver`；算导通 / 开关 / 驱动损耗与温升；Lab 1~4（含 DPT）；读 `DESIGN.md` r1.0 errata | 看：上述 4 个 sheet、`DESIGN.md`、Vishay `AN608`、Infineon / onsemi MOSFET 应用笔记、§4.1；学：工作区 / 体二极管、Ciss/Coss/Crss、Qg/Qgd、米勒平台、Rg、死区 / 自举、Qrr、SOA / 瞬态热、回路寄生电感 | 功率级损耗 / 温升计算书 + Lab 1~3 报告 / DPT 波形 + Rg 对比 + 5 张设计意图卡 + c1 errata 解读 + 散热说明 |
+| **S2 电流采样 / 编码器 / FOC 闭环** | 读 `current_sense` / `vt_sense` / 编码器接口；算采样链量程 / 分辨率 / 带宽；LTspice + 现有板小功率实验；画 FOC 框图 | 看：采样 / 编码器相关 sheet、袁雷《现代永磁同步电机控制原理及 MATLAB 仿真》第 1~3 章、模电运放 / 滤波 / ADC 章节、§4.2 / §7；学：分流器 Kelvin、差分 / 偏置 / CMRR、ADC 分辨率与采样时序、Clarke/Park/SVPWM、电流环 PI、编码器零位 | 采样链计算书 + FOC 框图 / 公式卡 + 电流 / 编码器波形 + 小功率闭环记录 + 噪声 / 误差分析 + 理论卡 |
+| **S3 控制核心 / 固件 / 通信** | 读 `stm32g4` / `can` / `aux1` / `aux2` / `led_sense`；做硬件 ↔ 引脚 ↔ 固件映射表；在 STM32G4 开发板跑 PWM / ADC / UART / CAN；跑 moteus 工具链 / 烧录 / 连接；制造 1 个小故障 | 看：上述 sheet、STM32G4 `RM0440` 对应章节 + datasheet、moteus `docs/` 与固件文档、§4.3；学：时钟树 / Boot / GPIO / 互补 PWM / 死区 / ADC 注入 / DMA / CAN-FD / SWD / 中断实时性 | 最小固件工程（点灯 / PWM / ADC / 串口至少 3 项）+ 引脚映射表 + 工具链 / 连接日志 + 1 张真实故障卡 + 控制核心笔记 |
+| **S4 KiCad 原理图与 PCB** | 按模块重画 c1 或做有理由的改版；4 层叠层 / 布局 / DRC / Gerber / BOM / CPL；自评审 | 看：c1 全 KiCad 工程 + `DESIGN.md` + r1.2 PDF / STEP、§4.1~§4.6 当前相关小节、IPC-2221 / 2152 / 板厂工艺；学：4 层叠层、回流 / 回流路径、载流 / 过孔、Kelvin、散热、EMC、DFM、版本 / 评审 | c1 复刻 / 改版 KiCad 工程（原理图 + PCB + Gerber + BOM + CPL）+ ERC/DRC 报告 + 评审记录 + ≥10 条设计规则 / 模块卡 + 改版理由 |
+| **S5 打样 / 贴片 / bring-up / FOC 调试** | 低风险先行（官方 c1 或现成板对照）；限流上电按固定顺序 bring-up；每步留原始波形 / 数据；至少 3 个真实故障写故障卡；用 moteus 工具配置 / 校准 / 闭环 | 看：§6.4 上电 / 波形 / 故障速查、§7 FOC 最小闭环、c1 官方文档 / troubleshooting、§5 Lab 7/10/11 相关步骤；学：上电前检查、电源 / 时钟 / 复位 / Boot / SWD、纹波 / 开关波形 / 相电流测法、保护 / 再生泵升、FOC 电流 / 速度环调试 | bring-up 日志 + 实测波形 / 温升 / 效率 + ≥3 张真实故障卡 + 可复现工具配置 / 日志 + 稳定闭环演示（视频 / 截图） |
+| **S6 改版 / 二版 / 系统化与作品集** | c1 二版（1~2 个真实改进点）；按小批量产品过可制造性 / 供应链；8~10 项 DVT 测试；整理作品集与讲解稿 | 看：§6.3 专业工程实践（需求 / WCA / 供应链 / 评审 / DVT / NPI / 安全）、§4.5 / §4.6、c1 `DESIGN.md`、开源许可 / 商标 / 安全边界；学：DVT / 判据 / 原始数据、降额 / 可靠性 / FMEA / 8D、DFM/DFT / 测试夹具 / 追溯、BOM 第二货源、许可与合规 | c1 二版设计包（原理图 / PCB / Gerber / BOM / 改版说明）+ DVT / 热 / 通信测试报告 + 可制造性 / 量产前缺口清单 + 10 条模块卡 + 作品集 README + 30 分钟讲解稿 + 许可 / 安全说明 |
+
 **最低实战器材（逐步添置 / 可借用，不要一次买齐）**：
 
 - **必备**：可调限流电源、万用表、示波器（配探头，最好有弹簧地）、焊台 + 镊子 / 助焊剂、1 块 STM32G4 开发板（如 Nucleo-G4 或现成 FOC 驱动板，带 SWD 下载器）、1 个小功率云台电机 + 编码器（如 2804 / mj5208 + AS5600 / AS5047）、XT30 插头 / 线、CAN-FD 收发器或 USB-CAN-FD 适配器（如 mjcanfd-usb-1x 或兼容 CAN-FD 适配器）、120 Ω 终端电阻。
 - **按阶段添置 / 借用**：差分探头、电流探头或分流器、电子负载、热像仪 / 热电偶、热风枪 / 返修台；S1 的 DPT 和 S4 的打板能借实验室的就先借；S5 可买一块官方 moteus c1（$69）作对照，再打自己的板。
 
-**单线程规则**：当前阶段没过 §3.5 的验收门之前，不打开下一阶段的主任务；下一阶段内容最多看一眼目录，不深入。
+**单线程规则**：当前阶段没过 §3.7 的验收门之前，不打开下一阶段的主任务；下一阶段内容最多看一眼目录，不深入。
 
-### 3.3 分阶段任务表（具体做什么、补什么理论、交什么）
 
-> **怎么用**：把下面每个 S 阶段当成一个“阶段周组”，不是日历周。每个阶段先做“先做（实践）”里的任务；卡住了再按“必备理论知识（先做后补）”查当前要用的部分；周末交“必须交付”。忙的时候只做“保底动作”也算不断线。三档节奏见 §3.4。
+### 3.6 S0~S6 分阶段详细任务：每一步做什么、学什么、看什么、交什么
+
+> **怎么用**：把下面每个 S 阶段当成一个“阶段周组”，不是日历周。每个阶段先做“先做（实践）”里的任务；卡住了再按“必备理论知识（先做后补）”查当前要用的部分；周末交“必须交付”。忙的时候只做“保底动作”也算不断线。三档节奏见 §3.8。
 
 **理论掌握程度分两层（每个阶段都会标注）**：
 
@@ -483,10 +1144,10 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
   - **书籍章节与资料**：
     - 邱关源《电路》（第 5/6 版）第 1 章 1.1~1.7（电路模型 / 电路定律）、第 2 章 2.1~2.3（电阻电路等效变换 / 分压分流）、第 6 章 6.1~6.2（电容 / 电感）、第 7 章 7.1~7.2（一阶 RC 响应）。
     - 童诗白、华成英《模拟电子技术基础》（第 5 版）第 1 章 1.1~1.4（半导体基础、二极管、MOSFET 初识）。
-    - 示波器探头 / 测量应用笔记（Keysight / Tektronix / R&S）+ §4.1.0 + §5 Lab 0 + §0.4；不要先打开 §4.4 / §4.6 / §7 书单。
+    - 示波器探头 / 测量应用笔记（Keysight / Tektronix / R&S）+ §4.1.0 + §5 Lab 0 + §0.4；不要先打开 §4.4 / §4.6 / §9 书单。
 - **必须交付**：1 页 c1 项目卡；1 张系统框图（带能量 + 信号路径 + 电源轨）；10 个关键器件 datasheet 卡片；Lab 0 的 5 张波形 + 安全卡；1 页“我目前看不懂的 3 个问题”。
 - **保底动作（忙 / 只有 10~30 min）**：打开 c1 顶层原理图，只画 1 条功率路径或 1 条信号路径并写 3 行；或测 1 个电压 / 1 张波形并写 3 行。
-- **过关看 §3.5 S0 门**。
+- **过关看 §3.7 S0 门**。
 
 **S1｜功率级 + 栅极驱动 + 保护（4~5 阶段周，约 35~50 h）**
 
@@ -508,7 +1169,7 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
     - Vishay `AN608` 前 2/3（米勒平台 / Qg / Qgd）+ Infineon MOSFET Power Losses Calculation / onsemi `AN-9010` + §4.1.2~§4.1.6 + §5 Lab 1~4 + c1 `DESIGN.md`；不要从 MOSFET 物理第一章读到尾。
 - **必须交付**：c1 功率级 / 损耗 / 温升计算书；Lab 1~3 报告（至少 1 组 DPT 波形）；Rg 对比波形 + LTspice 对照；5 张设计意图卡；c1 errata 解读 1 页；一份“5 A 自然冷却 / 15 A 加强散热需要什么条件”的散热说明。
 - **保底动作**：读 1 个 c1 功率级 sheet，回答“这个电容 / 电阻为什么在这”；或手算 1 个导通 / 开关损耗；或存 1 组 Vgs / Vds 波形并写 3 行。
-- **过关看 §3.5 S1 门**。
+- **过关看 §3.7 S1 门**。
 
 **S2｜电流采样 + 编码器 + FOC 闭环认知（3~4 阶段周，约 25~35 h）**
 
@@ -532,7 +1193,7 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
     - 邱关源《电路》第 7 章 7.1~7.4（一阶 / 二阶时域响应）、第 11 章 11.1~11.2（频率响应）+ SimpleFOC / moteus 官方文档对应页；不要先推完整电机学。
 - **必须交付**：c1 电流采样链计算书；FOC 闭环框图 / 公式卡；电流环或开环波形；编码器波形 / 校准记录；1 页采样误差 / 噪声分析；至少 1 张理论卡。
 - **保底动作**：在原理图里找 1 个采样通道，写出“电阻值 / 增益 / ADC 引脚 / 采样时刻”；或画 1 页 Clarke / Park 图；或读 1 页官方 FOC 文档并写 3 行。
-- **过关看 §3.5 S2 门**。
+- **过关看 §3.7 S2 门**。
 
 **S3｜控制核心 + 固件 + 通信 bring-up（3~4 阶段周，约 25~35 h）**
 
@@ -555,13 +1216,13 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
     - ST 官方资料：STM32G4 参考手册 `RM0440`（按 RCC / GPIO / TIM / ADC / DMA / FDCAN / USART / USB 对应章节标题查，版本以 ST 官网最新为准）+ 芯片 datasheet + moteus `docs/` / 固件文档；不要通读整本参考手册。
 - **必须交付**：最小固件工程（点亮 / PWM / ADC / 串口至少 3 项）+ 引脚映射表；moteus 工具链构建 / 烧录 / 连接日志或截图；1 张真实故障卡；1 页“c1 控制核心与通信路径”笔记。
 - **保底动作**：让开发板输出 1 路 PWM 或串口打印 1 行；或读 1 页引脚表标出 3 个信号；或打开官方工具连接一次并保存日志。
-- **过关看 §3.5 S3 门**。
+- **过关看 §3.7 S3 门**。
 
 **S4｜KiCad 原理图与 PCB：复刻 + 改版（4~6 阶段周，约 35~50 h）**
 
 - **先做（实践）**：
   1. **c1 主线**：在独立目录（不改原仓库）用 KiCad 新建工程，按模块重画 c1 原理图：`power_input` / `bulk_capacitance` → `h_bridge` / `gate_driver` → `current_sense` / `vt_sense` → `stm32g4` / `can` / `aux` / `led_sense`；或做“改版 c1”：选 1~2 个有理由的改动（修复 `DESIGN.md` 中 r1.0 的一个问题、增加测试点 / 保护、优化去耦 / 驱动 / 连接器），写清改动理由、风险和验证方法。
-  2. **PCB**：按 c1 的 4 层叠层 / 结构做布局布线：板框与安装 / 连接器 → 功率回路最小化（母线电容 / 半桥 / 分流器）→ 栅极驱动回路 → 去耦 → 采样 Kelvin 走线 → 地平面 / 过孔 / 热焊盘；过 ERC / DRC，自己从 KiCad 导出 Gerber / BOM / CPL；按 §8.3 清单做一次自评审并记录问题。
+  2. **PCB**：按 c1 的 4 层叠层 / 结构做布局布线：板框与安装 / 连接器 → 功率回路最小化（母线电容 / 半桥 / 分流器）→ 栅极驱动回路 → 去耦 → 采样 Kelvin 走线 → 地平面 / 过孔 / 热焊盘；过 ERC / DRC，自己从 KiCad 导出 Gerber / BOM / CPL；按 §10.3 清单做一次自评审并记录问题。
   3. **叠层与工艺**：从 c1 PCB 查看叠层（`F.Cu / In1.Cu / In2.Cu / B.Cu`，1.6 mm 板厚，铜厚约 0.035 mm）与板厂工艺能力；核对你改版后的线宽 / 间距 / 过孔 / 铜厚 / 阻焊 / 丝印 / 拼板 / 贴片方向是否满足 DFM。
   4. 读 c1 `DESIGN.md` 的 r1.0 → r1.1 修复与 `r1.2` 机械 / STEP 变更，列 5 条“设计评审 / DFM / 保护”检查项，补进自己的评审 checklist；将你从 r1.2 文件读出的结构 / 接口 / 安装要点与原理图对应。
 - **必备理论知识（先做后补；必须能讲清 / 会算 / 能对照实测）**：
@@ -578,7 +1239,7 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
     - IPC-2152 / IPC-2221（载流 / 设计规则按需查阅）+ 板厂工艺页 + §4.2 / §4.3 / §4.4 / §4.5 当前小节 + c1 `DESIGN.md` / `hw/c1/r1.2` PDF / STEP。
 - **必须交付**：c1 复刻 / 改版 KiCad 工程（原理图 + PCB + Gerber + BOM + CPL）+ ERC / DRC 报告 + 评审记录；≥10 条设计规则 / 模块卡；一页“若我来改，改什么、为什么、怎么验证”。
 - **保底动作**：在 KiCad 里读 1 个 c1 sheet 并写 5 条设计要点；或画 1 个模块原理图；或跑一次 ERC / DRC 并记下 3 个问题。
-- **过关看 §3.5 S4 门**。
+- **过关看 §3.7 S4 门**。
 
 **S5｜打样 / 贴片 / bring-up / FOC 调试（4~6 阶段周 + 等板，约 30~45 h）**
 
@@ -598,10 +1259,10 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
     - 王兆安、刘进军《电力电子技术》（第 5 版）第 4 章 4.2（电压型逆变电路）、第 7 章 7.1~7.2（PWM 控制技术）、第 9 章 9.1~9.2（器件驱动 / 保护）。
     - 童诗白、华成英《模拟电子技术基础》（第 5 版）第 4 章 4.1（频率响应）、4.6（频率响应与阶跃响应）、第 5 章 5.6（反馈稳定性）。
     - 王剑宇、苏颖《高速电路设计实践》第 1 章 1.3.4~1.3.6（调试 / 测试 / 转产）、第 4 章 4.1~4.3（电源测试 / 电源管理 / 保险管）、第 6 章 6.1~6.2（复位 / 时钟）、第 8 章 8.3.6~8.3.7（散热 / 可测试性）。
-    - §4.3.5 + §5 Lab 7 / Lab 10 / Lab 11 相关步骤 + moteus troubleshooting 文档 / `docs/` + §8.2 故障卡模板。
+    - §4.3.5 + §5 Lab 7 / Lab 10 / Lab 11 相关步骤 + moteus troubleshooting 文档 / `docs/` + §10.2 故障卡模板。
 - **必须交付**：bring-up 日志 + 实测波形 / 温升 / 效率数据；≥3 张真实故障卡；可复现的工具配置与操作步骤；1 页测试安全记录；对 c1 自研板（或等效学习板）完成一次电机稳定闭环演示的视频 / 截图。
 - **保底动作**：对现有开发板 / 驱动板 / 官方 c1 做 1 项 bring-up 检查（测 1 路电压 / 读 1 次编码器 / 输出 1 路 PWM）并写 3 行；或整理 1 张故障卡。
-- **过关看 §3.5 S5 门**。
+- **过关看 §3.7 S5 门**。
 
 **S6｜改版 / 二版 / 系统化与作品集（3~5 阶段周，约 25~35 h）**
 
@@ -619,12 +1280,26 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
   - **书籍章节与资料**：
     - 王剑宇、苏颖《高速电路设计实践》第 1 章 1.3（1.3.4 调试 / 1.3.5 测试 / 1.3.6 转产）、第 8 章 8.3.3（EMC）、8.3.4（ESD）、8.3.6（散热）、8.3.7（可测试性）。
     - Eric Bogatin《信号完整性与电源完整性分析》（第 3 版）第 13 章 13.1~13.18（PDN 目标阻抗 / 去耦，测试分析时查阅）。
-    - §4.5 / §4.6 当前需要的小节 + §10.6 许可与安全 + 项目 LICENSE + §8 模板；IPC / JEDEC 标准按 §7.2 查（不逐章读）。
+    - §4.5 / §4.6 当前需要的小节 + §2.6 许可与安全 + 项目 LICENSE + §10 模板；IPC / JEDEC 标准按 §9.2 查（不逐章读）。
 - **必须交付**：c1 二版设计包（原理图 / PCB / Gerber / BOM / 改版说明）；DVT / 热 / 通信测试报告；可制造性 / 量产前缺口清单；10 条模块卡；作品集 README + 30 分钟讲解稿；许可证 / 安全说明。
 - **保底动作**：写 1 页复盘或 1 张模块卡；给 1 个故障写根因与预防；更新作品集 3 行。
-- **过关看 §3.5 S6 门**。
+- **过关看 §3.7 S6 门**。
 
-### 3.4 非脱产节奏：三档投入 + 一周模板
+
+### 3.7 阶段验收门：过了才走，没过就回炉
+
+- **S0 门**：不看资料能讲清 c1 的能量 / 信号 / 通信框图；能安全测准 3.3 V 纹波与方波；知道限流 / 预充 / 高压 / 大电流 / 探头安全红线；有 10 个关键器件卡片。没过：重做 Lab 0 + 继续读图，不进入 S1。
+- **S1 门**：能对 c1 的功率 MOS 算导通 / 开关 / 驱动损耗、温升、SOA 工作点；能解释 DPT 的振铃 / 尖峰 / 米勒平台；能说出 c1 r1.0 至少 2 个 errata 的原因并解释 r1.2 改版要点。没过：回 Lab 1~4 重做对应项，不开始 S2。
+- **S2 门**：能独立算出 c1 采样量程 / 分辨率 / 带宽，并解释分流器 Kelvin 接法与 ADC 采样时序；能画出完整 FOC 闭环并解释 Clarke / Park / SVPWM / 电流 PI / 编码器对齐；在现有板上完成一次电流 / 速度闭环小功率运行。没过：继续采样 / FOC 仿真与现有板实验，不进入 S3。
+- **S3 门**：能在 STM32G4 开发板上独立跑通互补 PWM + ADC 采样 + 串口 / CAN-FD；能解释 c1 的启动 / 调试 / 通信路径；能用 moteus 工具连接现有板并读出状态 / 故障码。没过：留在最小系统实验，不开始 S4。
+- **S4 门**：能独立完成一块 4 层 FOC 板的原理图 → PCB → Gerber / BOM / CPL 全流程并通过自评审；能解释 c1 叠层 / 布局 / 采样 / 驱动设计原因及自己改版的风险；文件可复现、DRC / ERC 问题有记录。没过：先修评审问题或缩小改版范围，不贸然打板。
+- **S5 门**：自研板（或等效学习板）能安全上电、通信、校准编码器并让电机稳定闭环运行（先低压小功率）；能独立定位至少 1 个真实硬件 / 固件问题并写出故障卡；完成一次热 / 效率 / 保护测试。没过：按 bring-up 顺序逐级定位，不进入高功率测试。
+- **S6 门**：能拿出 c1 二版设计包 + DVT / 热 / 通信测试报告 + 可制造性 / 量产前缺口清单 + 作品集；能讲清“为什么这样设计 / 改了什么 / 怎么验证 / 还有什么风险”。没过：按评审意见补测试或改版，不急着开第二个项目。
+
+> 验收门不是考试，而是防止前置没走稳导致打板 / 上电返工。**没过 = 回到对应阶段任务重做，不是重新买书或从零开始。**
+
+
+### 3.8 非脱产节奏：三档投入 + 一周模板
 
 **先选档，不要拿脱产冲刺折磨自己**：
 
@@ -654,65 +1329,31 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
 - **每天 10 分钟保底**（加班 / 状态差）：打开上周交付物或本周项目文件，写 3 行——现在的问题 / 下一步 / 需要查什么；不学新概念，不断线即可。
 - **漏了怎么办**：漏 1 天不补；漏 1 周不重来；回到当前 S 阶段的“保底动作”重启。连续 3 周没碰，再降一档，而不是放弃。
 
-### 3.5 阶段验收门：过了才走，没过就回炉
 
-- **S0 门**：不看资料能讲清 c1 的能量 / 信号 / 通信框图；能安全测准 3.3 V 纹波与方波；知道限流 / 预充 / 高压 / 大电流 / 探头安全红线；有 10 个关键器件卡片。没过：重做 Lab 0 + 继续读图，不进入 S1。
-- **S1 门**：能对 c1 的功率 MOS 算导通 / 开关 / 驱动损耗、温升、SOA 工作点；能解释 DPT 的振铃 / 尖峰 / 米勒平台；能说出 c1 r1.0 至少 2 个 errata 的原因并解释 r1.2 改版要点。没过：回 Lab 1~4 重做对应项，不开始 S2。
-- **S2 门**：能独立算出 c1 采样量程 / 分辨率 / 带宽，并解释分流器 Kelvin 接法与 ADC 采样时序；能画出完整 FOC 闭环并解释 Clarke / Park / SVPWM / 电流 PI / 编码器对齐；在现有板上完成一次电流 / 速度闭环小功率运行。没过：继续采样 / FOC 仿真与现有板实验，不进入 S3。
-- **S3 门**：能在 STM32G4 开发板上独立跑通互补 PWM + ADC 采样 + 串口 / CAN-FD；能解释 c1 的启动 / 调试 / 通信路径；能用 moteus 工具连接现有板并读出状态 / 故障码。没过：留在最小系统实验，不开始 S4。
-- **S4 门**：能独立完成一块 4 层 FOC 板的原理图 → PCB → Gerber / BOM / CPL 全流程并通过自评审；能解释 c1 叠层 / 布局 / 采样 / 驱动设计原因及自己改版的风险；文件可复现、DRC / ERC 问题有记录。没过：先修评审问题或缩小改版范围，不贸然打板。
-- **S5 门**：自研板（或等效学习板）能安全上电、通信、校准编码器并让电机稳定闭环运行（先低压小功率）；能独立定位至少 1 个真实硬件 / 固件问题并写出故障卡；完成一次热 / 效率 / 保护测试。没过：按 bring-up 顺序逐级定位，不进入高功率测试。
-- **S6 门**：能拿出 c1 二版设计包 + DVT / 热 / 通信测试报告 + 可制造性 / 量产前缺口清单 + 作品集；能讲清“为什么这样设计 / 改了什么 / 怎么验证 / 还有什么风险”。没过：按评审意见补测试或改版，不急着开第二个项目。
-
-> 验收门不是考试，而是防止前置没走稳导致打板 / 上电返工。**没过 = 回到对应阶段任务重做，不是重新买书或从零开始。**
-
-### 3.6 完成 S0~S6 之后：二版与进阶方向
+### 3.9 完成 S0~S6 之后：二版与进阶方向
 
 - **先把 c1 做实**：至少一块自己的 c1 复刻 / 改版板稳定运行；有完整设计包、测试报告、故障卡、改版说明和 30 分钟讲解；把一个“参考设计”变成“自己负责过的小批量可制造方案”。
 - **继续深挖（按方向选 1 个）**：
-  - **同一平台向上做**：moteus r5 / n1 / x1（§10.3 A2）——继续学更高功率 / 更高耐压 / 更大电流与接口扩展，复用同一套固件 / 工具链 / 设计方法。
-  - **大功率 / 双轴 / 工业驱动**：把 ODrive v3（§10.3 A3）或 MP2-ESC + MESC、STMBL、VESC 6 社区资料（§10.3 A1 / §10.8）当作下一个项目；重点补高压安全、保护、热、EMC 与量产测试。
-  - **机器人关节 / 伺服**：继续看 moteus 系列、ODRI、TinyFOC、DengFOC 等（§10.8）；重点补编码器、CAN-FD 运动控制、双编码器 / 减速器与结构集成。
+  - **同一平台向上做**：moteus r5 / n1 / x1（§2.2 A2）——继续学更高功率 / 更高耐压 / 更大电流与接口扩展，复用同一套固件 / 工具链 / 设计方法。
+  - **大功率 / 双轴 / 工业驱动**：把 ODrive v3（§2.2 A3）或 MP2-ESC + MESC、STMBL、VESC 6 社区资料（§2.2 A1 / §2.3）当作下一个项目；重点补高压安全、保护、热、EMC 与量产测试。
+  - **机器人关节 / 伺服**：继续看 moteus 系列、ODRI、TinyFOC、DengFOC 等（§2.3）；重点补编码器、CAN-FD 运动控制、双编码器 / 减速器与结构集成。
   - **FOC 算法 / 固件**：读 SimpleFOC、MESC、moteus 固件，做无感 / HFI / 弱磁 / 参数辨识等专题；用现有板验证算法，不急着换硬件。
-  - **高速 SoC 核心板（以后需要再转）**：§4.4 / §4.6 与 §10.3 的 BeagleBone Black / MNT Reform 等仍是资料库；等本路线至少完成 S0~S5 后再考虑，不要同时开两套大计划。
+  - **高速 SoC 核心板（以后需要再转）**：§4.4 / §4.6 与 §2.2 的 BeagleBone Black / MNT Reform 等仍是资料库；等本路线至少完成 S0~S5 后再考虑，不要同时开两套大计划。
 - **下一步作品集目标**：把 c1 板做成“二版 + 测试数据 + 故障库 + 设计规则”；再选 moteus r5 或 ODrive v3 做一个更大的项目，形成“从 c1 到高一档功率 / 双轴”的证据链。
 
-### 3.7 实践优先的资料规则：项目文件第一，理论按需补给
 
-- **资料优先级**：① 项目本身（moteus `hw/c1/*.kicad_sch`、`DESIGN.md`、`hw/c1/r1.2` PDF / STEP、固件 / 官方文档）；② 芯片 datasheet / 原厂应用笔记；③ §4 对应模块小节 / §5 Lab / §7 书单按需查阅；④ 视频只用于解决具体卡点。
-- **同一周只开 3 样**：1 份项目文件（或 datasheet）+ 1 个 §4 / §5 对应资料或实验 + 1 块板 / 仿真环境；其他全部放进“以后再看（Parking Lot）”清单，不打开。
-- **打开新资料前先答 3 个问题**：它帮我解决当前 S 阶段哪个具体问题？我准备读哪几页 / 哪一节？读完要产出什么（计算 / 波形 / 卡片）？答不出就不打开。
-- **书当字典用，不当小说读**：只读当前任务对应的 1~2 节；同一主题第二本书先不打开；确实需要时先看目录、图和结论，再决定读哪 1~2 节。
-- **理论卡模板（每阶段 3~5 张）**：是什么 / 为什么这样设计 / 关键公式或数量级 / 在 c1 的哪个位号 / 怎么测或怎么验证；可参考 §8.2 的模板。
-- **阅读时间盒**：每次 15~30 min；先看标题 / 图 / 表 / 结论，再决定读不读正文；读完写 3 行（是什么 / 为什么 / 怎么用）到理论卡。
-- **每周清理**：周日复盘时，把 3 周没打开的活跃资料移出本周；取关 / 静音让你焦虑的“资料轰炸”账号。
-- **衡量标准不是“读完几本”**，而是“本周能算 1 个、能测 1 个、能讲清 1 个，并留下 1 个文件”。
+### 3.10 与第三部分配套章节 / 附录的关系
 
-### 3.8 卡住、没时间、没板子：应急预案
+- **只执行一条主路线**：所有阶段围绕 moteus c1；同一周只设 1 个主交付物。原 24 周全栈方案已删除，不再有第二套并行计划；其通用工程内容已并入 §6 / §7 / 附录 B。
+- **§4 分模块学习字典**：每阶段只读当前任务对应的 1~2 小节；其中 MOSFET / 电源 / 数字 / STM32 内容与 S1~S5 直接对应；高速 SI / SoC Capstone 内容先留作以后。
+- **§5 实验与项目清单**：S0 用 Lab 0；S1 用 Lab 1~4；S2 可选 Lab 5~6（电源 / PI 需要时）；S3 / S5 用 Lab 7、Lab 10、Lab 11 的相关步骤；Lab 13 用于抄板 / 逆向；Lab 12（SoC 核心板）属于以后的高速方向，本路线不要求。
+- **§6 工程实践、速查与故障闭环**：做 S4 评审 / S5 bring-up / S6 二版时按需查 §6.1 数值感、§6.2 PCB/保护速查、§6.3 专业工程实践（需求 / WCA / 器件 / 评审 / DVT / NPI / 安全 / 铁律）、§6.4 上电与故障速查；不要把整节当教材通读。
+- **§7 电机驱动软件与 FOC 最小闭环**：S2 / S3 / S5 需要理解 FOC、编码器、观测器、状态机或读 c1 固件 / 工具链时按小节查；用 STM32G4 开发板或现有 FOC 板做小功率实验，不替代 c1 主线，也不要求先手写整套固件再做 c1。
+- **§8~§11 与附录**：§8 作品集 / 简历 / 面试；§9 书单 / 标准 / 工具 / 仪器；§10 模板 / 评审清单 / 避坑；§11 30 天启动；§2 案例库、§1.3 抄板方法、附录 B 电机驱动专项清单一起使用。把每块板的理论卡 / 计算书 / 故障卡 / 评审记录汇总成 §8 风格的作品集。
 
-- **不知道从哪开始**：打开 §3.3 当前 S 阶段的第一条“先做（实践）”；只做 1 小步 + 保底动作；不要同时打开 §4 全部或 §7 书单。
-- **读不懂 / 看不懂波形**：先写 1 个具体问题（哪位号 / 哪个信号 / 哪个量）；回项目原理图或 datasheet 对应页，最多查 30 min；做 1 个仿真或测 1 个点；仍不懂就写问题卡求助。
-- **卡住超过 2 小时**：停；写问题卡（现象 / 已做 / 猜测 / 需要什么）；改做相邻的简单实验、仿真或读图；避免硬耗和一次改多个变量。
-- **卡住超过 2 天**：降到保底档；把问题缩成 1 个可验证的小实验；先绕过做同一阶段的下一小步（不跳阶段）；发论坛 / 社区 / 导师前先附上波形与照片。
-- **加班 / 只有碎片时间**：做 10 分钟保底：打开交付物 / 项目文件写 3 行，或看 1 个原理图局部；周末补 1 个小实验。
-- **漏了一周 / 一月**：回到当前 S 阶段，从“保底动作”重启；不要从头再来，也不要因为落后就放弃。
-- **没有仪器 / 板子**：先用现有开发板 / 实验室 / 借用仪器；用 LTspice / 仿真 / 读图代替部分实验；先在低压小电流下用便宜模块验证；不要因为“装备不全”停学，也不要为第一块板买超规格仪器。
-- **板子没回来 / 等料**：继续做 S4 堆叠 / 布局 / DFM 预研、仿真、写测试计划 / 准备物料清单与测试夹具；不要空等。
-- **板子坏了 / 炸管**：断电、放电、安全确认；写故障卡；按 §4 故障表与 c1 原理图逐项查（短路 / 直通 / 自举 / 过压 / SOA / 焊接 / 采样）；找到根因再上电，禁止带着故障反复上电。
-- **没动力 / 焦虑**：回看已完成交付物；做一个 30 分钟能完成的小任务；发一次分享或复盘；不要和脱产 / 大神比进度。
-- **想换项目 / 换方向**：先过当前 S 阶段的门；新方向写进 Parking Lot；S6 后再选；不要同时开两条主线。
+---
 
-### 3.9 和 §4 / §5 / §10 / §11 / §12 的关系
-
-- **只执行一条主路线**：所有阶段围绕 moteus c1；同一周只设 1 个主交付物。原 24 周全栈方案已删除，不再有第二套并行计划；其通用工程内容已并入 §11 / §12 / 附录 B。
-- **§4 分模块学习内容** 当字典：每阶段只读当前任务对应的 1~2 小节；其中 MOSFET / 电源 / 数字 / STM32 内容与 S1~S5 直接对应；高速 SI / SoC Capstone 内容先留作以后。
-- **§5 实验清单**：S0 用 Lab 0；S1 用 Lab 1~4；S2 可选 Lab 5~6（电源 / PI 需要时）；S3 / S5 用 Lab 7、Lab 10、Lab 11 的相关步骤；Lab 13 用于抄板 / 逆向；Lab 12（SoC 核心板）属于以后的高速方向，本路线不要求。
-- **§10 抄板学习法与开源案例**：moteus c1 本身就是一个“开源硬件案例”；ODrive v3 等留在 §10.3 作后续扩展参考；遇到问题时按 §10.2 的 10 步法、§10.5 的 7 天案例模板、§8.2 的理论卡 / 故障卡模板整理交付物。
-- **§11 工程实践、速查与故障闭环**：做 S4 评审 / S5 bring-up / S6 二版时按需查 §11.1 数值感、§11.2 PCB/保护速查、§11.3 专业工程实践（需求 / WCA / 器件 / 评审 / DVT / NPI / 安全 / 铁律）、§11.4 上电与故障速查；不要把整节当教材通读。
-- **§12 电机驱动软件与 FOC 最小闭环**：S2 / S3 / S5 需要理解 FOC、编码器、观测器、状态机或读 c1 固件 / 工具链时按小节查；用 STM32G4 开发板或现有 FOC 板做小功率实验，不替代 c1 主线，也不要求先手写整套固件再做 c1。
-- **Templates**：计算书 / 测试报告 / 评审记录 / 理论卡 / 故障卡直接用 §8 的模板，电机驱动专项清单用附录 B；每块板保留版本号、BOM、Gerber、配置、原始波形与结论，最后汇总成 §6 风格的作品集。
-
-## 4. 分模块学习内容
+## 4. 分模块学习字典（按需查）
 
 > 这一节不是让你从第一页读到最后一页的教材，而是**任务手册 + 字典**：每周只看 §4.x.0 入口卡指定的 1~2 节 + 完成 1 个实验；其余标“查阅 / 以后”的部分，遇到问题再回来查。带 **★** 的是必须达到“能独立计算 / 测量 / 解释”的核心项。
 >
@@ -726,16 +1367,16 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
 |---|---|---|---|
 | 第一遍 | 本周 / 当前阶段 | 每章 `x.0 入口卡` + 标 ★ 的小节 + 对应的 1 个 Lab | 能算 1 个、能测 1 个、能讲清 1 个；不追求全懂 |
 | 第二遍 | 做项目 / 卡住时 | 带着具体问题回查指定小节 / 官方文档 | 解决问题，缺什么补什么 |
-| 第三遍 | 完成 §3 的 S0~S6 之后 | 标“进阶 / 查阅”的内容 + §3.6 + §7 进阶资料 | 系统化、深挖专题 |
+| 第三遍 | 完成 §3 的 S0~S6 之后 | 标“进阶 / 查阅”的内容 + §3.9 + §9 进阶资料 | 系统化、深挖专题 |
 
 **各模块的最低通过量（非脱产）**：
 
-- **§4.1 MOSFET**：4 个阶段周（25~35 h）；第一遍读 4.1.0 入口卡 + 4.1.1~4.1.5（按入口卡指定范围）；必做 Lab 1~4；过关标志：《MOSFET 设计手册》+ DPT + SOA 计算。
-- **§4.2 电源 / PI**：3 个阶段周（20~28 h）；第一遍读 4.2.0 + 4.2.1~4.2.3；必做 Lab 5~6；过关标志：Buck 报告 + 电源树 / 时序 + PI 测试。
-- **§4.3 数字 / SoC / PCB**：3 个阶段周（20~28 h）；第一遍读 4.3.0 + 4.3.2~4.3.5；必做 Lab 7 + 4 层板；过关标志：bring-up 报告 + Gerber + 故障卡。
-- **§4.4 SI / 接口**：7 个阶段周（50~65 h）；第一遍读 4.4.0 + 4.4.1~4.4.3 + 1 个接口专题；必做 Lab 8~10；过关标志：SI 报告 + 1 个接口 checklist / 压力。
-- **§4.5 EMC / 热 / 测试**：1 个阶段周（8~12 h）；第一遍读 4.5.0 + 4.5.1~4.5.2；必做 Lab 11；过关标志：预扫 / 热报告 + DVT 计划。
-- **§4.6 系统 / 量产**：与 Capstone 合并；读 4.6.0 + 4.6.1~4.6.2；做 Capstone / 评审；过关标志：核心板设计包 + bring-up 计划。
+- **§4.1 MOSFET**：4 个阶段周（25~35 h）；第一遍读 §4.1.0 入口卡 + §4.1.1~§4.1.5（按入口卡指定范围）；必做 Lab 1~4；过关标志：《MOSFET 设计手册》+ DPT + SOA 计算。
+- **§4.2 电源 / PI**：3 个阶段周（20~28 h）；第一遍读 §4.2.0 + §4.2.1~§4.2.3；必做 Lab 5~6；过关标志：Buck 报告 + 电源树 / 时序 + PI 测试。
+- **§4.3 数字 / SoC / PCB**：3 个阶段周（20~28 h）；第一遍读 §4.3.0 + §4.3.2~§4.3.5；必做 Lab 7 + 4 层板；过关标志：bring-up 报告 + Gerber + 故障卡。
+- **§4.4 SI / 接口**：7 个阶段周（50~65 h）；第一遍读 §4.4.0 + §4.4.1~§4.4.3 + 1 个接口专题；必做 Lab 8~10；过关标志：SI 报告 + 1 个接口 checklist / 压力。
+- **§4.5 EMC / 热 / 测试**：1 个阶段周（8~12 h）；第一遍读 §4.5.0 + §4.5.1~§4.5.2；必做 Lab 11；过关标志：预扫 / 热报告 + DVT 计划。
+- **§4.6 系统 / 量产**：与 Capstone 合并；读 §4.6.0 + §4.6.1~§4.6.2；做 Capstone / 评审；过关标志：核心板设计包 + bring-up 计划。
 
 **三条阅读规则**：
 
@@ -743,7 +1384,7 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
 2. **30 分钟止损**：同一段读 30 分钟还不懂，先跳过，写进问题卡；做对应 Lab 或看官方图，之后再回来。
 3. **读完就做**：每读 1 小时，至少配 30 分钟手算 / 仿真 / 测量；只读不做 = 没学。
 
-**第一次看 §4 的路线**：§3 的 S0 先做 Lab 0；S1 读 §4.1.0 → 做 Lab 1 → 需要时回 §4.1.1~§4.1.3；**不要**先读 4.4 接口 / 4.6 量产 / §7 书单。
+**第一次看 §4 的路线**：§3.6 的 S0 先做 Lab 0；S1 读 §4.1.0 → 做 Lab 1 → 需要时回 §4.1.1~§4.1.3；**不要**先读 §4.4 接口 / §4.6 量产 / §9 书单。
 
 ---
 
@@ -751,9 +1392,9 @@ S6 改版 / 二版 / 系统化与作品集（3~5 阶段周）
 
 #### 4.1.0 非脱产入口卡：MOSFET 从哪开始
 
-> **第一次只做这一张卡**；4.1.1~4.1.7 只读下面指定的部分，其余先跳过。
+> **第一次只做这一张卡**；§4.1.1~§4.1.7 只读下面指定的部分，其余先跳过。
 
-- **先做（今天 30~45 min）**：从你的驱动板 / 开发板上找 1 颗 NMOS（没有就用 AO3400 / 2N7002 / IRLZ44N 等常见管），下载 datasheet；先按 4.1.2 做参数卡；再在面包板 / 洞洞板上搭低边开关 + LED / 电阻，测 `Vgs = 0` 与导通两种状态。
+- **先做（今天 30~45 min）**：从你的驱动板 / 开发板上找 1 颗 NMOS（没有就用 AO3400 / 2N7002 / IRLZ44N 等常见管），下载 datasheet；先按 §4.1.2 做参数卡；再在面包板 / 洞洞板上搭低边开关 + LED / 电阻，测 `Vgs = 0` 与导通两种状态。
 - **本周只读这些（按顺序，合计约 2 h）**：
   1. [模电第1章](电路和硬件/模电/第1章-常用半导体器件.md) §1.4.1~§1.4.5（MOSFET 开关 / 下拉 / 寄生电容 / 体二极管；约 40 min，先跳过仿真细节）；
   2. 本篇 §4.1.1~§4.1.2（工作区 / 体二极管 / datasheet；约 30 min）；
@@ -1573,7 +2214,7 @@ FR4 传播延迟          t_pd ≈ 6~7 ps/mm（约 170 ps/inch；微带 / 带状
 
 - **先做（今天 30 min）**：拿现有板满载跑 10 min，用热像仪 / 热电偶找 3 个热点（不要用手直接摸高温器件）；如有近场探头 + tinySA / 频谱仪，扫 SW 节点、时钟、FPC / 线缆 3 个位置；存 1 张热像 + 1 张频谱截图。
 - **本周只读这些（合计约 1.5~2 h）**：本篇 §4.5.1 的 EMC 三要素 / 常见措施 + §4.5.2 热公式；郑军奇 1 个案例 **或** 王剑宇 EMC / 热 / 测试性章节（二选一，约 40 min）；**不要读完整本 Ott**。
-- **本周只做 1 个最小输出**：Lab 11 的预扫 / 热测试 1 页 + DVT 测试项清单；把 §8.3 的评审清单用在 Capstone 上一次。
+- **本周只做 1 个最小输出**：Lab 11 的预扫 / 热测试 1 页 + DVT 测试项清单；把 §10.3 的评审清单用在 Capstone 上一次。
 - **过关自测**：EMC 三要素？差模 / 共模区别？回流 / 屏蔽 / 滤波 / 展频各解决什么？ESD 保护器件怎么选 / 怎么放？`Tj = Ta + P·ΣRθ` 怎么用？DVT 要测什么？
 - **第一次先跳过**：完整 EMC 认证标准体系、电磁场数学、HALT / 振动 / FA 实验、可靠性预计；这些通过 G6 后按项目补。
 - **卡住时**：没有频谱仪 → 先做热像 / 写 DVT + 借实验室；EMC 理论太抽象 → 先做近场预扫 / 看 1 个实际案例；不要因为“没设备”停学。
@@ -1642,7 +2283,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 - **先做（W21 第 1 天，45 min）**：写 1 页规格书：目标、接口、电源、功耗、尺寸、成本、认证、时间；用 §4.6.1 的选型评分表给平台打分（i.MX6ULL / STM32MP157D 二选一）。
 - **只读这些**：本篇 §4.6.1 需求→架构 + §4.6.2 EVT/DVT/PVT/MP 表（约 40 min）；《硬件十万个为什么：开发流程篇》选读“立项 / 需求 / 系统设计 / 测试”相关章节（约 30 min，不用整本读）。
-- **只做 1 个最小输出**：Capstone 规格书 + 选型评分表 + 电源树 v0.1（W21）；之后 W22–W24 按 §3.3 走。
+- **只做 1 个最小输出**：Capstone 规格书 + 选型评分表 + 电源树 v0.1（W21）；之后 W22–W24 按 §3.6 走。
 - **过关自测**：需求怎么拆成架构与预算？SoC 选型看哪些维度？EVT / DVT / PVT / MP 各验证什么？DFM / DFT 各包含什么？首件 / 量产测试 / 追溯怎么做？
 - **先跳过**：供应链管理、可靠性预计、认证法规、FA 实验室方法、成本模型细节；工作后按项目补。
 - **卡住时**：选型纠结 → 用评分表 + 参考设计成熟度做决定，必要时先买 EVM；原理图无从下手 → 对照官方参考设计逐块抄懂再改，不要凭空画。
@@ -1709,9 +2350,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 5. 遇到量产不良，怎么隔离问题、做 FA、写 8D / 防复发？
 6. 怎么主持一次原理图 / PCB / 测试就绪评审？
 
-**停点**：能答 + Capstone 设计包通过评审 → 通过 G6；接下来按 §3.6 做二版 / 压力 / EMC / 量产闭环，不要继续停留在“读书模式”。
+**停点**：能答 + Capstone 设计包通过评审 → 通过 G6；接下来按 §3.9 做二版 / 压力 / EMC / 量产闭环，不要继续停留在“读书模式”。
 
-## 5. 实验与项目清单
+## 5. 实验与项目清单（配合 §3 阶段按需做）
 
 > 每个 Lab 都按“目标 → 器材 → 步骤 → 测量 / 判据 → 报告”执行；实验记录必须包含：日期、板子版本、仪器设置（探头比 / 带宽 / 耦合）、原始波形 / 数据、结论、下次改进。**不要只放一张截图，要写清“我预测什么、看到什么、为什么”。**
 
@@ -1873,9 +2514,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 - **目标**：把高速硬件 / SoC 部分所学整合为一个可讲 30 分钟的真实项目（属于本路线后续扩展方向，不替代 §3 的 c1 主线）。
 - **器材**：自研 6 层核心板 + 底板 / 转接板、限流电源、示波器、多通道探头、调试器、串口、SD / eMMC 烧录、DDR 测试软件、热像仪、近场探头、网线 / USB / PCIe / MIPI 外设。
 - **步骤**：按 §4.3.5 的 bring-up 顺序执行；每一步留存数据；对每个异常写故障卡；做完压力 / margin / 热 / EMC 预扫；整理设计包 + 测试报告 + 复盘 / 改版建议。
-- **交付**：完整作品集（见 §6）。
+- **交付**：完整作品集（见 §8）。
 
-### Lab 13：抄板 / 逆向复刻练习（选做，对应 §10）
+### Lab 13：抄板 / 逆向复刻练习（选做，对应 §1.3 / §2）
 
 - **目标**：用“选得小、资料全、能测通”的成熟板 / 开源板走完一次从实物 / 设计文件到原理图、BOM、PCB、测试的逆闭环；学会写“设计意图卡”，而不是只抄连线。
 - **难度顺序**：① Arduino Uno / 简单 2 层 MCU 板或电源板 → ② 多路输出低压反激 / Buck 模块（变压器自己绕或换成已知参数）→ ③ 电机驱动功率级（VESC 4.12 / 现有驱动板）→ ④ 4 层 MCU / SoC 最小系统 → ⑤ 6 层以上 SoC / 盲埋孔板（G6 后）。
@@ -1889,13 +2530,492 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
   7. **打样 / 贴片 / 焊接**：限流上电；逐级测电源、时钟、复位、功能；与原始板 / 参考设计对比关键波形、效率、温升。
   8. **写报告**：画“设计意图卡”（每个功能块为什么这样设计 / 选型 / 布局 / 失效风险），列出原设计的可借鉴点与可疑点，以及自己的改进（如改输入范围 / 保护 / 成本 / 热 / EMC）。
 - **交付 / 验收**：逆向原理图 PDF + 工程文件 + BOM + Gerber + 测试报告 + ≥10 张设计意图卡 + 差异 / 改进清单；能从输入到功能解释每个关键元件的作用。
-- **注意**：市电 / 高压 / 大电容 / 电池 / 电机必须先限流、放电、隔离，最好在实验室 / 导师指导下做；不要销售复刻板、不要复制他人固件或商标；开源项目按 LICENSE 使用（详见 §10.6）。
+- **注意**：市电 / 高压 / 大电容 / 电池 / 电机必须先限流、放电、隔离，最好在实验室 / 导师指导下做；不要销售复刻板、不要复制他人固件或商标；开源项目按 LICENSE 使用（详见 §2.6）。
 
 ---
 
-## 6. 作品集、简历与面试
+## 6. 工程实践、速查与故障闭环（整合原 24 周全栈方案）
 
-### 6.1 推荐的 3+1 个项目（以 c1 主线为先）
+> 本节合并原《电机驱动板软硬件全栈 24 周学习开发方案》中可迁移的通用工程内容，不绑定旧方案的 STM32G431 / 48V 阶梯板项目。落地仍以 §3 的 **moteus c1** 复刻 / 改版为主线；所有示例数值只用于建立数量级，最终以 c1 原理图、`hw/c1/DESIGN.md`、实际器件 datasheet 与实测为准。
+
+### 6.1 数值感、真实器件与理论 → 设计决策
+
+#### 6.1.1 必须记住的数量级（先估再算）
+
+| 项目 | 数量级 | 用途 / 备注 |
+|---|---|---|
+| 铜厚 | 1 oz = 35 µm；2 oz = 70 µm | 载流 / 阻抗 / 热 |
+| 载流 | 1 oz / 1 mm / 10°C ≈ 2 A（外层）；内层约外层 50% | 快速估算；用 IPC-2152 / 板厂计算器复核 |
+| 过孔 | 0.3 mm 过孔约 1.5 A；约 1~2 nH | 电源 / 地 / 热；大电流多打孔 |
+| 100 nF 0402 | ESL ≈ 0.5~1 nH；SRF ≈ 10~20 MHz | 高频去耦；位置 > 容值 |
+| 10 µF 0805 | ESL ≈ 1~2 nH；SRF ≈ 1~3 MHz | 中频去耦 |
+| FR4 传播 | `t_pd ≈ 6.7 ps/mm`（约 170 ps/inch） | 临界长度 / 等长 |
+| 50 Ω 微带 | 0.2 mm 介质、1 oz 约 0.35 mm 宽 | 按实际叠层复算 |
+| 间距（31~100 V 级，经验起点） | 内层 0.1 mm；外部未涂覆 0.6 mm；外部涂覆 0.13 mm（IPC-2221 表） | 48 V 对逻辑建议 ≥1 mm；60 V 瞬态 ≥1.5 mm；最终按 IPC-2221 / IEC 60664-1 / 认证要求与板厂工艺核对 |
+| 10 A 走线 | 2 oz / 10°C 约 2 mm；设计可留到 5 mm | 大电流 / 压降 / 热 |
+| 关键回路面积 | 功率回路 < 2 cm²；栅极回路 < 1 cm² | 寄生电感 / 振铃；c1 高密度板要更紧 |
+| 导线 / 走线电感 | 约 1 nH/mm；`1 A/ns × 1 nH = 1 V` | 尖峰估算 |
+| Rds(on) 温升 | 100°C 约 25°C 的 1.5 倍（看归一化曲线） | 损耗 / 热必须按热态算 |
+| MLCC 直流偏压 | X5R / X7R 可能损失 30%~70% 容量 | 去耦 / 滤波按工作电压查曲线 |
+| SMD 热阻 | RθJA 约 20~60°C/W（强依赖 PCB） | 结温估算；实测校准 |
+| 分流器 | `P = I²R`；1 mΩ @ 10 A = 0.1 W；5 mΩ @ 10 A = 0.5 W；20 mΩ @ 10 A = 2 W | 功耗按 RMS / 峰值 / 占空比；看封装 / TCR / 热电势 |
+
+#### 6.1.2 真实器件非理想性
+
+| 器件 | 理想模型 | 真实器件 | 设计影响 |
+|---|---|---|---|
+| 电容 | 只有 C | ESR / ESL / 直流偏压 / 温漂 / 老化 | 去耦 / 滤波 / 纹波 / 反谐振 |
+| 电感 | 只有 L | DCR / 饱和 / 磁芯损耗 / 绕组电容 | Buck / EMI / 热 / 饱和电流 |
+| 电阻 | 只有 R | TCR / 功率 / 脉冲 / 寄生电感 | 分流 / 分压 / 采样 / 精度 |
+| MOSFET | 理想开关 | Rds(on)-T / Qg / Qgd / Coss / Qrr / 体二极管 / 封装电感 | 损耗 / 振铃 / 直通 / SOA |
+| 二极管 / TVS | 固定 Vf / 钳位 | 结电容 / 反向恢复 / 漏电 / 动态电阻 | ESD / EMC / 保护 / 高速信号衰减 |
+| 运放 | 虚短虚断 | Vos / Ib / GBW / 噪声 / CMRR / PSRR / 输出摆幅 | 采样误差 / 带宽 / 稳定性 |
+| ADC | 理想量化 | 采样保持 / 输入电容 / 反冲 / 基准噪声 / 温漂 | 采样精度 / 驱动 / RC 建立时间 |
+| 连接器 | 理想导通 | 接触电阻 / 插拔寿命 / 降额 / 压接 / 微动 | 大电流 / 可靠性 / 压降 |
+| PCB | 理想导线 | 电阻 / 电感 / 过孔 / 介质损耗 / 热阻 | 高速 / 压降 / EMC / 热 |
+
+#### 6.1.3 理论 → 设计决策
+
+| 设计决策 | 理论 | 公式 / 规则 | 验证 |
+|---|---|---|---|
+| 叠层 | 传输线 / 回流 | 50 / 90 / 100 Ω；L2 完整地 | TDR / SI / 目视 |
+| 去耦 | PDN / 目标阻抗 | `C = IΔt/ΔV`；`Z = ΔV/ΔI` | 纹波 / PDN |
+| 电流采样 | 运放 / ADC / 误差 | `V = IR`；`LSB = Vref/2^N`；`ΔI = LSB/(G·Rshunt)` | 校准 / 线性 / 温漂 |
+| 栅极驱动 | 电荷 / 回路 | Qg / Rg / 回路面积 / 峰值电流 | Vgs / Vds / DPT |
+| 母线电容 | 储能 / 纹波 | `C = IΔt/ΔV`；`E = 0.5CV²` | 纹波 / 温升 / 预充 |
+| 热 | 热阻 | `Tj = Ta + P·ΣRθ` / `Zθ(t)` | 热像 / 热电偶 / 温升 |
+| EMC 滤波 | DM / CM | 截止频率 / 阻抗 / 阻尼 / 回流 | 近场 / 传导预扫 |
+| 间距 | IPC-2221 / IEC 60664-1 | 查表 + 污染等级 / 瞬态裕量 | 目视 / 耐压 / 认证 |
+| DFM | 板厂能力 | 线宽 / 间距 / 孔环 / 阻焊 / 拼板 | DFM 报告 / 板厂确认 |
+
+#### 6.1.4 常见“理想模型”错误
+
+| 错误 | 后果 | 正确做法 |
+|---|---|---|
+| 电容越大越好 | ESL / 偏压让高频失效，还可能反谐振 | 位置优先、大小并联、看 SRF / 偏压曲线 |
+| 地平面随便割 | 回流绕路 / 辐射 / 地弹 | L2 完整地，分区不割裂，关键线不跨分割 |
+| Rds(on) 当常数 | 热设计偏乐观 | 用热态 Rds(on) 并迭代温升 |
+| 二极管无反向恢复 | 开关损耗 / 振铃偏低 | 看 Qrr / trr，选合适器件与死区 |
+| 运放输入不取电流 | 偏置 / 误差算错 | 看 Ib / Vos / CMRR / 共模范围 |
+| ADC 输入高阻 | 采样反冲 / 建立不足 | 低阻驱动 + RC，核算采样时间 |
+| 电感只存能量 | 忽略饱和 / DCR / 磁损 | 看 Isat / Irms / DCR / 温升 |
+| 走线是理想导线 | 尖峰 / 振铃 / 压降 | 按 1 nH/mm 估寄生，关键回路尽量短 |
+| TVS 钳位是精确值 | 保护裕量不足 | 按浪涌电流 / 动态电阻 / 结电容校核 |
+| 仿真 = 实际 | 模型 / 寄生 / 边界缺失 | 仿真指导，实测校准并解释偏差 |
+
+### 6.2 电机驱动 PCB / 载流 / 间距 / 保护速查
+
+#### 6.2.1 4 层板叠层与布局
+
+```text
+L1  Signal / Power   1 oz
+    Prepreg ~0.2 mm
+L2  GND              1 oz   ← 完整地平面，尽量不分割、不走长线
+    Core ~1.1 mm
+L3  Power            1 oz   ← 电源分区，避免高速/敏感线跨分割
+    Prepreg ~0.2 mm
+L4  Signal           1 oz
+总厚约 1.6 mm（以实际板厂叠层与阻抗计算为准）
+```
+
+- **c1 参照**：moteus c1 是 38 × 38 mm 高密度 4 层板（约 1 oz 铜厚、1.6 mm），功率 / 驱动 / 采样 / MCU 分区紧凑；具体叠层、线宽、过孔、铜厚直接看 c1 KiCad PCB 与板厂工艺，不要套用通用板尺寸。
+- **布局顺序**：连接器 / 输入保护 → 母线电容 → 三相桥 / 栅极驱动 → 分流器 / 采样 → 辅助电源 → MCU / 时钟 / 复位 / 调试 / 通信。
+- **功率与栅极回路**：母线电容紧靠半桥；功率回路面积尽量小（通用目标 < 2 cm²，c1 这类小板要更紧）；栅极驱动回路 < 1 cm²；SW 节点铜皮够载流但不要过大；分流器 Kelvin 四线接法；驱动地 / 功率地分区并按单点 / 星点回流到采样参考。
+- **热与工艺**：散热焊盘直连铜皮（通常不用 thermal relief）；热过孔阵列（如 0.3 mm 孔 / 1 mm 间距，5×5 以上，按实际热预算）；大电流路径多过孔；测试点可探、不被器件挡住；晶振下方完整地，环路 < 1 cm²。
+
+#### 6.2.2 间距 / 爬电 / 安规
+
+| 电压等级（IPC-2221 经验表） | 内层 | 外部未涂覆 | 外部涂覆 |
+|---|---:|---:|---:|
+| 31~50 V | 0.1 mm | 0.6 mm | 0.13 mm |
+| 51~100 V | 0.1 mm | 0.6 mm | 0.13 mm |
+| 101~150 V | 0.2 mm | 0.6 mm | 0.4 mm |
+
+- **设计建议**：48 V 系统对逻辑 / 低压信号 ≥ 1 mm；60 V 瞬态 ≥ 1.5 mm；相节点可开槽；c1 最高 51 V，实际还要叠加母线尖峰、再生泵升、污染等级与认证要求，**以 §9.2 标准 / IEC 60664-1 / 板厂能力复核**；产品按市电 / 更高电压时重新计算，不能直接套表。
+
+#### 6.2.3 载流 / 过孔 / 热
+
+- 1 oz / 1 mm / 10°C ≈ 2 A（外层）；内层约 50%；10 A 建议至少 2 mm 线宽（2 oz / 10°C 估算）并留到 5 mm 铺铜；20 A 可设计 10 mm 或大面积铺铜。
+- 0.3 mm 过孔保守按 1.5 A 估算；20 A 至少约 14 个，工程上可设计 20 个并分散布置（实际按温升 / 板厂孔铜 / 载流标准核对）。
+- `Tj = Ta + P·(RθJC + RθCS + RθSA)`；无散热器用 `Tj = Ta + P·RθJA`（依赖 PCB，需实测）。
+- 分流器功耗 `P = I²R`，按 RMS / 峰值 / 占空比核算；TVS / 保险丝 / 连接器 / 采样电阻都要看热降额。
+
+#### 6.2.4 保护与母线电容
+
+| 保护 / 元件 | 设计要点 | 常见坑 |
+|---|---|---|
+| 保险丝 | 额定电压（DC 也要核）、电流、I²t、分断能力；与线径 / 板载路径配合 | 只看电流不看 DC 电压 / 分断能力；与 MOS / TVS 不配合 |
+| TVS | 反向关断电压 > 最高输入（含容差 / 再生）；钳位电压 < MOS 降额耐压；注意结电容 / 峰值脉冲电流 | 钳位过高保护不了 MOS；只看标称电压不按浪涌电流 / 动态电阻核算 |
+| 防反接 | PMOS 高边或理想二极管；Vgs 钳位；关注体二极管方向与 SOA | 体二极管方向错；Vgs 过压；热插拔 / 大电容 SOA |
+| 预充 | 电阻 / 继电器 / 旁路 MOS；`τ = RC`、`E = 0.5CV²`、`Ipeak = Vin/R`；核算电阻脉冲能量与时间 | 只靠“插慢一点”；预充电阻功率 / 脉冲能量不够；旁路时序错 |
+| 泄放 / 制动 | 断电后电容降到安全电压；频繁再生制动需要制动电阻 / 能量管理 | 断电后带残压操作；无 OVP / 泵升保护；泄放电阻热设计不足 |
+| 过流 / 短路 | 硬件比较器 / 驱动 OCP / DESAT；响应目标 < 1 µs 级封波；合适消隐与软关断 | 只靠软件封波太慢；比较器误触发；硬关断引起 Vds 尖峰 |
+| 过压 / 欠压 | OVP / UVP 阈值覆盖稳态 + 瞬态 + 再生泵升；UVLO 保证驱动电压足够 | 阈值只按标称电压；再生泵升没留裕量；欠压时 MOS 进线性区 |
+| NTC / 过温 | 靠近真实热点、热耦合良好；硬件 / 软件分级降额或关断 | NTC 离热源太远；只测环境温度；无故障锁存 / 恢复策略 |
+| 栅源下拉 | 上电 / 复位默认关断；10 kΩ 级下拉 + 驱动内部下拉核对 | 栅极悬空误导通；MCU 复位期间 PWM 高阻或高电平 |
+
+**母线电容估算（示例）**：`C = I×Δt/ΔV`；如 10 A 持续 50 µs 允许 0.5 V 纹波，约需 1000 µF（工程上还要按 ESR、纹波电流、母线电压降额、寿命、MLCC 偏压分担核算；示例来自旧方案，**c1 以实际功率 / 母线 / 器件与实测为准**）。
+
+### 6.3 专业工程实践（Mentor's Playbook）
+
+> 这一节决定你能不能把一块“能转的板子”做成“别人敢用、能复现、可小批量交付”的项目。
+
+#### 6.3.1 需求与架构：先定义“什么叫成功”
+
+| 项目 | 要写什么 | 电机驱动 / c1 复刻示例 |
+|---|---|---|
+| 功能 | 输入 / 输出 / 控制模式 / 通信 | 三相 FOC、CAN-FD、编码器 / AUX |
+| 性能 | 电压 / 电流 / 功率 / 效率 / 带宽 | 10~51 V、峰值 20 A、连续 5 A（自然冷却）/ 14~15 A（加强散热）——以 c1 官方规格与自己的改版目标为准 |
+| 环境 | 温度 / 湿度 / 振动 / 防护 | −40~85°C（官方规格）；自己的使用环境 |
+| 接口 | 连接器 / 电平 / 时序 / 隔离 | XT30、CAN-FD、SWD、UART / AUX、编码器 |
+| 保护 | 过流 / 过压 / 欠压 / 过温 / 反接 | 硬件过流 / 驱动器 FAULT / TVS / 保险丝 / 预充 / 泄放 / NTC |
+| 成本 | BOM / 打样 / 测试 / 人工 | 目标 BOM、打样预算、返工余量 |
+| 认证 | EMC / 安规 / 运输 | EMC 预扫 / CE 边界 / 电池运输（按需） |
+| 寿命 / 量产 | 年限 / 数量 / 维护 | 学习板 / 小批量 / 长期供货 |
+
+- **ICD（接口控制文档）**：每个对外接口写清连接器、针脚、电平、方向、时序、地 / 屏蔽、故障默认状态。
+- **Trade study（方案取舍）**：至少列 2~3 个方案，按成本 / 复杂度 / 风险 / 可测试性打分；不要“先画再说”。
+- **需求追溯矩阵**：每条需求 → 设计章节 → 测试项 → 结果；没有测试项的需求不算完成。
+
+#### 6.3.2 最坏情况与设计裕量
+
+- **极值法**：所有参数取最坏端；适合安全 / 保护 / 耐压。
+- **RSS**：根方和；适合容差叠加 / 统计。
+- **蒙特卡洛**：分布 / 良率；适合敏感电路 / 批量。
+
+**裕量表（每个关键设计都填；下表示例仅演示格式，数值按实际项目重算）**：
+
+| 项目 | 设计值 | 最坏值 | 裕量 | 结论 |
+|---|---:|---:|---:|---|
+| MOSFET Vds | 耐压额定 | 最高输入 + 尖峰 / TVS 钳位 | 按 80% 降额核对 | 偏紧则实测 / 换更高耐压 |
+| 分流功率 | 封装额定（降额后） | `I_rms²·R` @ 最高温 | ≥ 2× | 够 / 需换封装 |
+| 母线电容纹波 | 单颗额定纹波电流 | 最坏负载 / 温度 / 频率 | ≥ 1.5×（按寿命规范） | 偏紧则加电容 / 换低 ESR |
+| 结温 | Tj(max) 留裕量 | 最高环境 + 最坏损耗 | 如 ≤ 100~125°C | 需实测 |
+| 栅极驱动峰值 | 驱动峰值电流 | Qg / 目标边沿 + 回路 | > 2× | 够 |
+| 采样窗口 | 最小低侧导通时间 | ADC 采样 + 建立 + 消隐 + 余量 | ≥ 1.5× | 够 / 需降频 / 改采样方式 |
+
+**原则**：安全 / 耐压 / 热取极值；容差 / 增益取 RSS；**不要用“典型值”做保护设计**。
+
+#### 6.3.3 器件工程与供应链
+
+| 检查项 | 要求 |
+|---|---|
+| MPN / 封装 | 唯一、可采购、与焊盘 / 3D 一致 |
+| 第二货源 | 关键器件至少 1 个 pin-compatible 替代或明确备选方案 |
+| 生命周期 | 不选 NRND / EOL；查厂商 PCN |
+| 交期 / MOQ | 打样 / 量产可接受；关键器件提前备料 |
+| MSL / ESD | 湿度敏感等级 / 静电等级；受控存储 / 烘烤 |
+| 降额 | 电压 / 电流 / 功率 / 温度按规则降额 |
+| 热阻 / 封装 | Rθja / Rθjc、焊盘、散热路径 |
+| 授权渠道 | 防 counterfeit；不要只比价 |
+
+- **BOM 风险表**：器件 | 关键度 | 单一货源？ | 交期 | 替代料 | 风险 / 对策。
+- **来料 / 首件**：关键器件抽检 / 核对丝印 / 批次；首板做 FAI（首件检验）。
+
+#### 6.3.4 设计评审：PDR / CDR / PCB / DFM / TRR / PRR
+
+| 评审 | 时机 | 输入 | 出口条件 |
+|---|---|---|---|
+| **PDR** | 需求 / 架构后 | PRD、框图、trade study | 需求可测、架构可行、风险清单 |
+| **CDR** | 原理图 / 计算后 | 原理图、计算书、选型 / BOM | 最坏情况 / 保护 / 测试点 / 封装通过 |
+| **PCB 评审** | 布局 / 布线后 | 叠层、布局、DRC、SI / PI 检查 | 回流 / 功率 / 栅极 / 热 / DFM 通过 |
+| **DFM 评审** | 出 Gerber 前 | Gerber、叠层、工艺说明 | 板厂可制造、阻抗 / 拼板确认 |
+| **TRR** | 打样前 | 测试计划、夹具、仪器、安全 | 可测、可复现、安全 |
+| **PRR** | 小批量前 | 测试记录、良率、DFM / DFT | 量产可接受 |
+
+**红队问题（每版必问）**：
+
+- 如果 MOS 直通 / 短路，会发生什么？保护够快吗？
+- 如果固件死机 / PWM 卡死，功率级默认安全吗？
+- 如果输入反接 / 浪涌 / 电机反电动势，哪里先坏？
+- 如果采样零点漂移 / 增益错，电流环会怎样？
+- 如果散热片脱落 / 风扇停转，多久过温？
+- 如果连接器接触不良 / 线缆断，故障可检测吗？
+
+> 现有 §10.3 的原理图 / PCB / 测试评审清单与 §6.2 的电机驱动专项规则一起使用；c1 `DESIGN.md` 的 r1.0 errata 就是“评审发现 + 改版验证”的现成教材。
+
+#### 6.3.5 仿真与计算纪律
+
+- **计算书**：每个值有公式 / 来源 / 最坏情况 / 实测；没有计算书的参数不算冻结。
+- **仿真计划**：DC / 瞬态 / AC / 热 / Monte Carlo / SI / PI；写清模型来源 / 版本 / 边界条件。
+- **模型验证**：先用已知电路 / 厂商 EVM 校准，再仿真自己的板；仿真与实测差异 > 20% 要查原因。
+- **测量计划**：仿真前就想好“测哪里 / 怎么测 / 判据”；不要“仿真通过就完事”。
+- **仿真清单**：输入范围 / 负载阶跃 / 短路 / 启动 / 关断 / 故障 / 温度 / 容差；至少覆盖最坏情况。
+
+#### 6.3.6 调试方法论
+
+**分而治之**：电源 → 时钟 / 复位 → MCU → 通信 → PWM → 功率级 → 电机（针对 c1：输入 / 母线 → 辅助电源 → MCU / SWD → PWM / 自举 / 驱动 → 采样 → 编码器 / CAN → 功率级 → 电机闭环）。每步只改一个变量。
+
+**常用手段**：
+
+- **Golden board**：已知好板（如官方 c1 或现成 FOC 板）对比波形 / 阻抗 / 温度。
+- **信号注入**：函数发生器替代 MCU / 传感器，隔离问题。
+- **交换法**：换板 / 换器件 / 换探头，快速定位。
+- **冻结法**：冻结电流环 / 速度环，先查采样 / 角度。
+- **故障树 / 5 Whys**：现象 → 可能原因 → 验证 → 根因；不要“换件试试”。
+- **维修标准**：IPC-7711 / 7721；ESD 防护；返修后清洗 / 检查。
+
+**调试日志模板**：
+
+```text
+日期 / 板号 / 固件版本 / 环境：
+现象（波形 / 电压 / 电流 / 温度 / 日志）：
+初始假设（≥2 个）：
+实验（每次只改一个变量；仪器设置 / 测量点 / 结果）：
+结论 / 根因：
+修复 / 下一步 / 预防措施：
+```
+
+#### 6.3.7 测试与验证（DVT）
+
+| 测试 | 条件 | 判据 |
+|---|---|---|
+| 功能 | 额定 / 边界 | 所有接口 / 模式正常 |
+| 电源 | 输入上下限，空载 / 满载 | 电压 / 纹波 / 时序正确 |
+| 保护 | 过流 / 过压 / 欠压 / 过温 / 反接 / 短路 | 正确动作、可恢复 / 安全锁存 |
+| 热 | 额定连续运行（如 30 min）、最高环境 | Tj / 壳温 / 器件温度 < 限值 |
+| 环境 | 温度 / 湿度 / 振动（按需） | 无故障 / 无松动 |
+| EMC | 近场 / 传导预测试 | 留 6 dB 裕量 / 无超标 |
+| ESD / 浪涌 | IEC 61000-4-2 / -4-4 / -4-5（按需） | 不损坏 / 可恢复 |
+| 寿命 | 老化 / 热循环（按需） | 无早期失效 |
+
+- **DVT 矩阵**：需求 | 测试 | 条件 | 判据 | 结果 | 证据。
+- **测试报告**：条件 / 仪器 / 校准 / 波形 / 数据 / 结论 / 问题；别人能复现。
+
+#### 6.3.8 可靠性与质量
+
+- **FMEA / FMECA**：失效模式 / 影响 / 严重度 / 发生度 / 探测度 / 措施。
+- **降额 / 热循环 / 振动 / 湿度**：按环境；关键器件留裕量。
+- **PCBA**：清洗 / 助焊剂残留 / 三防漆 / MSL / ESD；焊点 / 过孔 / CAF。
+- **生产测试**：AOI / X-ray / ICT / FCT / 边界扫描 / 编程 / 校准 / 追溯。
+- **质量数据**：良率 / DPPM / 返修 / 失效分析；持续改进（8D / CAPA / FMEA 更新）。
+
+#### 6.3.9 制造与 NPI
+
+| 阶段 | 检查 |
+|---|---|
+| DFM | 线宽 / 间距 / 孔环 / 阻焊 / 丝印 / 拼板 / Mark |
+| DFA | 器件间距 / 高度 / 极性 / 焊盘 / 钢网 |
+| DFT | 测试点 / 夹具 / ICT / FCT / 编程 / 校准 |
+| 试产 | 钢网 / 回流曲线 / 首件 / FAI / 良率 |
+| 量产 | SPI / AOI / X-ray / ICT / FCT / 包装 / 追溯 |
+
+**NPI 清单**：BOM 冻结、Gerber / 钢网 / 装配图、工艺文件、测试夹具、首件、良率、PFMEA。
+
+#### 6.3.10 安全与合规
+
+- **安规**：IEC 60664-1（爬电 / 间隙 / 污染等级）、IEC 61800-5-1（电机驱动安全，按需）；c1 原产品 CE / EMC 只覆盖原产品，自己的复刻 / 改版不自动继承。
+- **EMC**：CISPR 11 / 25、IEC 61000-4-2 / -4-4 / -4-5；预测试留 6 dB；正式认证由实验室判定。
+- **电池**：保险丝 / BMS / 预充 / 放电 / 短路 / 热失控；运输 UN38.3（按需）。
+- **电机**：急停 / 超速 / 再生 / 接地 / 漏电流 / 防护罩 / 固定负载。
+- **风险评估**：危险源 / 严重度 / 概率 / 措施；安全相关功能要独立 / 冗余。
+
+#### 6.3.11 项目与文档
+
+- **WBS / 甘特图**：设计 / 打样 / 焊接 / 测试 / 改版；预留 20%~30% 缓冲。
+- **风险登记**：技术 / 供应链 / 进度 / 安全；每项有 owner / 对策 / 触发条件。
+- **变更控制**：ECO / 版本 / 影响分析；不“边画边改”；改版必须回归测试。
+- **DHF / 设计历史**：需求 / 计算 / 评审 / 测试 / 改版 / 问题；可追溯。
+- **BOM 成本 / 交期**：每版更新；关键器件提前锁料。
+
+#### 6.3.12 Mentor 的 12 条铁律
+
+1. 没有计算书，不画板。
+2. 没有设计评审，不下单。
+3. 没有限流 / 预充，不上电。
+4. 没有电阻负载，不接电机。
+5. 一次只改一个变量。
+6. 量两次，切一次。
+7. 解释不了，就不要做。
+8. 每炸一次，写一页根因。
+9. 先读 datasheet，再看 app note。
+10. 先问最坏情况，再问典型值。
+11. 像客户一样测试你的板。
+12. 写到别人能复现。
+
+### 6.4 上电、波形判据与故障排查速查
+
+#### 6.4.1 电机驱动板 / c1 上电顺序
+
+1. **目视 / 显微镜**：桥连、极性、自举方向、TVS、分流焊点、过孔短路；高密度板重点查细间距 / 无引脚封装。
+2. **万用表**：V+ / PGND 不短路；相端不直通；LDO / 辅助电源输入输出；驱动 VCC；母线电容无短路。
+3. **不上功率级 / 先限流**：按需要先不焊功率 FET 或断开功率级，测 3.3 V / 5 V / 辅助轨；确认 EN / nFAULT 默认禁止、栅极默认关断。
+4. **焊驱动 / FET（或装到功率级）**：限流电源，先低压（c1 在 10~51 V 范围内从低电压起，如 12 V / 24 V 视电机与配置而定）；测 PWM / 自举 / 相端 / 驱动输出，不接电机。
+5. **接采样 / NTC / 母线分压 / 编码器**：测 ADC 偏置 / 零点 / 比较器 / 编码器读数；确认 SPI/I2C/ABI 接线与电平。
+6. **接电机前**：限流（如 0.5 A 级起步）、母线串合适功率的电阻 / 白炽灯或限流装置（注意额定电压 / 功率）；先开环 / 小电流；固定电机 / 负载、远离转子、备急停。
+7. **逐级升压 / 加负载**：12 V→24 V→…（在 c1 允许范围与电机 / 电源能力内），每次只改一个变量；每次记录波形 / 温度；不直接满压 / 满流 / 大电池上电。
+
+#### 6.4.2 波形判据
+
+- 高边 / 低边 Vgs 无同时导通；死区后沿无明显振铃。
+- 自举电压在整个高边导通期间不塌陷；开关沿无持续振荡。
+- 相端无长期直通；母线电流无异常尖峰。
+- 采样窗口内无高频开关噪声；中心对齐 PWM / ADC 触发时刻正确；零电流偏置合理、静置 `Σi ≈ 0`。
+- 栅极电阻起点 10~22 Ω（按驱动 / 器件 / 频率调整）；振铃严重再加大或改非对称 / 钳位；每次改后重测死区 / 损耗 / 温升。
+- 测浮地高边 / 高 dv/dt 节点必须用差分 / 隔离探头或只测安全节点；不要用普通无源探头长地线测高边。
+
+#### 6.4.3 故障排查速查
+
+| 现象 | 首要怀疑 | 排查 |
+|---|---|---|
+| 上电即炸管 / 短路 | 直通 / 焊接短路 / PWM 默认 / 驱动异常 | 断电查阻抗；移除 FET / 断开功率级测 PWM；确认 EN 默认禁止、自举 / 驱动正常 |
+| 驱动无输出 | 使能 / 复位期间被禁止；UVLO / FAULT | 查 EN / nFAULT / UVLO / 初始化顺序 / 死区配置 |
+| 开通瞬间过流误触发 | 采样噪声 / 未消隐 / Cdv/dt | 查极性；加 blanking；降比较器带宽；Kelvin / 地弹 |
+| 抖动 / 啸叫 | 相序 / 零点 / PI 极性 / 延迟 / 死区 | 冻结电流环；换两相；打印 id / iq；补偿角度；核对采样时刻 |
+| 电机不转、电流大 | 角度错（Park θ）/ 相序 / 编码器方向 | 开环测试；确认编码器方向 / 极对数 / 零位；限流小 Iq |
+| 高速失步 / 过流 | 角度补偿符号 / Ls 饱和 / 电压饱和 | 查 `θcomp` 符号；查电压 / 占空比饱和；限制 ω；核对参数 |
+| 低速爬行 / 转矩软 | 编码器量化 / 摩擦 / 积分饱和 / 死区 | 校准零点；前馈；死区补偿；检查 PI 抗饱和 |
+| ADC 跳变 / 噪声大 | 地弹 / 采样窗口不足 / 串扰 / 探头 | Kelvin / 差分；移采样点；分离 GND；核对 RC / 采样时间 |
+| 观测器发散 / 无感失锁 | Rs / Ls / ψ 错 / 启动角错 / 增益 | 参数辨识；强制角；降 Iq；低速换有感 / I-f；先查参数与极性再调增益 |
+| CAN 错误帧 / 不通 | 终端 / 共地 / 波特率 / 线缆 / 配置 | 两端 120 Ω（测约 60 Ω）；共地；短双绞线；核对位时序 / CAN-FD |
+| 电流采样饱和 / PGA 饱和 | 增益 / 偏置不当；分流阻值 / Vref | 反推满量程；核对 VREFBUF / 偏置；改分流或增益；检查零漂 |
+| 母线泵升 / 过压 | 再生制动、无泄放 / 制动电阻、OVP 设置 | 测母线电压；加泄放 / 制动；检查 OVP / 电源吸收能力 |
+| MCU 复位 / 通信异常 | 地弹 / 电源噪声 / 连接器 / 地环路 | 布局 / 去耦 / 单点地 / 共地；示波器多通道抓复位 / 电源 / 通信 |
+
+#### 6.4.4 带载、热、EMC 与可靠性验收（按项目规格裁剪）
+
+- **c1 参考规格**：10~51 V、250 W @28 V（≥41 V 降额到 150 W）、峰值 20 A、连续 5 A（自然冷却）/ 14~15 A（加强散热）、默认 PWM 30 kHz；测试必须按自己的板子 / 散热 / 电源能力设限，不拿官方额定值当“免验证”。
+- 记录：效率、母线 / 输出纹波、Vds 尖峰、相电流、热像 / 热电偶、输入功率；限值示例（按封装 / 环境 / datasheet 调整）：FET 壳温 < 90°C、驱动 < 85°C、母线电容 < 70°C、分流 < 70°C、电流纹波 < 15%、速度环超调 < 10%、CAN 1 Mbps 连续 1 h 不丢帧。
+- **EMC 预测试**：近场 150 kHz~30 MHz 基线；输入滤波 / snubber / 栅极电阻 / 屏蔽；整改后至少 3 个频点降 6 dB；记录整改前后；正式认证只做预测试，不宣称通过。
+- **可靠性**：降额 / 热循环 / 过孔 / 连接器 / 电容寿命；故障库至少 5 次真实故障的根因 / 修复 / 预防；版本 / 参数 / 波形归档；下一版改进清单。
+
+---
+
+## 7. 电机驱动软件与 FOC 最小闭环（整合原 24 周全栈方案）
+
+> 用于读懂并复现 moteus c1 固件 / 工具链、在现有 STM32G4 开发板或 FOC 板上做小功率实验。算法细节以仓库 [SVPWM](FOC与算法/SVPWM.md)、[无感 FOC 估算方法详解](FOC与算法/无感FOC估算方法详解_SMO_PLL_HFI.md)、[观测器学习路线](观测器学习路线.md)、[PI 参数整定](<PI参数整定/PI参数整定(工程整定).md>)、[电流环 PI 整定 IMC](<PI参数整定/电流环PI参数整定(IMC).md>)、[mc_foc_调试分析报告](mc_foc_调试分析报告.md) 为准；c1 固件与官方工具优先，MCSDK / SimpleFOC 仅作学习参照。
+
+### 7.1 软件分层与 BSP
+
+```text
+app/          main, state machine, commander
+comm/         UART, FDCAN, protocol, logging
+control/      foc.c, clarke, park, svpwm, pi, trajectory, sensorless
+drivers/      pwm, adc, dma, opamp, comparator, encoder, can
+bsp/          board.h, params.h, calibration       ← 换板只改这一层
+math/         cordic, dq, filters, fixed/float
+```
+
+- `foc_run()` 固定在 ADC 转换完成中断（或等价的实时控制中断）；示例控制频率：电流环 20 kHz、速度环 2 kHz、位置环 1 kHz（**按 c1 / 实际固件与 PWM 频率配置，不照抄**）。
+- 上位机只通过参数 ID 修改 `params`，不直接改控制状态；换板只改 `bsp/`，算法 / 参数可复用。
+- 先读 c1 固件的“硬件 ↔ 引脚 ↔ 外设配置”映射，再决定自己写哪些模块；不要一开始重写全部固件。
+
+### 7.2 方波六步与开环 VF
+
+- 霍尔换相表；六步 PWM；速度 / 换相周期计算。
+- 开环 VF：`Vd = 0; Vq = Kf·ω_est; θ += Δθ`；先保证相序 / 方向正确，再加负载。
+- 验收：空载平稳旋转；互换任意两相可修正方向；相序 / 电流方向与采样符号一致。
+
+### 7.3 FOC 核心公式与坐标变换
+
+```text
+Clarke（等幅 2/3）: iα = ia; iβ = (ia + 2ib) / √3
+Park:              id =  iα cosθ + iβ sinθ
+                   iq = −iα sinθ + iβ cosθ
+反 Park:           vα = vd cosθ − vq sinθ
+                   vβ = vd sinθ + vq cosθ
+SVPWM:             由 (vα, vβ, Vdc) 算扇区、作用时间、比较值；中心对齐
+```
+
+- 全程统一系数（等幅或等功率），**不能混用**；混用会让电流环增益偏差 `√(3/2) ≈ 1.225` 倍。
+- 三相电流 `ia + ib + ic = 0`，常见两相采样重构第三相；检查偏置 / 极性 / 相序。
+- 采样时刻与 PWM 中心对齐；低侧分流常见做法是把 ADC 触发放在低侧导通中点（避开开关沿）；确认 `t_low ≥ t_ADC + t_settle + t_blank + margin`；c1 的具体采样拓扑 / 触发时刻以 c1 原理图和固件为准。
+- 抗混叠：`fc < fs/2`（奈奎斯特），同时要按 PWM 频率与纹波衰减需求折中；更低 fc 会增加相位滞后 / 建立时间。
+
+### 7.4 电流环 / 速度环 / 位置环
+
+```text
+被控对象近似：1 / (Ls·s + R)
+Kp = Ls·ωc
+Ki = Rs·ωc          （Ki/Kp = Rs/Ls，零极点抵消）
+```
+
+- 例：20 kHz 电流环，可取 `ωc = 2π×500~1500 rad/s` 或按 `1/(3Ts)` 量级起步；最终靠阶跃 / 实测调整。
+- 速度环带宽约为电流环 1/10；位置环再低；速度环输出经软限幅给 Iq。
+- **抗饱和**：积分限幅 / 条件积分 / 反算；电压矢量限幅 `√(Vd² + Vq²) ≤ Vmax`；电流矢量限幅 `√(Id² + Iq²) ≤ Imax`；**不要 Id / Iq 独立硬限幅**（会改变矢量方向）。
+- **延迟补偿**：`θcomp = ωe·(T_adc + T_pwm + T_calc + T_filt)`；符号错误会让高速性能明显变差；总延迟按实际采样 / 更新 / 滤波链路测量或估算。
+- 速度 / 位置阶跃：处理限位、积分饱和、机械时间常数；先小 Iq、限流、限加速度。
+
+### 7.5 编码器、无感观测器、启动与切换
+
+**编码器 / 霍尔**：
+
+- SPI 磁编码器：核对 CPOL / CPHA、零位、方向、数据更新延迟；ABI：正交解码 / 索引；霍尔：120° 换相表。
+- 零位：`θelec = pp·θmech + θoffset`；多点 / 多电角锁定，误差目标 < 5° 电角度；零速保持无爬行。
+- 方向反：交换 A / B 或改定时器极性，**不要直接翻 PI 极性**；极对数 / 方向 / 零位一起核对。
+
+**SMO / PLL（进阶）**：
+
+```text
+is_est = f(us, is, Ls, Rs, ψ)
+Z = K·sign(is − is_est)          （滑动面 / 符号函数或饱和函数）
+eαβ ← 滤波后的反电势
+θ = atan2(eβ, eα)
+ω ← PLL 输出
+PLL：Kp = 2ζωn，Ki = ωn²（ζ ≈ 0.707；按所用 PLL 结构 / 标幺化核对）
+```
+
+- SMO 增益过大 → 抖振 / 噪声 / 电流纹波；过小 → 收敛慢 / 角度滞后 / 失锁。
+- 发散先查 `Rs / Ls / ψ`、`θcomp`、采样极性 / 电压重构、启动角，**不要先盲目提增益**；先降速 / 降 Iq / 退回有感。
+- 零低速无感：SPM 不强行；IPMSM 可试 HFI，记录噪声 / 适用边界。
+
+**启动与切换**：
+
+- 启动：预定位 → 强制角 / I-f 升速 → 反电势幅值 / 速度阈值 + 滞环 → 切闭环。
+- 切换：有感运行 → 加速到 `fe > 10~20 Hz` → 观测器并行 → 角度差 < 5° → 切换；降速到下限切回；记录角度 / 速度 / Iq / 母线。
+- 切换失败先查观测器角度 / 极性 / 参数 / 电流限幅 / 切换判据，不要只调 PI。
+
+### 7.6 状态机、保护、参数与调试
+
+- **状态机**：IDLE → ALIGN → START → RUN → FAULT → 恢复；故障锁存 / 重试策略明确；不能“带故障反复上电”。
+- **保护**：硬件 OCP < 1 µs 级封波；软件分级降额 / 重试 / 日志；故障码：过流 / 过压 / 欠压 / 过温 / 驱动 FAULT / 编码器 / 观测器发散。
+- **参数管理**：ID、版本、最小 / 最大、保存标志、修改时间；改参数不重编译；电机参数 `Rs / Ls / Ke / 极对数`；电流 / 电压定标；PI / PLL 参数；每次上电零电流校准；参数版本与固件 commit 绑定。
+- **调试工具**：VOFA+ / 串口绘图看 Id / Iq / θ / ω / 母线；STM32CubeMonitor / JScope 看结构化变量；Python pySerial 自动扫参 / CSV。
+- **示波器**：CH1 Vgs(HS)、CH2 Vgs(LS)、CH3 Vds(HS)、CH4 i_phase / 分流；≥100 MHz + 差分 / 隔离探头；参考地取 PGND（注意探头耐压与安全）。
+- **波形判据**：HS / LS 无同时导通；死区后沿无振铃；BST 不塌陷；开关沿无持续振荡；采样窗口无开关噪声；零电流偏置稳定；`Σi ≈ 0`。
+- c1 连接 / 配置 / 故障码读取优先用官方 `moteus` 工具 / Python 库 / CAN-FD 适配器，按 §3 S3 / S5 留日志。
+
+### 7.7 从 MCSDK 到独立开发：用 → 读 → 改 → 写
+
+| 步骤 | 做什么 | 产出 |
+|---|---|---|
+| **用** | 在现有 STM32G4 开发板 / 成品 FOC 板上跑 MCSDK（或 SimpleFOC），Motor Pilot / 串口看变量，保存启动 / 阶跃 / 带载 / 故障截图 | 基线波形 |
+| **读** | 从 ADC 中断 → Clarke → Park → PI → 反 Park → SVPWM → TIM1 比较值读一遍 | 数据流笔记 |
+| **改** | 改带宽 / 死区 / 采样点 / 观测器增益，记录“改 X → 现象 A → 根因 Y” | 至少 5 条实验 |
+| **写** | 空工程重建 PWM / ADC / Clarke / Park / SVPWM / PI / 编码器 / 观测器 / 状态机 / 保护 | 手写工程 / 最小 FOC |
+
+**常见误区**：把 MCSDK 当脚手架只改参数；追求完全不用 HAL 却跳过基础；跳过有感直接无感；参数不交叉验证；照抄 SMO 不推导增益；忽略电流采样时序 / 延迟 / 抗饱和。
+
+> 与 c1 的关系：moteus c1 使用自己的固件 / 工具链，不要求你先用 MCSDK 或手写整套 FOC 才能开始复刻；本节用于帮助理解 FOC 与调试原理，最终以能读 c1 固件 / 连接官方工具 / 定位真实故障为准。
+
+### 7.8 FOC / 控制 20 问（含简要答案）
+
+1. **极对数 7、3000 rpm，电频率多少？** 机械频率 `3000/60 = 50 Hz`；电频率 `fe = pp·fm = 7×50 = 350 Hz`。
+2. **Clarke 用等幅还是等功率？混用会让电流环增益偏差多少倍？** 全程统一；混用相差 `√(3/2) ≈ 1.225` 倍。
+3. **线电阻 0.6 Ω 的 Y 接电机，相电阻多少？** Y 接线电阻是两相串联，相电阻 `0.6/2 = 0.3 Ω`。
+4. **Rs = 0.3 Ω、Ls = 0.5 mH，目标带宽 800 Hz，Kp / Ki 多少？** `ωc = 2π×800 ≈ 5027 rad/s`；`Kp = Ls·ωc ≈ 2.51 Ω`；`Ki = Rs·ωc ≈ 1508 Ω/s`（按 `Kp + Ki/s` 结构，核对实现单位 / 采样周期离散化）。
+5. **电流环 20 kHz、电频率 350 Hz、延迟 25 µs，对应多少电角度？怎么补？** `Δθ = 360° × 350 × 25×10⁻⁶ ≈ 3.15°`；在 Park / 反 Park 角度加 `θcomp = ωe·ΣTdelay`，注意符号并在高速下验证。
+6. **死区 500 ns、20 kHz、48 V，电压误差多少？占比多少？** 占空比误差约 `t_dead·fsw = 1%`，平均电压误差量级约 `48×0.01 = 0.48 V`（实际随电流方向 / 开关状态变化，需死区补偿）。
+7. **为什么高边接近 100% 占空比时自举会失效？** 自举电容需要下管导通（或自举刷新电路）充电；高边长期导通会漏电掉压 → BST 欠压 / UVLO；需限制最大占空比 / 最小低侧导通时间 / 用 charge pump 或自举刷新。
+8. **峰值 10 A、Rds(on)@100°C = 10 mΩ，三相桥总导通损耗约多少？** 按正弦峰值 10 A：相电流 RMS `10/√2 ≈ 7.07 A`，三相总导通约 `3·Irms²·R ≈ 3×50×0.01 = 1.5 W`；若按直流 10 A 流过两管估算约 `2×10²×0.01 = 2 W`（按实际波形 / 调制 / 死区修正）。
+9. **分流阻值 / 封装 / 温漂？10 A 时耗散多少？** 例：1 mΩ @ 10 A 功耗 `I²R = 0.1 W`；5 mΩ @ 10 A = `0.5 W`；要选足够功率封装、低 TCR、低热电势，并做 Kelvin 采样。
+10. **1 LSB 对应多少 mA？Vos / TCR / Vref 各贡献多少误差？** `ΔI = (Vref/2^N)/(G·Rshunt)`；例 12-bit、3.3 V、G=20、1 mΩ：LSB≈0.806 mV → ΔI≈40 mA；误差按 `Vos/(G·R)`、TCR×ΔT、Vref 精度 / 温漂、ADC 量化与噪声分别预算。
+11. **抗混叠 RC 的 fc 约束？相位滞后 / 建立时间怎么取舍？** `fc < fs/2`，通常远低于 fs/2 以衰减 PWM 纹波；fc 越低滤波越好但相位滞后 / 建立时间越长，需保证在采样窗口内建立到目标精度。
+12. **ADC 触发为什么放在低侧导通中点？放错会采到什么？** 低侧导通中点远离开关沿，分流器上是被测相电流且开关噪声小；放错会采到开关振铃 / 死区续流 / 零矢量噪声，导致电流重构错误。
+13. **速度环和电流环带宽为什么差约 10 倍？** 级联控制要求内环远快于外环（约 5~10 倍分离），否则稳定性 / 响应差；机械时间常数通常也大于电气时间常数。
+14. **积分饱和什么时候发生？怎么防？** 输出达到电压 / 电流限幅但误差持续存在时积分累积；用积分限幅、条件积分、反算抗饱和、执行器饱和时停止积分。
+15. **矢量限幅和独立限幅的区别？为什么必须矢量限幅？** 矢量限幅限制 `√(Id²+Iq²) ≤ Imax` 保持矢量方向；独立限幅会改变 Id / Iq 比例与电流角，造成转矩波动 / 控制失真。
+16. **编码器零位怎么对？误差多少电角度？** 固定转子 / 施加已知电角度矢量，读编码器平均偏移，多点校准并核对方向 / 极对数；目标误差 < 5° 电角度，零速保持无爬行。
+17. **为什么零速下无感 FOC 不可观？低速方案是什么？** 反电势 `e = ψf·ωe`，零速 / 极低速反电势趋近 0，SMO / 反电势法不可观；低速用有感、I-f / V-f 开环、HFI（IPMSM）等。
+18. **SMO 增益过大 / 过小分别什么现象？** 过大：抖振、噪声、电流纹波 / 发热；过小：收敛慢、角度滞后、负载下失锁。
+19. **PLL 带宽 / 阻尼怎么定？Kp / Ki 多少？** 按二阶系统取 `ζ≈0.707`、`ωn` 按所需带宽与噪声折中；`Kp = 2ζωn`、`Ki = ωn²`（按实现 / 标幺化核对），带宽过高放大噪声、过低角度滞后。
+20. **无感切闭环判据？切换瞬间最容易出什么问题？** 判据：速度 / 反电势幅值达阈值、观测角与强制角 / 有感角误差 < 5°、母线 / Iq 稳定并加滞环；切换瞬间最易出现角度跳变 / 电流冲击 / 转矩冲击 / 失锁，需并行观测、平滑过渡、限流并留回退路径。
+
+---
+
+## 8. 作品集、简历与面试
+
+### 8.1 推荐的 3+1 个项目（以 c1 主线为先）
 
 | 项目 | 内容 | 硬指标 / 验收 | 对应能力 |
 |---|---|---|---|
@@ -1905,9 +3025,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 | **P3：6 层 SoC 核心板**（推荐 i.MX6ULL / STM32MP157D） | 需求 / 选型 → 电源树 → 原理图 → 6 层 PCB → 叠层 / 阻抗 / DDR 规则 → SI / PI 检查 → 打样 → bring-up → 压力 / margin | 能启动 Linux / 最小系统；DDR 压力通过；USB / 以太网 / MIPI 或显示至少 1 个接口跑通；有 bring-up / DVT 报告；有第二版改进清单 | 系统架构、SoC、DDR、SI/PI、DFM、bring-up |
 | **P4（进阶）：高速二代平台 / 量产项目** | RK3568 / RK3588 / Zynq UltraScale+ + LPDDR4/5 + PCIe Gen3/4 + MIPI + EMC 预扫 / 高低温 / 可靠性 | 8~10 层 / HDI / 背钻；DDR margin；PCIe 链路 / 损耗；EMC 整改；量产测试 / 良率；FA | 高级系统能力 |
 
-> 本轮只要求 **P0（moteus c1）**；P1/P2 可以作为 c1 功率 / 电源子模块的练习载体，P3/P4 属于完成 c1 后按 §3.6 扩展的高速方向。已有的 [驱动板电路分析-STM32G431](电路和硬件/驱动板电路分析-STM32G431.md)、[驱动板电路分析-ATK-PD6010B](电路和硬件/驱动板电路分析-ATK-PD6010B.md) 可用于读图 / 采样分析练习，不替代 c1 主线。
+> 本轮只要求 **P0（moteus c1）**；P1/P2 可以作为 c1 功率 / 电源子模块的练习载体，P3/P4 属于完成 c1 后按 §3.9 扩展的高速方向。已有的 [驱动板电路分析-STM32G431](电路和硬件/驱动板电路分析-STM32G431.md)、[驱动板电路分析-ATK-PD6010B](电路和硬件/驱动板电路分析-ATK-PD6010B.md) 可用于读图 / 采样分析练习，不替代 c1 主线。
 
-### 6.2 每个项目的交付包（作品集模板）
+### 8.2 每个项目的交付包（作品集模板）
 
 ```text
 项目名/
@@ -1925,7 +3045,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **README 必写 6 项**：项目目标（1 句）、硬指标（带数字）、架构图 / 照片、关键设计决策（为什么这么选）、测试结果（表 / 图）、失败与改进（真实故障最有价值）。
 
-### 6.3 简历 / 面试表达示例
+### 8.3 简历 / 面试表达示例
 
 - ❌ “熟悉 MOSFET、电源、高速电路，会画 4 层板。”
 - ✅ “独立完成 6 层 i.MX6ULL 核心板（DDR3L + eMMC + PMIC + USB + 以太网）：电源树 7 路 / 上电时序实测；按 NXP IMX6ULLHDG 与 DDR 仿真制定阻抗 / 等长规则；首版 bring-up 定位并修复 2 个启动问题；DDR 压力 / 高低温 margin 通过；输出 25 页 bring-up 与改版报告。”
@@ -1933,7 +3053,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 **STAR 法**：Situation（背景 / 约束）→ Task（你负责什么）→ Action（你做了什么计算 / 实验 / 取舍）→ Result（数字结果 + 复盘 / 预防）。
 
-### 6.4 高频面试题与回答要点（自测用）
+### 8.4 高频面试题与回答要点（自测用）
 
 | # | 问题 | 回答要点 |
 |---:|---|---|
@@ -1960,9 +3080,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 | 21 | 怎么选 SoC？ | 从需求出发：算力 / 内存 / 接口 / 电源 / 封装 / 热 / SDK / 参考设计 / 成本 / 供货 / 生命周期 / errata / 认证；做评分表；评估 SoM vs 自研；核对最坏功耗 / 峰值电流 / 时序；尽早要样品 / 评估板验证 |
 | 22 | 讲一个你定位过的最难硬件问题。 | 用 STAR + 数据：现象 / 复现条件 → 初始假设 → 分层排除 → 测量 / 实验 → 根因 → 修复 → 验证 / 预防；重点讲“怎么证伪假设”，不要只说“换了颗电容就好了” |
 
-> 电机驱动 / FOC 专项自测 20 问（含简要答案）见 §12.8；电机驱动专项能力自评见附录 B.2。
+> 电机驱动 / FOC 专项自测 20 问（含简要答案）见 §7.8；电机驱动专项能力自评见附录 B.2。
 
-## 7. 完整资料推荐
+## 9. 完整资料推荐
 
 > **使用原则**：
 > 1. **官方文档优先**：SoC 原厂硬件设计指南 / EVM 原理图 / JEDEC / PCI-SIG / USB-IF / MIPI / IPC 规范 > 二手文章。
@@ -1970,7 +3090,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 > 3. **支持正版**：教材 / 标准 / 课程通过出版社、官方或公司授权渠道获取；本文不提供盗版下载链接。
 > 4. **收藏 ≠ 学会**：同一主题选 1 本主教材 + 1 份原厂指南 + 1 个实操项目，学完再换。
 
-### 7.1 书单（按主题与优先级）
+### 9.1 书单（按主题与优先级）
 
 优先级：**★★★ 必读 / 手边书**；**★★ 选读 / 专题**；**★ 进阶 / 查阅**。
 
@@ -1981,7 +3101,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 | 邱关源 原著，罗先觉 修订《电路》（第 5 / 6 版，高等教育出版社） | 电路基本定律、等效、节点法、戴维南、储能 / 一阶电路、相量 / 频响、传输线；建议：第 1~4、6、7.1~7.4、8~9、11、18.1~18.3 章 | W1–W2，后面查阅 | ★★★ |
 | 童诗白、华成英《模拟电子技术基础》（第 5 / 6 版，高等教育出版社） | 二极管 / BJT / MOSFET、频率响应、反馈、运放与信号处理、直流电源；第 1 章是 MOSFET 入门，第 5 / 6 / 7 章用于运放 / 反馈 | W1–W20 查阅 | ★★★ |
 | 阎石《数字电子技术基础》（第 6 版，高等教育出版社） | 逻辑门、电平、组合 / 时序、触发器、ADC / DAC 基础 | W10 | ★★★ |
-| 王兆安、刘进军《电力电子技术》（第 5 / 6 版，机械工业出版社） | 器件、Buck / Boost、逆变、PWM / 驱动 / 保护、热设计；配 §11.2 功率板速查、§12 FOC 最小闭环 | W6–W9 | ★★★ |
+| 王兆安、刘进军《电力电子技术》（第 5 / 6 版，机械工业出版社） | 器件、Buck / Boost、逆变、PWM / 驱动 / 保护、热设计；配 §6.2 功率板速查、§7 FOC 最小闭环 | W6–W9 | ★★★ |
 | 袁雷、胡冰新、魏克银、陈姝《现代永磁同步电机控制原理及 MATLAB 仿真》（北京航空航天大学出版社，2016） | PMSM 数学模型、空间矢量 / SVPWM、矢量控制 / PI 整定、无感控制；建议：第 1~3 章（S2 / S5 主用），第 5~6 章无感进阶 | S2 / S5 | ★★★ |
 | Horowitz & Hill《The Art of Electronics》3rd /《Learning the Art of Electronics》 | 实战圣经：噪声、容差、运放、电源、数字；英文好可读原版 | W2 起选读 / 查阅 | ★★★（查阅） |
 | Paul Scherz & Simon Monk《Practical Electronics for Inventors》（4th；中文《实用电子元器件与电路基础》） | 零基础友好，图多；快速建立元件 / 电路直觉 | W1–W6 选读 | ★★ |
@@ -2041,9 +3161,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 | Patrick O'Connor & Andre Kleyner《Practical Reliability Engineering》（5th） | 可靠性工程实践：预计、试验、FMEA、数据分析 | 进阶 | ★★ |
 | ASM International《Microelectronics Failure Analysis: Desk Reference》 | 失效分析（FA）方法：X-ray、切片、SEM / EDX、开封等 | 进阶 / 查阅 | ★★ |
 
-> 如果只买 5 本：**童诗白《模电》 + 王剑宇《高速电路设计实践》 + Bogatin《信号完整性与电源完整性分析》 + Maniktala《精通开关电源设计》 + Ott《电磁兼容工程》**。要补 MOSFET 专题，先读原厂应用笔记（见 §7.3），比急着买大部头更有效。
+> 如果只买 5 本：**童诗白《模电》 + 王剑宇《高速电路设计实践》 + Bogatin《信号完整性与电源完整性分析》 + Maniktala《精通开关电源设计》 + Ott《电磁兼容工程》**。要补 MOSFET 专题，先读原厂应用笔记（见 §9.3），比急着买大部头更有效。
 
-### 7.2 标准与规范（最新版为准）
+### 9.2 标准与规范（最新版为准）
 
 | 类别 | 标准 / 规范 | 重点看什么 |
 |---|---|---|
@@ -2057,7 +3177,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 > JEDEC、IPC 标准可在官网注册 / 购买；PCI-SIG、USB-IF、MIPI 规范通常需会员 / 采用者权限或公开版本；公司内使用请遵守授权。**不要在项目里凭记忆写规范值，必须查对应版本。**
 
-### 7.3 原厂文档、应用笔记与设计指南（免费且高价值）
+### 9.3 原厂文档、应用笔记与设计指南（免费且高价值）
 
 | 来源 | 推荐资料 / 搜索关键词 | 用途 / 阶段 |
 |---|---|---|
@@ -2080,7 +3200,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 > **原厂文档的正确读法**：先读“硬件设计指南 / Layout Checklist”而不是整本 TRM；把每个“必须 / 推荐 / 禁止”变成 PCB / 原理图检查项；遇到标准值回到 JEDEC / 规范核对，因为厂商指南可能滞后或针对特定型号。
 
-### 7.4 在线课程、视频与公开课
+### 9.4 在线课程、视频与公开课
 
 | 平台 / 来源 | 推荐内容 | 说明 |
 |---|---|---|
@@ -2099,7 +3219,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 > 不要“课程收藏家”：同一阶段选 **1 门主课 + 1 个实践项目**；看完一节就动手验证；每门课至少做 1 个 lab 并写报告。
 
-### 7.5 工具与软件
+### 9.5 工具与软件
 
 | 类别 | 推荐工具 | 用途 / 说明 |
 |---|---|---|
@@ -2114,7 +3234,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 | **文档 / 协作** | Git + Markdown（本仓库风格）；draw.io / Visio；Excel / Python；BOM / 版本管理 | 把所有计算、评审、波形、故障卡版本化；这是高级工程师的“可复现”基础 |
 | **数学 / 分析** | Python（NumPy / SciPy / Matplotlib / pandas / scikit-rf）、MATLAB / Octave、Excel | 拟合损耗曲线、抖动统计、眼图 / S 参数处理、热 / 效率计算 |
 
-### 7.6 仪器、工具与预算（参考，不绑定品牌）
+### 9.6 仪器、工具与预算（参考，不绑定品牌）
 
 > 价格随市场变化，仅给量级；品牌 / 型号仅作检索方向。**购买前问自己：这台仪器每周会用几次？能否借 / 租 / 用公司 / 学校实验室？** 对高速硬件，**高频测量设备靠实验室 / 公司 / 租用更现实**，不要为了“看起来专业”背贷款买 1 GHz 示波器。
 
@@ -2151,9 +3271,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 5. **差分探头 + 热像仪 + 近场 + tinySA**：让测量安全、找热 / EMI 更快。
 6. **Tier 2**：不要先买；先用公司 / 学校 / 租用 / 第三方实验室，把预算留给板子（6 层板打样 + SMT 不便宜）。
 
-### 7.7 开放硬件、评估板与参考设计（学习素材）
+### 9.7 开放硬件、评估板与参考设计（学习素材）
 
-> 经过筛选的、有真实量产 / 长期交付记录且资料齐全的开源硬件案例（VESC / moteus / ODrive / EEZ / BeagleBone Black / Olimex / Arduino / MNT Reform）与选用顺序，见 **§10.3**。
+> 经过筛选的、有真实量产 / 长期交付记录且资料齐全的开源硬件案例（VESC / moteus / ODrive / EEZ / BeagleBone Black / Olimex / Arduino / MNT Reform）与选用顺序，见 **§2.2**。
 
 | 平台 / 项目 | 可学什么 | 备注 |
 |---|---|---|
@@ -2166,13 +3286,13 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 | **MNT Pocket Reform / MNT Reform** | 开源硬件笔记本主板（KiCad / 高密度多层 / DDR / 电源 / 接口） | 开源项目；适合进阶研读布局 |
 | **Novena** | 开源笔记本主板（i.MX6 + FPGA / SATA / 电源） | 较老但开源完整；看系统架构 |
 | **HackRF One** | 开源混合信号 / 射频 / USB / 电源；适合看高速混合信号布局 | RF 方向参考；注意与高速数字区别 |
-| **ODrive / VESC / STSPIN32G4 / TI InstaSPIN 评估板** | 电机驱动功率级、MOSFET、驱动、采样、保护、热 | 与 §3 c1 主线 / §10.3 开源案例配套；VESC / ODrive 开源资料可研究 |
+| **ODrive / VESC / STSPIN32G4 / TI InstaSPIN 评估板** | 电机驱动功率级、MOSFET、驱动、采样、保护、热 | 与 §3 c1 主线 / §2.2 开源案例配套；VESC / ODrive 开源资料可研究 |
 | **TI / ADI / ST / Infineon / MPS EVM** | 电源 / 运放 / 接口 / ADC 评估板，附带原理图 / BOM / 布局 / 测试报告 | 买 EVM 比从零搭快；先读官方测试报告再看自己的实测 |
 | **KiCad 官方 demo / 开源硬件仓库（oshwhub 等）** | 不同层数 / 封装 / 布线风格 | 看别人的设计时重点看：叠层、回流、去耦、保护、测试点、DFM |
 
 > 研读开放硬件时：**不要一开始就抄全部 PCB**。先看框图 / 电源树 → 再读关键电路 → 再对照 PCB 看布局 / 回流 / 等长 → 最后用自己的话写评审（哪些做得好、哪些有风险、如果是我会怎么改）。
 
-### 7.8 社区、网站与检索方法
+### 9.8 社区、网站与检索方法
 
 - **英文社区**：EEVblog Forum（eevblog.com/forum）、Reddit `r/AskElectronics` / `r/PrintedCircuitBoard`、Electrical Engineering Stack Exchange（electronics.stackexchange.com）、Signal Integrity Journal（signalintegrityjournal.com）、EDN（edn.com）、Electronic Design（electronicdesign.com）、Hackaday（hackaday.com）、Altium Resources（altium.com/resources）。
 - **中文社区**：21ic（21ic.com）、电子发烧友（elecfans.com）、立创开源硬件平台（oshwhub.com）/ 立创社区、硬十 / 硬件十万个为什么（hw100k.com）、硬禾、面包板社区（mbb.eet-china.com）、EETOP（eetop.cn，芯片 / SI / EDA 资料多）、开源硬件 / 电子 DIY 论坛。
@@ -2184,7 +3304,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
   - 对二手博客 / 视频保持怀疑：看它的测试条件、版本、是否引用原始资料；重要结论回到原厂文档 / 实测验证。
   - 用本仓库 / Git 建立自己的“资料索引 + 理论卡 + 故障卡”；收藏夹不如可检索的笔记。
 
-### 7.9 分阶段读书 / 资料路线（不贪多）
+### 9.9 分阶段读书 / 资料路线（不贪多）
 
 | 阶段 | 主教材（精读章节） | 原厂 / 免费资料 | 项目 / 实验 |
 |---|---|---|---|
@@ -2200,9 +3320,9 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 ---
 
-## 8. 模板、评审清单与避坑
+## 10. 模板、评审清单与避坑
 
-### 8.1 每周复盘模板（10 分钟）
+### 10.1 每周复盘模板（10 分钟）
 
 ```text
 日期 / 周次：
@@ -2216,7 +3336,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 需要求助 / 评审的问题：
 ```
 
-### 8.2 理论卡 / 故障卡模板
+### 10.2 理论卡 / 故障卡模板
 
 **理论卡（一页一个主题）**：
 
@@ -2246,7 +3366,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 遗留风险 / 需跟踪：
 ```
 
-### 8.3 设计评审清单（原理图 / PCB / 测试）
+### 10.3 设计评审清单（原理图 / PCB / 测试）
 
 **原理图评审**：
 
@@ -2282,7 +3402,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 - [ ] 产线：测试点可达、ICT / FCT 覆盖率、烧录 / 校准 / 序列号 / 追溯、不良品隔离 / 维修、良率统计。
 - [ ] 文档：测试报告、故障卡、DVT 结论、改版清单、设计包归档。
 
-### 8.4 常见误区与避坑（20 条）
+### 10.4 常见误区与避坑（20 条）
 
 1. **只收藏不学习 / 只看视频不动手**：没有实测和输出，等于没学。
 2. **先学完所有理论再动手**：学到 20%~30% 就带着问题做项目，回头补。
@@ -2305,7 +3425,7 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 19. **忽略规格 / 官方指南，抄二手博客**：版本 / 条件 / 引用错误；以 datasheet / 原厂指南 / 规范 / 实测为准。
 20. **不做文档 / 复盘**：做过就忘；故障卡 / 计算书 / 检查表才是你真正的资产。
 
-### 8.5 阶段结束后的自检（能讲清 + 能拿出证据）
+### 10.5 阶段结束后的自检（能讲清 + 能拿出证据）
 
 - [ ] 我能用 5 分钟讲清：MOSFET 开关过程、米勒平台、Rg 折中、SOA 为什么限制热插拔。
 - [ ] 我能现场画出一个 Buck 的功率回路 / 栅极回路 / 去耦回路，并说出每段为什么这样布局。
@@ -2319,1071 +3439,17 @@ Tj = Ta + P × RθJA                       （无散热器，RθJA 依赖 PCB，
 
 ---
 
-## 9. 30 天快速启动（如果今天就开始）
+## 11. 30 天快速启动（如果今天就开始）
 
 | 天 / 周 | 任务 | 产出 |
 |---|---|---|
-| D1–D3 | 读完本文 §0–§1、§2.3 自评；准备 / 借仪器：万用表、示波器、限流电源、焊台；整理工作台与安全 | 自评表 + 仪器清单 + 安全卡 |
+| D1–D3 | 读完本文 §0–§1、§1.5.3 自评；准备 / 借仪器：万用表、示波器、限流电源、焊台；整理工作台与安全 | 自评表 + 仪器清单 + 安全卡 |
 | D4–D7 | 跟 W1：测分压 / RC / 二极管 / 纹波 / 方波；看 [模电第1章](电路和硬件/模电/第1章-常用半导体器件.md) | 实验记录 + 5 张波形 |
 | D8–D14 | 跟 W2–W3：读 2 份 MOSFET datasheet；搭 PMOS/NMOS 开关；测 Vth / Rds(on) / 体二极管 / 温升；做参数卡 | 器件参数卡 + 测量报告 |
 | D15–D21 | 跟 W4：读 Vishay AN608；改 Rg 测米勒平台 / 振铃；写损耗估算 | 开关波形报告 + 损耗计算 |
-| D22–D30 | 跟 W5–W6：做半桥双脉冲 / SOA 计算；写《MOSFET 设计手册》初版；把 §11.1 数值感、§11.4 故障速查、§12 / 附录 B 的相关章节加入阅读 | DPT 报告 + SOA 计算 + 手册初版 |
+| D22–D30 | 跟 W5–W6：做半桥双脉冲 / SOA 计算；写《MOSFET 设计手册》初版；把 §6.1 数值感、§6.4 故障速查、§7 / 附录 B 的相关章节加入阅读 | DPT 报告 + SOA 计算 + 手册初版 |
 
 > 30 天后，你会拥有第一份可展示的“硬核”资产；接着按 §3 的 S0~S6 阶段任务推进。
-
----
-
-## 10. 抄板（逆向）学习法与成熟开源硬件案例
-
-> 本文所说的“抄板”是为学习而**逆向重绘、复刻并验证**，不是盗用 Gerber 直接生产或山寨销售。下面只保留对学习有用的方法、流程、案例与边界。
-
-### 10.1 什么是“抄板学习法”？为什么值得学
-
-**定义**：选一个成熟的实物产品（或开源 / 原厂参考设计）→ **逆向画出原理图** → 按原 PCB 的布局 / 布线复刻 → 元件、变压器自己选 / 自己绕 → 打样、贴片、测试 → 在原设计基础上改进。它**不是**把别人的 Gerber 文件复制去生产。
-
-**为什么值得学**：
-
-1. **成熟产品是“被市场验证过的参考设计”**：能长期卖，说明成本、良率、可靠性、供应链至少过了市场关；拆开看它的取舍，比只看理想化教材更真实。
-2. **逆向是最高强度的读图 / 读板训练**：从实物反推原理图、BOM、layout、测试点，会强迫你思考“这个元件为什么在这里、这个地为什么这样连、这个封装为什么选它”。
-3. **横向对比产生模式识别**：同一类产品看 3~5 个，会发现共用的经典模块（输入防护、DC-DC、LDO、MCU 最小系统、栅极驱动、电流采样、ESD、滤波……），形成自己的模块库。
-4. **开源 / 原厂参考设计是合法且完整的补充**：有完整文件、可复现、可验证；两者不矛盾——**商业拆解学“取舍与量产细节”，开源 / 参考设计学“完整可复现与验证”**。
-
-**5 个常见误区**：
-
-- **只抄形，不抄“为什么”**：画完原理图 ≠ 掌握；每个关键元件都要写“设计意图卡”（见 §10.5）。
-- **只信成熟产品 / 只信开源**：两者都可能是次优设计或有已知问题；必须自己按 §4 / §8 做最坏情况、降额、热、EMC 验证。
-- **开源 ≠ 随便用 / 能卖**：按 §10.6 核对 LICENSE、商标、固件；不要把参考设计复刻板直接当产品卖。
-- **一上来挑战 BGA / 盲埋孔 / 射频 / 市电**：先从 2~4 层、无盲埋孔、丝印清晰、datasheet 齐全的电源板 / MCU 板做起。
-- **以为画完图就掌握了产品**：固件算法、芯片内部、校准参数、变压器磁芯 / 气隙、结构模具、生产工艺，这些常抄不到。
-
-**适合新手的切入顺序**：
-
-1. 简单 2 层 MCU 板（如 **Arduino Uno R3**）→ 2. 低压电源模块（Buck / 多路输出反激，变压器自己绕）→ 3. 电机驱动功率级（如 **VESC**）→ 4. 4 层 MCU / SoC 最小系统 → 5. 6 层以上 SoC / 高速板（G6 后）。
-
-**边界提醒（否则容易踩坑）**：
-
-- **目的与去向**：个人学习、课程 / 授权项目、互操作性研究，与“把复刻板拿去卖 / 抄别家固件 / 用别家商标”是两件事；后者可能涉及著作权、专利、商标、商业秘密与不正当竞争；商用前找法务评估（见 §10.6）。
-- **安全**：市电 / 高压 / 大电容 / 电池 / 电机 / 变压器绕制，必须限流、放电、隔离、绝缘耐压测试，最好在实验室 / 有经验的人指导下进行。
-
-### 10.2 抄板（逆向）标准流程：10 步法
-
-> 适用对象：个人学习 / 课程项目 / 经授权的竞品分析。**第一块板不要选 BGA、盲埋孔、射频、市电或灌封模块**；先从 2~4 层、丝印清晰、datasheet 齐全的电源板 / MCU 板开始。每一步都留下文件，否则不算完成。
-
-1. **选目标**
-   - 做什么：明确学习目标（学电源 / 电机驱动 / MCU 最小系统）；选成熟、简单、可测、资料可查的板；确认法律边界（个人学习 / 授权）。
-   - 产出：目标板 1 块 + 可选的参考设计 / 开源工程。
-   - 常见坑：一上来选 BGA、盲埋孔、射频、灌封 / 打磨芯片、市电产品。
-
-2. **外部资料**
-   - 做什么：产品手册 / 规格书 / 接口定义 / 认证资料 / 官方开源文件 / 版本变更记录 / 已知问题；先看别人怎么总结，再自己验证。
-   - 产出：资料文件夹、框图草稿。
-   - 常见坑：只看拆解视频不自己测；把不同版本原理图混用。
-
-3. **外观与记录**
-   - 做什么：高清正反面 / 局部微距照片；记录板框尺寸、安装孔、连接器、丝印、芯片丝印、PCB 板号 / 版本；防静电。
-   - 产出：照片集、器件位置图、板框 / 尺寸记录。
-   - 常见坑：照片模糊 / 遮挡；拆件前不拍照；忽略板号 / 版本。
-
-4. **识别器件**
-   - 做什么：列出所有 IC / 连接器 / 变压器 / 功率器件 / 保护器件；查 datasheet；记录封装、极性、丝印、位号；建 BOM 草稿。
-   - 产出：器件清单、datasheet 文件夹、封装 / 极性标注。
-   - 常见坑：把相似丝印认错；忽略 DNP / 空焊 / 兼容焊盘。
-
-5. **电源树与框图**
-   - 做什么：从输入 → 保护 → 变换 → 各级电源 → 负载 / 接口，画系统框图和电源树；限流上电测各节点电压。
-   - 产出：框图、电源树、电压 / 电流测量表。
-   - 常见坑：不分清功率域 / 模拟域 / 数字域；不先测电源就乱量信号。
-
-6. **逆向原理图**
-   - 做什么：从连接器 / 电源 / 主芯片最小系统开始；用万用表通断 / 二极管档 / 限流上电测压对照；用 KiCad / 立创 EDA / Altium 复画；不确定项标“待确认”。
-   - 产出：原理图初版 + 待确认清单。
-   - 常见坑：死盯一根线；忽略地平面 / 网络名 / 0 Ω / 磁珠 / 不同地；带电测通断。
-
-7. **元件值与 BOM**
-   - 做什么：读阻容代码、查 datasheet；必要时拆件用 LCR 测；记录变压器匝比 / 电感 / 线径 / 磁芯（先拆解 / 测量，注意安全）；标精度 / 耐压 / 封装 / 第二货源。
-   - 产出：BOM（含实测值 / 备注 / DNP）、磁性元件参数表。
-   - 常见坑：只看丝印不测值；忽略电容直流偏压 / 极性 / 耐压；变压器只抄外形不测参数。
-
-8. **复刻 PCB**
-   - 做什么：测尺寸 / 孔位 / 板厚 / 层数；按原布局布线复刻（学习阶段先“一模一样”）；输出叠层 / 阻抗 / 规则 / Gerber / 坐标；盲埋孔确认板厂能力。
-   - 产出：PCB 工程、Gerber、BOM、坐标、叠层说明。
-   - 常见坑：把盲埋孔当通孔；忽略铜厚 / 孔径 / 热焊盘 / 敷铜；板厂做不了你的工艺。
-
-9. **打样 / 贴片 / 测试**
-   - 做什么：打样、贴片 / 手焊、限流上电；逐级测电源、时钟、复位、功能；与原板 / 参考设计对比关键点波形、效率、温升；记录差异。
-   - 产出：测试记录、波形对比、问题清单。
-   - 常见坑：一上电就满压满载；不带限流；差异不记录；不复核焊点 / 极性。
-
-10. **改版 / 创新 / 归档**
-    - 做什么：在理解原设计的前提下改一个变量（输入范围 / 保护 / 成本 / 热 / EMC），测通并复盘；写“设计意图卡” + 模块库；商用前做法律 / 安全 / 认证评估。
-    - 产出：改版报告、设计意图卡、模块库、差异 / 改进清单。
-    - 常见坑：只抄不改；或没抄明白就乱改；把原设计的 bug 一起抄走。
-
-**第 8 步的工艺提醒**：
-
-- **盲埋孔 / HDI**：不是所有板厂都能做；需要确认盲孔 / 埋孔的叠层、激光钻孔、填孔 / 电镀、阻抗能力与成本。初学先选无盲埋孔的 2~4 层板；确需盲埋孔时换有工艺能力的板厂。
-- **板厚 / 铜厚 / 载流**：大电流功率板（电机驱动 / 电源）要看铜厚、过孔数量、散热焊盘、开窗；不能只抄线宽。
-- **丝印 / 位号 / 测试点**：复刻时保留测试点与丝印含义，但别把原厂商标 / 型号丝印直接抄到要商用的板子上。
-
-**抄板记录模板（每个模块一张卡）**：
-
-```text
-模块 / 位号：
-在原产品中的功能：
-原设计为什么这样（拓扑 / 选型 / 布局 / 成本 / 散热 / EMC）：
-关键器件与参数（实测 / datasheet）：
-关键走线 / 回流 / 测试点：
-可能的失效模式 / 实测结果：
-我能改进什么（更便宜 / 更稳 / 更好测 / 更安全？）：
-是否可复用为模块（输入输出条件 / 注意事项）：
-```
-
-### 10.3 精选成熟开源硬件学习案例（按类别）
-
-> **筛选标准**（5 条）：① 有长期在售 / 多批次交付 / 商业出货记录，而不只是 demo；② 公开**原始设计文件**（原理图、PCB、BOM / Gerber）；③ 有**配套固件 / 软件 / 文档**；④ 版本 / 修订记录清晰；⑤ 许可清晰、可合法学习复用。  
-> **成熟度说明**：这里的“量产”不等于年销百万台；不少优秀的开源硬件是**长期小批量 / 工业长供 / 众筹量产**，但质量、资料和真实交付是可信的。以下成熟度判断来自公开资料，不是审计结论；访问日期 2026-12；许可 / 版本 / 链接以官方最新为准。
-
-> **使用方法**：每个类别开头先给出**本类优先级**（只按方案成熟度 + 资料完整程度排序，不同类别不混排）；需要按阶段选板时看 §10.4。
-
-#### A. 电机驱动 / FOC 控制器
-
-**本类优先级（方案成熟度 + 资料完整程度）**：
-
-1. **moteus（A2）** — 成熟度：高（美国 mjbots 商业产品，2019 年起持续销售、迭代多代）；资料：很完整（Apache-2.0，硬件 / 固件 / Python 库 / 文档 / 设计说明全开放）。现代 FOC 伺服首选参考；子型号学习顺序 r4.11 → c1 → r5 → n1 → x1（见 A2）。
-2. **VESC 官方 4.12（A1，含官方固件 / VESC Tool 生态）** — 成熟度：很高（2014 年至今、商业兼容生态大、长期使用验证）；资料：官方 4.12 完整（KiCad / Gerber / BOM / 固件 / 工具），但官方 6+ 仅数据手册 / STEP。电机驱动打基础首选，之后看第 4 项。
-3. **ODrive v3（A3）** — 成熟度：较高（历史商业量产、已 NRND）；资料：v3 硬件 + 固件完整（Altium / PDF / STEP / MIT），但新版闭源、v3 固件停止更新。适合作为双轴 FOC 对照案例。
-4. **VESC6_OPEN_HARDWARE（A1，非官方）** — 成熟度：中高（2025 年 Release1 台架 + 路试、2026 年仍在维护；个人 / 社区维护、仅 1 个 release）；资料：完整（KiCad / Gerber / BOM / CPL / 3D / 原理图 / 板级固件配置，MIT）。官方 4.12 之后看 VESC 6 现代硬件的首选社区资料。
-5. **Cheap-FOCer-2（A1，非官方）** — 成熟度：中（社区验证多、417★，但 v0.9 停在 2023 年，有 DRV8301 SMT 已知问题）；资料：较完整（原理图 / Gerber / BOM / CPL / 订购与装配指南，CC BY-SA 4.0）。低成本 VESC 6 入门备选。
-
-**A1. VESC（Vedder Electronic Speed Controller）**
-
-- **项目**：开源 BLDC / PMSM 电调；2014 年由瑞典工程师 Benjamin Vedder 发起；2025 年起官方硬件由 **VESC Labs AB** 负责（此前长期由英国 Trampa Boards 生产）；应用覆盖电动滑板、e-bike、机器人、电动船等，有长期商业销售与大量兼容产品，属于成熟商用平台。
-- **介绍**：
-  - **官方开放度**：官方**最后公开的完整硬件工程是 VESC 4.12**（2014–2015 年代；KiCad 原理图 / PCB、Gerber、BOM，CC BY-SA 4.0）。2026 年官网迁移后，旧 VESC 6 / 6 Plus / 6 MK5 / 75/300 原理图外链已 404；当前在售的 VESC 6 后续产品（Classic / Classic+ / Duet / Minim / Pronto / Maxim 等）官方公开的硬件资料主要是**数据手册 + STEP 模型**，不再公开完整原理图 / PCB。
-  - **非官方最新稳定资料**（补官方 4.12 之后的空白）：
-    - **VESC6_OPEN_HARDWARE**：按官方 VESC 6 原理图实现的完整 KiCad 工程，MIT 许可，2025–2026 持续维护；`Release1`（2025-09）含原理图 / PCB、Gerber、BOM / CPL、3D 与板级固件配置；作者称已通过台架测试与数月 e-bike 路试（持续 2 kW+）。适合学 VESC 6 的新架构（三电阻采样、更新布局）。
-    - **Cheap-FOCer-2**：基于 VESC 6 的低成本社区版（v0.9，417★ / 91 fork，最后更新 2023，CC BY-SA 4.0）；2 层 PCB + TO-220 MOSFET，35 A 持续 / 70 A 峰值、12S；配套原理图 PDF、Gerber、BOM / CPL、订购与装配指南，适合低成本入门练习。
-  - **适合学**：4 层大电流三相桥；MOSFET / 栅极驱动 / 自举 / 死区；分流器 + 运放电流采样；STM32F4 + CAN / USB / PPM；辅助电源；过流 / 过压 / 温度保护；大电流地与散热布局；固件与硬件配置对应。
-  - **注意**：官方与社区资料都要自己复核；社区版未经 VESC 官方认证，打样前核对原理图 / BOM / 封装 / 勘误，先限流上电、固定负载测试。Cheap-FOCer-2 有 DRV8301 SMT 连锡导致 5 V 失控的已知问题，首次上电前建议补焊 / 检查；且其固件为社区维护版。VESC 是商标，商业生产遵守官方 trademark policy，不要做山寨；大电流 / 电机测试必须限流、固定负载、注意安全。
-  - **对应本路线**：W3–W6 MOSFET / 驱动 / DPT；G1–G4；Lab 1–4、Lab 10。
-- **资料下载链接**：
-  - **官方入口**
-    - VESC Project 新站（含 VESC Tool 下载入口）：https://vesc-project.com/
-    - 官方文档：https://vesc-project.com/docs/
-    - 官方资源页：https://vesc-project.com/resources/
-    - 官方商标政策：https://vesc-project.com/trademark-policy/
-    - 官方硬件公司 VESC Labs：https://www.vesclabs.com/ ，硬件下载页（数据手册 + STEP）：https://vesclabs.com/downloads/
-    - 在售产品官方数据手册 PDF：[Classic](https://vesclabs.com/datasheets/vesc_classic_datasheet.pdf)、[Classic+](https://vesclabs.com/datasheets/vesc_classic+_datasheet.pdf)、[Duet](https://vesclabs.com/datasheets/vesc_duet_datasheet.pdf)、[Maxim+](https://vesclabs.com/datasheets/vesc_maxim_plus_150v_datasheet.pdf)、[Pronto](https://vesclabs.com/datasheets/vesc_pronto_datasheet.pdf)、[Minim](https://vesclabs.com/datasheets/vesc_minim_datasheet.pdf)；[Classic STEP 模型](https://www.vesclabs.com/wp-content/uploads/2026/01/classic_step.zip)
-  - **官方 VESC 4.12 完整开源硬件工程（KiCad / PCB / Gerber / BOM）**：https://github.com/vedderb/bldc-hardware
-    - 原理图 PDF：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.pdf
-    - KiCad 原理图：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.sch
-    - KiCad PCB：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC_4.kicad_pcb
-    - Gerber ZIP：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/Gerber/Gerber.zip
-    - BOM（.ods）：https://raw.githubusercontent.com/vedderb/bldc-hardware/master/design/BLDC4.12_BOM.ods
-    - 整个仓库 ZIP：https://codeload.github.com/vedderb/bldc-hardware/zip/refs/heads/master
-  - **官方固件 / 工具**
-    - 官方固件：https://github.com/vedderb/bldc
-    - 官方 VESC Tool 源码：https://github.com/vedderb/vesc_tool
-  - **非官方最新稳定资料：VESC6_OPEN_HARDWARE（MIT，推荐）**
-    - 仓库：https://github.com/craigg96/VESC6_OPEN_HARDWARE
-    - Release1 页面：https://github.com/craigg96/VESC6_OPEN_HARDWARE/releases/tag/Release1
-    - Release1 快照 ZIP（约 6 MB）：https://codeload.github.com/craigg96/VESC6_OPEN_HARDWARE/zip/refs/tags/Release1
-    - main 最新 ZIP（约 34 MB）：https://codeload.github.com/craigg96/VESC6_OPEN_HARDWARE/zip/refs/heads/main
-    - 原理图 PDF（仓库内副本）：[V6mk6](https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/Published%20Schematics/V6mk6.pdf)、[VESC 6 MK5](https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/Published%20Schematics/VESC_6_mk5.pdf)
-    - KiCad PCB：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/VESC6_OPEN_HARDWARE.kicad_pcb
-    - Gerber ZIP：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/FABRICATION/RELEASE1/gerber/VESC6_OPEN_HARDWARE.zip
-    - BOM CSV：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/FABRICATION/RELEASE1/bom/VESC6_OPEN_HARDWARE-bom.csv
-    - CPL CSV：https://raw.githubusercontent.com/craigg96/VESC6_OPEN_HARDWARE/main/FABRICATION/RELEASE1/cpl/VESC6_OPEN_HARDWARE-all-pos.csv
-  - **非官方成熟低成本方案：Cheap-FOCer-2（CC BY-SA 4.0）**
-    - 仓库：https://github.com/shamansystems/Cheap-FOCer-2
-    - 整个仓库 ZIP（约 94 MB）：https://codeload.github.com/shamansystems/Cheap-FOCer-2/zip/refs/heads/master
-    - 原理图 PDF：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/Schematic.pdf
-    - Gerber ZIP：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/gerber.zip
-    - BOM CSV：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/bom.csv
-    - CPL CSV：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/cpl.csv
-    - 5 板 LCSC BOM：https://raw.githubusercontent.com/shamansystems/Cheap-FOCer-2/master/5XBomLcsc.csv
-    - 订购指南：https://github.com/shamansystems/Cheap-FOCer-2/blob/master/guides/ordering/readme.md
-    - 装配指南：https://github.com/shamansystems/Cheap-FOCer-2/blob/master/guides/assembly/readme.md
-
-> **VESC 资料现状说明**：VESC 官方在 2026 年更换网站，原 `vesc-project.com/sites/default/files/...` 下的 VESC 6 / 6 Plus / 6 MK5 / 75/300 原理图 PDF 链接已全部 404。官方目前只对在售的 VESC 6 后续产品提供数据手册 / STEP 模型，不再公开原理图 / PCB；官方最后公开的完整开源硬件工程是 **VESC 4.12**。想看更接近现代的 VESC 6 硬件，用上面的 **VESC6_OPEN_HARDWARE**（最新、MIT、有 Release1）或 **Cheap-FOCer-2**（低成本、社区验证多、但更新停在 2023）；两者都是非官方资料，未经 VESC 官方认证，必须自行验证后再打样，且不得使用 VESC 商标或冒充正版。
-
-**A2. moteus（mjbots）—— 资料最完整的现代开源伺服**
-
-- **项目**：现代开源无刷伺服 / FOC 控制器；美国 **mjbots Robotic Systems LLC**（2019 年起）开发并商业销售；面向机器人关节、四足机器人、科研与工业自动化，已迭代 r4 / r5 / c1 / n1 / x1 等多代，属于专业小批量商用。当前公开硬件方案有 **r4.11、r5、c1、n1、x1** 五种。
-- **介绍**：
-  - **开放度**：**硬件 + 固件 + Python 库 + 文档全开放**，仓库 `Apache-2.0`；`hw/` 含各型号原理图 / PCB（r5 / c1 / x1 为 KiCad，r4.11 / n1 为 Eagle）、封装库、STEP、BOM；`fw/` 为 STM32 固件；`lib/` 是 Python 客户端；`docs/` 含硬件规格、引脚、编码器、CAN 协议与各版本文档。
-  - **全系共同点**：STM32G4 主控；集成式磁编码器接口；FOC 位置 / 速度 / 力矩控制（带加速度 / 速度限制轨迹）；CAN-FD（5 Mbps）；控制环 15–30 kHz；同一套固件 / Python 库 / 文档；默认 PWM 频率与功率 / 电流限值因型号差异很大（见下）。
-  - **c1 成熟度 / 可量产确认（2026-12）**：mjbots 官方商店持续在售（$69；10–99 件 $65、100+ 件 $61；2026-12 检索时显示 2,478 in stock；产品页提供 EC declaration of conformity；另有 $149 开发者套件、$19 散热片）；2024-04-30 发布，硬件经 r1.0 → r1.1 → r1.2 多版迭代；`DESIGN.md` 公开 errata 与修复；2025 年官方更新功率 / 连续电流标定；主仓库至 2026-12 仍在维护。结论：**已量产出货的成熟专业小批量参考设计**；但自产 / 改版仍需自行导出 Gerber / BOM / CPL，完成 SMT、热管理、DVT、EMC / 安规认证并遵守 Apache-2.0 与 mjbots 商标政策（CE 声明只覆盖原产品，不自动覆盖你的板）。
-  - **五种方案与学习优先级**（规格来自官方 README 与 hardware 文档；Peak Power 会随输入电压与 PWM 频率线性降额）：
-    1. **r4.11 —— 学习首选（经典主线，资料 / 示例最多）**：10–44 V（≤10S），900 W @30 V（≥38 V 降到 400 W），100 A 峰值；12 A 自然冷却 / 32 A 强制冷却；14.2 g，46×53 mm；默认 PWM 30 kHz。硬件是 **Eagle**（`hw/controller/`，含 r4.3–r4.11 多版）。优点：文档、教程、社区案例和固件验证最充分，最适合先建立 moteus 整体架构认知；缺点：Eagle 工程、44 V 耐压不是最高。
-    2. **c1 —— §3 当前实践主线（KiCad 小功率 + 可量产参考 + 改版 / 勘误教材）**：10–51 V（≤12S），250 W @28 V（≥41 V 降到 150 W），20 A 峰值；5 A 自然冷却 / 14~15 A 强制冷却；8.9 g，38×38×9 mm；默认 PWM 30 kHz。硬件是 **KiCad**（`hw/c1/`）+ `DESIGN.md`，记录了 r1.0 问题（3.3 V 稳压器、栅极电阻、CAN 终端位置等）与 r1.1 修复，是学原理图评审 / 改版的最好样本；功率最小，只适合小执行器 / 云台。若按本文件 §3 做实践项目，**先用 c1**；其余型号作为后续扩展。
-    3. **r5 —— 第三看（最新紧凑型 KiCad 工程）**：10–34 V（≤8S），600 W @26 V（≥32 V 降到 200 W），100 A 峰值；15 A 自然冷却 / 42 A 强制冷却；10.0 g，40×40×9 mm；默认 PWM 20 kHz。硬件是 **KiCad** 模块化工程（`hw/r5/`：h_bridge / gate_driver / current_sense / power_input / stm32g4 等分页），适合学现代 KiCad 工程组织与高功率密度布局；短板是 34 V 耐压偏低、社区资料少于 r4.11。
-    4. **n1 —— 第四看（高功率 + 接口扩展，Eagle）**：10–54 V（≤12S），1.3 kW @36 V（≥44 V 降到 667 W），100 A 峰值；9 A 自然冷却 / 26 A 强制冷却；14.6 g，46×46×8 mm；默认 PWM 20 kHz。硬件是 **Eagle**（`hw/n1/`）+ 详细 `DESIGN.md`（引脚分配、AUX1/AUX2 复用、RS422、CAN 58 V 总线故障保护等）；适合学 12S 千瓦级功率级与接口扩展，但 Eagle 工程、文档偏工程笔记。
-    5. **x1 —— 第五看（最高连续电流 + 热设计进阶）**：10–54 V（≤12S），1 kW @36 V（≥44 V 降到 500 W），120 A 峰值；25 A 自然冷却 / 62 A 强制冷却；23.8 g，56×56×10 mm；默认 PWM 15 kHz。硬件是 **KiCad**（`hw/x1/`），含风扇电路、RS422、12 V 辅助电源；适合学风扇散热 / 大电流布局 / 扩展接口；体积重量最大、原理图最复杂，建议前四个看熟后再读。
-  - **只看 KiCad 的话**：顺序改为 **c1 → r5 → x1**，再回头读 r4.11 / n1 的 Eagle 工程对照。
-  - **适合学**：现代 FOC 伺服（高动态、力矩 / 速度 / 位置控制）；STM32G4 实时控制；高精度电流采样 / 编码器（磁编码器 / 增量 / SPI）；CAN-FD / UART；不同功率等级的功率级、栅极驱动、去耦与散热取舍；KiCad 与 Eagle 工程组织；硬件修订与 errata 管理；Python 工具链。对应 G6 / P7 高级，也可在 W3–W6 选读其功率级 / 驱动。
-  - **注意**：仓库 README 明确警告这是**中等功率电力电子**，有安全风险；先读 `docs/`、限流上电；bazel 构建与固件较复杂，第一遍先读硬件和文档，不急着改代码；`Apache-2.0` 需保留声明，商标属 mjbots；同型号不同 revision 的耐压 / 器件 / 接线有差异，打样前按对应 revision 的工程与 `DESIGN.md` 核对。
-- **资料下载链接**：
-  - 全部设计 / 固件 / Python 库 / 文档：https://github.com/mjbots/moteus
-  - 在线文档：https://mjbots.github.io/moteus/
-  - 硬件规格 / 电气限值 / 功率降额：https://mjbots.github.io/moteus/reference/hardware/
-  - 各方案硬件目录：
-    - `hw/` 总目录：https://github.com/mjbots/moteus/tree/main/hw
-    - r4.11（Eagle，`hw/controller`）：https://github.com/mjbots/moteus/tree/main/hw/controller
-    - r5（KiCad，`hw/r5`）：https://github.com/mjbots/moteus/tree/main/hw/r5
-    - c1（KiCad + DESIGN.md，`hw/c1`）：https://github.com/mjbots/moteus/tree/main/hw/c1 ；设计说明：https://github.com/mjbots/moteus/blob/main/hw/c1/DESIGN.md
-    - n1（Eagle + DESIGN.md，`hw/n1`）：https://github.com/mjbots/moteus/tree/main/hw/n1 ；设计说明：https://github.com/mjbots/moteus/blob/main/hw/n1/DESIGN.md
-    - x1（KiCad，`hw/x1`）：https://github.com/mjbots/moteus/tree/main/hw/x1
-
-**A3. ODrive v3.x（历史开源版本）—— 双轴 FOC 经典**
-
-- **项目**：高性能双轴 FOC 伺服控制器；美国加州 **ODrive Robotics**（2017 年成立）推出；面向机器人、自动化与科研，v3 系列多年商业销售（现已 NRND）；当前 Pro / S1 / Micro 仍在售，但硬件与固件不再开源。
-- **介绍**：
-  - **开放度**：v3.4 及更早的**硬件工程文件 + v3.x 固件 / 工具开源（MIT）**；v3.6 之后与 Pro / S1 / Micro 的板级文件、当前固件已闭源 / 不再公开，公开的 v3.x 固件也不再活跃开发。
-  - **适合学**：双轴 FOC + 编码器；STM32F4 + DRV8301 等外置栅极驱动 / 电流采样；大电流 4 层板；制动电阻 / 能量回馈；USB / CAN / UART；上位机配置与校准；量产产品版本演进与“开源转闭源”的商业教训。作为 A1 / A2 的对照案例。
-  - **注意**：**不要拿 ODrive 名字做产品**；不要以为最新 ODrive 硬件还开源——选 v3 历史文件；v3.x 固件 MIT 但已停止更新；商标 / 许可按官方仓库；大电流安全注意同上。
-- **资料下载链接**：
-  - 硬件仓库（v2 / v3 Altium、PDF、STEP、库）：https://github.com/odriverobotics/ODriveHardware
-  - v3.5 原理图 PDF：https://raw.githubusercontent.com/odriverobotics/ODriveHardware/master/v3/v3.5docs/schematic_v3.5.pdf
-  - 固件 / GUI / 工具 / 文档：https://github.com/odriverobotics/ODrive
-
-#### B. 开关电源 / 电源系统 / 电源测试
-
-> **先说实话**：**“纯开关电源（充电器 / 适配器 / 服务器电源）+ 长期海量量产 + 全部开源”的项目非常少**（安规、EMC、成本、工艺都是门槛）。下面以 **EEZ 开源电源系统**为主案例，补充小功率 USB-C PD 开源项目，以及“非开源但资料完整”的原厂参考设计。
-
-**本类优先级（开源项目，按方案成熟度 + 资料完整程度）**：
-
-1. **EEZ BB3 / H24005（B1）** — 成熟度：高（OSHWA 认证、Crowd Supply 量产 / 长周期销售、固件与模块长期维护）；资料：很完整（硬件 + 固件 + MicroPython / SCPI + 文档，多模块）。开源电源系统首选；注意市电安全与各模块许可不同。
-2. **PD Micro（B2）** — 成熟度：中低（2021 年单次众筹小批量交付 294 名支持者）；资料：较完整（KiCad 5 / 固件 / 文档）。仅作 USB-C PD 小功率专题参考。
-
-**非开源参考（不计入开源排序）**：
-
-- **原厂参考设计（B3，TI / ST / Infineon / onsemi / MPS 等）** — 不是开源硬件，但方案成熟度、实测数据与资料完整度很高；做反激 / 正激 / LLC / PFC 等纯开关电源时，参考优先级高于大多数开源项目。
-
-**B1. EEZ BB3 / EEZ H24005 —— 开源可编程台式电源 / 电源测试系统**
-
-- **项目**：开源模块化可编程电源 / 测试测量系统；克罗地亚萨格勒布公司 **Envox d.o.o.**（EEZ / Envox Experimental Zone）开发；用于电子实验室、教学、维修与自动化测试；H24005 自 2015 年起开源，BB3 自 2018/2019 年起开发，均通过 Crowd Supply 众筹量产 / 长周期销售，属于小批量专业仪器。
-- **介绍**：
-  - **开放度**：**硬件（KiCad / Eagle 原理图、PCB、Gerber、BOM、结构）+ 固件 + MicroPython / SCPI + 文档**开放；OSHWA 认证：BB3 `HR000002`、DCM224 `HR000007`、DCP405+ `HR000120`、BB3+ `HR000123`（各模块许可不同：TAPR / GPL / CC BY-SA 等，以仓库为准）。
-  - **适合学**：AC 输入保护 / 软启动 / 辅助电源；**同步 Buck（DCM224 用 LT3763，双路 1–24 V / 4.9 A）**；可编程 CV / CC、电压 / 电流采样与校准；DCP405 0–40 V / 5 A 功率级；STM32F769 + TFT + 编码器 + USB / Ethernet / SCPI / MicroPython；模块化背板与模块 ID / 校准存储；结构 / 散热 / 风扇控制；量产测试 / BOM / 修订管理。对应 W7–W9、G2；高级可研究 DCM224 的同步 Buck 与 STM32F7 系统板。
-  - **注意**：**市电 / 高压部分必须严格按安规与实验室安全操作**；DCM224 已 retired；BB3 的 DCP405 / 模块需要 48 V 工业电源模块（部分 AC/DC 是外购模块，不是全部从市电开始设计）；各模块许可 / OSHWA 范围不同，商用逐项核对；H24005 是较早版本，入门可先看 BB3。
-- **资料下载链接**：
-  - BB3 硬件 / 文档：https://github.com/eez-open/modular-psu
-  - BB3 固件：https://github.com/eez-open/modular-psu-firmware
-  - H24005 硬件：https://github.com/eez-open/psu-hw
-  - H24005 固件：https://github.com/eez-open/psu-firmware
-  - KiCad 库：https://github.com/eez-open/eez-kicad-libraries
-  - 官方介绍：https://www.envox.eu/eez-bb3
-  - OSHWA 认证：[BB3 HR000002](https://certification.oshwa.org/hr000002.html)
-
-**B2. PD Micro（补充，USB-C PD 小功率电源）**
-
-- **项目**：Arduino 兼容的 USB-C PD 受电 / 控制板，可获取 5–20 V；由 **Ryan Ma（中国香港）** 个人发起，通过 Crowd Supply 众筹；面向 USB-C PD 供电、电机控制 / 大功率 LED 原型与测试，2021 年完成小批量交付（294 名支持者）。
-- **介绍**：
-  - **开放度**：全开源，KiCad 5 原理图 / PCB + 固件 + 文档；Crowd Supply 项目页含交付记录与更新。
-  - **适合学**：USB-C PD 协议 / 受电端、电压请求、VBUS 功率路径、保护、Arduino 库、KiCad 小功率板布局。
-  - **注意**：小批量 / 非长期海量；PD 控制器 / 电源路径设计与高功率适配器不同；不要拿它当“大功率开关电源”教材。
-- **资料下载链接**：
-  - 硬件 / 固件 / 文档：https://github.com/ryan-ma/PD_Micro
-  - 项目页：https://www.crowdsupply.com/ryan-ma/pd-micro
-
-**B3. 纯开关电源 / 反激 / LLC / PFC：用原厂参考设计补位（非 OSHW）**
-
-- **项目**：TI（美国）、ST（瑞士 / 意法半导体）、Infineon（德国）、onsemi（美国）、MPS（美国）等芯片原厂的 Reference Design / EVM。
-- **介绍**：
-  - 面向工业电源、适配器、服务器、汽车等真实量产场景，参考设计通常带原理图、BOM、Gerber、变压器规格、测试报告与效率 / 热 / EMI 数据，很多经过实测，接近“可量产参考”；它们**不是开源硬件**（按原厂条款使用），但工程成熟度和资料完整度很高。
-  - 如果目标是学**反激 / 正激 / LLC / PFC / 多路输出电源**并接近量产，最完整的免费资料通常来自这些原厂参考设计；按“拓扑 + 功率 + 输入电压”筛选，先读测试报告与 BOM，再决定是否打样；复刻 / 改版前按原厂许可确认商用权限。
-  - 建议第一块电源抄板对象：多路输出反激电源模块（自己绕变压器）——可在低电压 / 实验室安全条件下，用 EEZ 的 AC/DC 辅助电源或原厂反激 EVM 练习；市电部分建议在实验室 / 导师指导下做。
-- **资料下载链接**：
-  - TI Reference Designs：https://www.ti.com/reference-designs
-  - ST、Infineon、onsemi、MPS 等原厂官网的 Reference Design / EVM 搜索页（按拓扑与功率筛选）。
-
-#### C. MCU / SoC 系统级主板
-
-**本类优先级（方案成熟度 + 资料完整程度）**：
-
-1. **Arduino Uno R3（C3）** — 成熟度：极高（十余年海量出货）；资料：对它的复杂度而言完整（官方 EAGLE / PDF / CAD / 文档，生态大）。第一块抄板 / 读图首选，但设计简单，不能代表高速 / 高功率。
-2. **BeagleBone Black（C1）** — 成熟度：高（2013 年至今长期在售，OSHW US000236）；资料：完整（OrCAD / Allegro / Gerber / BOM / 系统参考手册 / Linux）。SoC 主板首选参考；源文件为 Allegro / OrCAD，复杂度高。
-3. **Olimex A20-OLinuXino-LIME2（C2）** — 成熟度：高（2012 年至今、工业级长期供货、OSHWA BG000039）；资料：较完整（Eagle、原理图、手册、revision、Linux / Buildroot）。工业长供 SoC 参考；工程较老。
-4. **MNT Reform（C4）** — 成熟度：中（小批量数百台持续发货、多个版本）；资料：很完整（KiCad / 固件 / 外壳 / 手册，CERN OHL-S 2.0 + GPLv3）。系统级全开源整机进阶参考；复杂度高，不宜作为第一块板。
-
-**C1. BeagleBone Black（BeagleBoard.org）—— 经典开源 SoC 单板机**
-
-- **项目**：开源硬件单板机（OSHWA `US000236`）；美国密歇根州非营利组织 **BeagleBoard.org Foundation** 设计，社区共同维护，授权制造伙伴生产；面向嵌入式 Linux 学习、教育、工业控制、机器人与创客；2013 年起长期商业销售。
-- **介绍**：
-  - **开放度**：TI AM335x（Cortex-A8）+ DDR3 + PMIC + eMMC + Ethernet + HDMI + USB；Linux / Debian 软件生态成熟；官方仓库提供 OrCAD 原理图、Allegro PCB、Gerber、BOM、PDF 原理图、系统参考手册（System Reference Manual）、合规文件；支持 PADS / xDX 参考设计。
-  - **适合学**：应用处理器最小系统（电源树 / PMIC / DDR3 / eMMC / 时钟 / 复位 / 启动）；高速接口（Ethernet PHY、HDMI、USB）；多层板布局 / 叠层 / 回流 / 去耦；Linux 启动与驱动；原理图 / PCB 源文件（Allegro / OrCAD）规范；长生命周期产品的资料组织。对应 W10–W19 选读。
-  - **注意**：板子复杂度不低（DDR3 + 多层板），**不要第一块就整板复刻**；先读 PDF 原理图 + 电源树 + DDR 章节，再挑一个子系统画；源文件是 Allegro / OrCAD，不是 KiCad，但 PDF / Gerber / BOM 可直接学习；硬件许可按官方仓库 / OSHW 标注。
-- **资料下载链接**：
-  - OrCAD / Allegro / Gerber / BOM / 手册：https://github.com/beagleboard/beaglebone-black
-  - OSHWA 认证：https://certification.oshwa.org/us000236.html
-
-**C2. Olimex A20-OLinuXino-LIME2 / A20-SOM-EVB —— 长期工业供应的开源 Linux SBC**
-
-- **项目**：全开源 Linux 单板机（OSHWA `BG000039`；A20-SOM-EVB `BG000127`）；保加利亚 **Plovdiv** 的 **Olimex Ltd**（1991 年成立，自建工厂生产）设计制造；面向工业控制、嵌入式 Linux、教学与长期供货项目；OLinuXino 系列自 2012 年起持续迭代并销售，提供 `-40~+85°C` 工业级型号和长周期供货承诺。
-- **介绍**：
-  - **开放度**：Allwinner A20 双核 Cortex-A7 + DDR3 + 千兆以太网 + eMMC / NAND / SPI + SATA + PMIC；硬件源文件（Eagle CAD）、原理图 PDF、用户手册、GPIO 文档、Linux 镜像 / Buildroot 支持齐全；官方提供多个 revision 与变更记录。
-  - **适合学**：低成本 / 工业级 SoC SBC 的电源树、DDR3、PMIC、以太网、SATA / eMMC、USB、调试口、扩展接口；Eagle CAD 工程；硬件 revision 管理与兼容性；长生命周期 / 工业温度设计。对应 W10–W19 选读。
-  - **注意**：Eagle 工程较老但完整；第一遍可只读原理图 / 变更日志与关键模块；工业级选型 / 长期供货思路比“性能”更值得学；硬件许可 `CC BY-SA 3.0 US`，保留署名 / 相同方式共享。
-- **资料下载链接**：
-  - 硬件目录（Eagle / 旧 revision / 模板 / revision log）：https://github.com/OLIMEX/OLINUXINO/tree/master/HARDWARE/A20-OLinuXino-LIME2
-  - 主仓库（文档 / 软件）：https://github.com/OLIMEX/OLINUXINO
-  - 产品页：https://www.olimex.com/Products/OLinuXino/A20/A20-OLinuXino-LIME2/open-source-hardware
-  - OSHWA 认证：https://certification.oshwa.org/bg000039.html
-
-**C3. Arduino Uno R3 —— 入门级开源 MCU 板 / 海量量产经典**
-
-- **项目**：ATmega328P 8 位 MCU 开发板；意大利公司 **Arduino**（Arduino S.r.l.，起源 2005 年意大利 Ivrea；2025 年被美国 Qualcomm 收购，仍以 Arduino 品牌独立运营，总部 / 研发主要在意大利）；面向教育、创客、原型开发与小型嵌入式项目；Uno 系列全球海量出货十余年，是“开源硬件 + 大规模商业化”的典型代表（官方板 + 大量兼容板）。
-- **介绍**：
-  - **开放度**：官方公开 EAGLE CAD、PDF 原理图、DXF、datasheet；硬件开源（官方 licensing 说明：衍生板通常需同许可开源，多为 `CC BY-SA 4.0`）；软件 IDE / 库 / 教程生态庞大。
-  - **适合学**：**第一块抄板 / 读图练习**：2 层板、元件少、原理图直观；USB 转串口、5 V / 3.3 V 电源、晶振、复位、ICSP、排针、丝印 / 测试点；BOM 与封装；EAGLE → 其他 EDA 的迁移；成本 / 设计取舍。对应 W1–W2。
-  - **注意**：太简单，不能代表高速 / 高功率设计；**Arduino 是商标**，衍生板不能用 Arduino 名称且通常需按官方许可开源；适合作为“入门第一块”，后面必须升级到 VESC / EEZ / BeagleBone 等复杂板。
-- **资料下载链接**：
-  - 官方文档 / 下载入口：https://docs.arduino.cc/hardware/uno-rev3
-  - 原理图 PDF：https://docs.arduino.cc/resources/schematics/A000066-schematics.pdf
-  - CAD 文件 ZIP：https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip
-  - EAGLE 参考 ZIP：https://content.arduino.cc/assets/UNO-TH_Rev3e-reference.zip
-  - 许可说明：https://support.arduino.cc/hc/en-us/articles/4415094490770-Licensing-for-products-based-on-Arduino
-
-**C4. MNT Reform（进阶：全开源笔记本 / 系统级整机）**
-
-- **项目**：全开源硬件笔记本（CERN OHL-S 2.0 + GPLv3）；德国柏林公司 **MNT Research GmbH** 开发；面向开源硬件爱好者、隐私 / 维修权 / 模块化计算用户与开发者；2020 年发布，通过 Crowd Supply 与官方商店小批量持续发货（数百台级别），属于真实小批量商用的全开源整机。
-- **介绍**：
-  - **开放度**：主板 + 键盘 + 触控板 / 轨迹球 + 电池包 + 外壳 + 固件 + 文档；**KiCad 源文件** + STEP / STL / FreeCAD；Debian Linux；后续有 Reform Next / Pocket Reform 等版本。
-  - **适合学**：系统级硬件集成；SoM / 核心板 + 载板架构；DDR4 / LPDDR4、eDP / MIPI-DSI、PCIe / M.2、USB、Gigabit Ethernet、LiFePO4 电池与电源路径、机械 / 结构 / 散热 / 键盘 / 轨迹球；KiCad 大型工程设计；开源固件 / Linux 集成。只适合 G6 / 高级阶段选读。
-  - **注意**：系统复杂度高，**不要作为第一块板**；小批量模式，性能 / 供应与量产消费电子不同；部分 CPU 模块的固件 / 内部设计开放程度不同（以具体版本为准）；许可证要求署名 / 相同方式共享 / 源代码。
-- **资料下载链接**：
-  - KiCad / 固件 / 外壳源文件：https://source.mnt.re/reform/reform
-  - 手册（原理图 / BOM）：https://mntre.com/documentation/reform-handbook/
-  - 官网：https://mntre.com/
-
-#### D. 备选、谨慎参考与不建议作为主案例的项目
-
-**本类仅作补充 / 避坑，不参与主案例优先级；按参考价值排序**：
-
-1. **SimpleFOC（D4）** — 成熟度：中（软件 / 社区生态强，官方板为教育 / 创客小批量，不是企业级大功率量产硬件）；资料：较完整（固件库 / Shield / DriveShield / 文档）。FOC 算法与调试的软件补充。
-2. **Tinymovr（D3）** — 成熟度：中（商业产品，但公开仓库只到 v3.0 快照，v3.1+ 固件闭源）；资料：硬件以模型 / 图纸为主，不是完整生产 PCB 发布。仅作 FOC 固件 / 控制思路阅读材料。
-3. **Raspberry Pi（D1）** — 成熟度：极高（海量量产），但不是完整开源硬件（不公开完整 PCB / BOM）；只作平台 / 测试，不作开源抄板对象。
-4. **ODrive v3.6+ / Pro / S1 / Micro（D2）** — 商业闭源，只作对照；学 ODrive 用 A3 的 v3 历史文件。
-5. **GitHub 一次性 SMPS / 原型（D5）** — 成熟度 / 资料不足，只练拓扑与 KiCad，不贴“量产级”标签。
-6. **三无 VESC 克隆 / 无许可复刻板（D6）** — 不买不抄不仿；社区 VESC 6 只看 A1 的 VESC6_OPEN_HARDWARE / Cheap-FOCer-2。
-
-**D1. Raspberry Pi**
-
-- **项目**：英国 **Raspberry Pi Ltd**（剑桥）的商业单板机，面向教育、嵌入式与工业，海量量产。
-- **介绍**：不是完整开源硬件（官方仅公开部分原理图，不公开完整 PCB 源文件 / 全量 BOM）。只用作软件 / 接口 / 性能测试平台，不作为“开源抄板”对象。
-- **资料下载链接**：无（商业单板机，官方仅公开部分文档 / 原理图，不公开完整 PCB / BOM 源文件）
-
-**D2. ODrive v3.6+ / Pro / S1 / Micro**
-
-- **项目**：美国 ODrive Robotics 仍在售的商业产品。
-- **介绍**：新硬件电路 / PCB 与当前固件不公开（v3.x 为历史开放版本，见 A3）。只学 v3 历史文件；需要现代资料改用 moteus / VESC。
-- **资料下载链接**：见 A3 的 ODriveHardware / ODrive 历史仓库（仅 v3 历史文件）
-
-**D3. Tinymovr / Motionlayer**
-
-- **项目**：希腊 Komotini 的公司（2019 年起，现更名 Motionlayer）的商业机器人 FOC 控制器。
-- **介绍**：公开仓库是 v3.0 快照，硬件目录以模型 / 图纸为主，不是完整 PCB 生产发布；v3.1+ 固件为闭源二进制。只作为 FOC 固件 / 控制思路阅读材料。
-- **资料下载链接**：https://github.com/tinymovr/Tinymovr
-
-**D4. SimpleFOC（补充）**
-
-- **项目**：开源 FOC 固件库与配套驱动板；由 Antun Skuric（克罗地亚籍，项目起源于法国 INRIA / 现居瑞士）发起的开源社区项目（非公司），面向教育、创客与低功率 FOC；官方小板由团队成员 / Makerfabs 等销售，有社区小批量出货，但不是企业长期大功率量产硬件。
-- **介绍**：作为软件 / 控制算法的补充，配合 VESC / moteus 硬件学习；适合先理解 FOC 算法、PID、编码器、电流采样，再对照 VESC / moteus 的工业实现。
-- **资料下载链接**：
-  - 固件库：https://github.com/simplefoc/Arduino-FOC
-  - Shield 硬件：https://github.com/simplefoc/Arduino-SimpleFOCShield
-  - DriveShield 硬件：https://github.com/simplefoc/SimpleFOC-DriveShield
-  - 文档：https://docs.simplefoc.com/
-
-**D5. GitHub 上一次性 SMPS / 原型项目**
-
-- **项目**：多为个人 / 学生 / 小团队发布的学习或原型项目（来源分散、无公司量产记录）。
-- **介绍**：不少只有原理图 / PCB，缺 EMC、安规、热、长期可靠性、量产测试；项目自述多为“prototype / educational”。可练拓扑与 KiCad，但不要贴“量产级”标签；纯 SMPS 用 B3 原厂参考设计补位。
-- **资料下载链接**：无固定链接；在 GitHub 按项目 README、LICENSE、release、实测记录筛选。
-
-**D6. 三无 VESC 克隆 / 无许可复刻板**
-
-- **项目**：电商 / 论坛上来路不明、无 LICENSE、无版本、无测试记录的 VESC 克隆板。
-- **介绍**：可能侵犯商标 / 许可，且安全、器件、工艺无保证，不买不抄不仿。社区 VESC 6 资料只选 A1 中有 LICENSE、有 release、有测试记录的 **VESC6_OPEN_HARDWARE** / **Cheap-FOCer-2**；买正版或用官方 VESC 4.12 / 上述社区资料自己做学习板。
-- **资料下载链接**：无（不建议使用）；参考 A1 的官方与社区链接。
-
-### 10.4 按阶段选用：现在该读 / 抄哪块板？
-
-> **不要同时读 8 个项目**。按你的阶段只选 1 个主案例 + 1 个小练习；同一阶段的其他项目只看目录 / 框图，不深入。选板前先看 §10.3 各类别开头的“本类优先级”。本节 W 编号沿用原高速硬件路线阶段名，仅作选板主题参考；本路线执行阶段以 §3 的 S0~S6 为准。
-
-- **W1–W2 基础：Arduino Uno R3（最简单）**
-  - 本周动作：下载官方 EAGLE / PDF 原理图；按“电源 → USB 串口 → MCU → 晶振 / 复位 → 排针”分块读；用万用表 / 示波器测一块 Uno 或兼容板的关键点；尝试重画 1 页原理图。
-  - 产出：1 页逆向原理图 + BOM 草稿。
-  - 不要做：现在碰 DDR / 盲埋孔。
-
-- **W3–W6 MOSFET / 驱动：VESC 4.12 + 社区 VESC 6 + 现有驱动板 / 电机板**
-  - 本周动作：读 VESC 4.12 原理图的三相桥、栅极驱动、自举、电流采样、保护；对照 §4.1 的 MOSFET / DPT，在自己的驱动板上测 Vgs / Vds / 采样波形；学有余力再对照 §10.3 A1 的 VESC6_OPEN_HARDWARE（或 Cheap-FOCer-2）看 VESC 6 的三电阻采样与布局差异。
-  - 产出：功率级 / 驱动 / 采样“设计意图卡”。
-  - 不要做：直接复刻整块电调。
-
-- **W7–W9 电源 / PI：EEZ DCM224 / BB3 AUX-PS + Buck EVM**
-  - 本周动作：读 DCM224 同步 Buck 原理图、采样 / 限流 / 输出滤波；读 BB3 AUX-PS 输入保护 / 软启动；对照 EEZ 测试报告与自己的 Buck 实验（Lab 5–6）。
-  - 产出：Buck 拓扑 / 器件 / 布局对照表 + 1 页“若我改版怎么改”。
-  - 不要做：一上来抄市电部分。
-
-- **W10–W12 MCU / SoC / PCB：BeagleBone Black 或 Olimex A20-LIME2（先读，不整板抄）**
-  - 本周动作：读电源树 / PMIC / DDR / eMMC / 以太网 / 调试口；对照自己的 4 层板设计；W13 后再读叠层 / 回流 / 等长章节。
-  - 产出：电源树 / 启动框图 / 器件清单。
-  - 不要做：第一块板就抄 BBB / LIME2 整板。
-
-- **W13–W19 SI / 接口：BeagleBone Black + MNT Reform（选读高速部分）**
-  - 本周动作：读 DDR3 / eMMC / HDMI / Ethernet / PCIe / eDP / MIPI-DSI 相关原理图与 PCB 布局；把 §4.4 checklist 用在上面；做仿真 / 局部复刻（如 DDR 端接 / 去耦）。
-  - 产出：接口 checklist + 叠层 / 回流 / 布局笔记。
-  - 不要做：同时深挖所有接口。
-
-- **W20 EMC / 热 / 测试：任意上面项目的原理图 / 布局 + 现有板**
-  - 本周动作：用 §8.3 评审清单审 VESC 功率级或 EEZ 电源模块；找它的保护 / 接地 / 滤波 / 散热设计；写一份 DVT 测试项。
-  - 产出：评审记录 + DVT 清单。
-  - 不要做：只抄加屏蔽罩等表面做法。
-
-- **G6 / P7 高级：moteus（现代全开源；先看 r4.11，再看 c1 / r5 / n1 / x1）或 MNT Reform（系统级整机）或 EEZ BB3（电源系统）**
-  - 本周动作：选 1 个，按 §10.5 的 7 天案例法深入研究；做 1 个小复刻 / 改进（如 VESC 电流采样、EEZ Buck 子块、moteus 功率级中一块）；读其固件 / 配置 / 测试；核对许可。
-  - 产出：案例报告 + 小复刻 / 改进板 + 设计意图卡 + 模块库。
-  - 不要做：只停留在收藏仓库。
-
-- **抄板专项（Lab 13）：多路输出低压反激 / Buck 模块 → 电机驱动功率级 → 4 层 MCU 最小系统 → 6 层以上（G6 后）**
-  - 本周动作：按 §10.2 的 10 步法完整走一次：选板 → 逆向原理图 → BOM → 复刻 PCB → 打样测试 → 改进；高压 / 市电必须有人指导。
-  - 产出：逆向报告 + 复刻板 + 测试对比 + 设计意图卡。
-  - 不要做：一上来抄盲埋孔 / BGA / 射频 / 市电板。
-
-**按目标的一句话选择**：
-
-- 想转高速硬件 / 做 SoC 核心板：重点 **BeagleBone Black、Olimex A20-LIME2、MNT Reform**；VESC / EEZ 补功率与电源底层。
-- 想做电源 / 电机驱动：重点 **VESC、moteus、EEZ DCM224 / BB3**；BeagleBone / Arduino 补 MCU / 系统 / 软件边界。
-- MNT Reform 含 KiCad 工程、7 块开源 PCB、结构 / 固件 / OS，是“系统级全开源”的极佳进阶教材，但不是消费级海量量产，不要把它当唯一标准。
-
-### 10.5 案例学习模板：7 天吃透一个开源硬件项目
-
-> 适用于 §10.3 任意项目；目标是“读懂为什么”，不是“下载完仓库就收藏”。每天 45–90 分钟，第 7 天输出一页报告。
-
-| 天 | 任务 | 产出 |
-|---|---|---|
-| **D1 概览与边界** | 读 README / 产品页 / 版本历史 / LICENSE / 已知 bug；确认它解决什么问题、指标是什么、哪个版本适合读；下载 1 个 release tag（不要追 main 最新） | 1 页项目卡：定位 / 指标 / 版本 / 许可 / 最大风险 |
-| **D2 框图与电源树** | 看原理图第一页 / 框图；画系统框图、电源树、接口清单；标出关键 IC 与连接器 | 框图 + 电源树 + 接口表 |
-| **D3 关键电路** | 读功率级 / 模拟前端 / 驱动 / 接口 / MCU 最小系统中 2~3 个模块；对照 §4 相关知识；写“为什么这样设计” | 2~3 张设计意图卡 |
-| **D4 BOM 与选型** | 对照 BOM / 原理图，挑 5~10 个关键器件查 datasheet；记录选型依据、降额、第二货源、成本量级 | 关键器件选型表 |
-| **D5 PCB 与布局** | 看 PCB 源文件 / Gerber / 3D / 布局图：叠层、功率回路、栅极回路、去耦、地平面、热、连接器、测试点；对照 §8.3 检查表 | 布局 / 叠层 / 热检查笔记 |
-| **D6 软件 / 固件 / 测试** | 找到固件入口、板级配置、采样 / 控制环路 / 通信 / 保护阈值；读测试 / 校准方法；对照原理图网络 | 硬件-软件映射表（哪个引脚 / 采样 / 保护） |
-| **D7 输出与改进** | 写 1 页案例报告：3 个值得学的设计、1 个我认为可改进 / 有风险的设计、如果我来改会怎么做；归档到模块库 | 案例报告 + 改版 / 小复刻清单 |
-
-**从“抄”到“改”的四级台阶（对应能力成长）**：
-
-1. **1:1 复刻**：原理图 / PCB / BOM 能对上，能测通 → 学会“看得懂、画得出”。
-2. **改一个参数 / 器件**：换耐压 / 电流 / 成本 / 封装，验证最坏情况 → 学会“会选型 / 会算”。
-3. **改一个功能 / 保护 / 指标**：加输入保护、软启动、CAN、提高耐压 / 降低纹波、改善热 / EMC → 学会“会设计”。
-4. **重新架构 / 自研产品**：根据需求定义平台、选 SoC / 电源 / 拓扑、做 DFM / 测试 / 量产 → 学会“对产品负责”。
-
-**模块库建议**（每抄完一块板都往这个库里加卡）：
-
-- 输入保护 / 反接 / 热插拔 / 软启动；DC-DC（Buck / Boost / 反激）；LDO / 基准 / 模拟滤波；
-- MCU / SoC 最小系统（电源 / 时钟 / 复位 / Boot / 调试）；存储（DDR / eMMC / QSPI / SD）；
-- 电机驱动（半桥 / 栅极驱动 / 自举 / 电流采样 / 保护 / 编码器接口）；
-- 接口（USB / Ethernet / CAN / I2C / SPI / UART / MIPI / HDMI / PCIe）；
-- ESD / 浪涌 / EMC 滤波 / 屏蔽 / 接地；热 / 结构 / 测试点 / DFM。
-
-### 10.6 法律、许可与安全边界（必读）
-
-#### 10.6.1 法律 / 许可底线
-
-- **不要把复刻板直接当产品卖**：个人学习、课程 / 授权逆向、互操作性研究，与“复制别人产品外观 / PCB / 固件 / 商标去销售”不同；后者可能涉及著作权、专利、商标、商业秘密与不正当竞争。商业项目请先咨询公司法务并做专利 / 商标检索。
-- **不要复制固件 / 私有密钥 / 校准数据**：硬件抄板只能帮助你理解硬件，固件常受著作权保护；需要固件功能时，自己写或使用有许可的开源固件。
-- **开源项目按 LICENSE 使用（逐层核对）**：
-
-  - **CC BY-SA 4.0**（VESC 4.12 官方硬件、Cheap-FOCer-2、Arduino 硬件）：署名、提供许可链接、标明修改、衍生作品相同方式共享；不要用原作者 / Arduino / VESC 商标。
-  - **Apache-2.0**（moteus）：保留版权 / 许可 / NOTICE；含专利授权条款；商标另行许可。
-  - **MIT**（ODrive 旧版硬件 / 固件、SimpleFOC、VESC6_OPEN_HARDWARE）：保留版权与许可声明；无担保；商标不授权。
-  - **CERN OHL-S 2.0**（MNT Reform）：源码 / 设计文件可得、通知、署名、相同方式共享；文档 / 固件常另有 GPL 等许可。
-  - **TAPR OHL / GPL / CC BY-SA 混合**（EEZ BB3 各模块）：逐模块核对；硬件、固件、文档可能不同许可；GPL 固件分发需提供对应源码 / 安装信息。
-  - **OSHWA 认证**（BeagleBone Black、Olimex、EEZ）：OSHWA 只是“符合开源硬件定义”的标识，不是许可证；实际权限看硬件 / 固件 / 文档各自的 LICENSE。
-
-> 以上不是法律意见；许可原文与最新版本以项目仓库为准；商用 / 二次分发前务必让法务确认。
-
-#### 10.6.2 安全底线
-
-- **市电 / 高压**：隔离变压器、漏电保护、限流、放电、绝缘 / 耐压测试；非专业 / 无人指导下不要碰 220 V 及以上；抄板时不要通电徒手触摸。
-- **大电容 / 电池 / 电机**：断电后测残压；电池防短路 / 防过充；电机固定 + 防护罩 + 急停；大电流母线 / 驱动板需预充 / 保险丝 / 泄放。
-- **变压器绕制**：绝缘胶带 / 挡墙 / 线径 / 匝数 / 气隙 / 耐压测试；温升 / 饱和 / 漏感要验证；不要只抄外形。
-- **焊接 / 拆件 / 化学处理**：通风、护目镜、防烫；不随意打磨芯片 / 用腐蚀性化学品开封；需要时找专业 FA 实验室。
-- **仪器**：示波器探头额定电压 / 差分 / 隔离；不能用普通探头测浮地高边；限流电源先接好再上电。
-
-### 10.7 本周行动清单（抄板 / 开源案例版）
-
-- [ ] 从 §10.3 中按当前阶段只选 **1 个主案例**（例如 W1–W2 选 Arduino Uno；W3–W6 选 VESC；W7–W9 选 EEZ DCM224；W10–W12 选 BeagleBone Black / Olimex）。
-- [ ] 下载 1 个 release tag 的原理图 PDF + BOM + LICENSE；先读 README 与版本说明，不急着克隆 / 编译全部代码。
-- [ ] 完成 D1–D2：一页项目卡 + 框图 + 电源树。
-- [ ] 在 §10.4 的行动里选一个“小输出”：1 页逆向原理图 / 1 张模块卡 / 1 份 BOM 对比 / 1 次实测波形对比。
-- [ ] 把新学到的 1 个成熟模块加入 §10.5 的模块库；写下“如果我来改，会改什么”。
-- [ ] 若做 Lab 13：先选简单、无盲埋孔、2~4 层的板；高压 / 市电 / BGA / 盲埋孔放到后面，并找导师 / 实验室支持。
-- [ ] 完成本周后，把项目卡 / 设计意图卡链接回本文件 §10.3 对应案例，形成自己的案例库。
-
-### 10.8 延伸：其他值得关注的电机控制开源项目（含国内）
-
-> 本节是 §10.3 的补充索引，只收录前面未展开的电机控制项目；**不参与 §10.3 各类别内的优先级排序，原内容与优先级不变**。所列 GitHub 链接已于 2026-12 实测可访问 / 可克隆；星数为 2026-12 约数，仅作社区热度参考。
->
-> **总体判断**：国内有一批很好的“教学 / 低成本 FOC”开源项目（DengFOC、miniFOC、TinyFOC-HAL、FPGA-FOC 等），但工业级、大功率、长期维护且软硬件全开源的项目仍明显少于国外；多数国内项目采用 GPL / AGPL，商用前先看 LICENSE。大电流 / 高压项目（STMBL、MP2-ESC 等）必须先读安全说明。
-
-#### 国内项目
-
-**1. DengFOC（灯哥开源 FOC）—— 国内入门资料 / 社区首选**
-
-- **项目**：ESP32 双路无刷 FOC 驱动板 + 极简 FOC 库；由灯哥开源团队（ToanTech）维护；硬件仓库约 1550★（GPL-3.0），库约 690★（GPL-2.0）。
-- **介绍**：
-  - 硬件：12–24 V，双路总功率 240 W（单路最大 120 W），在线电流检测最大 3.3 A；ESP32（Lolin32 Lite）主控；支持 IIC（AS5600）、ABI / SPI（AS5047P / AS5048）、PWM、Hall 编码器；V3.0 含 BOM、原理图、PCB、Gerber（EasyEDA JSON）与配套 Arduino 例程。
-  - 资料：官方 PDF 使用文档、视频课程、配套平衡车 / 倒立摆 / 四足机器人示例；`DengFOC_Lib` 资源占用小，直接暴露电角度、Iα / Iβ 等中间量，适合学 FOC 算法实现。
-  - 注意：偏教育 / 小功率云台电机，最后更新 2024-02；GPL 许可（硬件 GPL-3.0、库 GPL-2.0），商用需评估传染性；官网仅 HTTP 可访问。
-- **资料下载链接**：
-  - 硬件仓库：https://github.com/ToanTech/Deng-s-foc-controller
-  - FOC 库：https://github.com/ToanTech/DengFOC_Lib
-  - 官方文档：http://dengfoc.com/
-
-**2. miniFOC —— 极致低成本的国产 FOC**
-
-- **项目**：面向国产供应链的低成本 FOC 方案（GD32F130G6U6 + EG2133），约 1130★，AGPL-3.0。
-- **介绍**：5–18 V，最大 5 A（约 90 W），最高 30 kHz PID；SVPWM、UART 力矩控制；硬件为 EasyEDA JSON / 原理图 PDF，含固件、Doxygen 文档与制造资料。定位是学“低成本选型 + 算法裁剪”；**无电流环**，V2 在 dev 分支开发但主仓停在 2023-10，不适合直接当高性能伺服。
-- **资料下载链接**：https://github.com/ZhuYanzhen1/miniFOC
-
-**3. TinyFOC-HAL —— 较新的 MIT 国产小功率 FOC**
-
-- **项目**：STM32F411 + DRV8313 的小型 FOC 驱动器，软硬件 + 教程，约 140★，MIT，2026-03 仍有更新。
-- **介绍**：硬件成本约 70 元；5 kHz 电流环、1 kHz 速度 / 位置环、七段式 SVPWM；AS5600 编码器、INA240 电流采样；含 EasyEDA Pro 工程、STEP 模型和完整 CubeMX / HAL 固件。适合国内入门第二看（许可比 DengFOC 更宽松、工程较现代），但只适合小功率云台电机，社区规模较小。
-- **资料下载链接**：https://github.com/wenzhenqian50/TinyFOC-HAL
-
-**4. FPGA-FOC —— FPGA / Verilog 方向的国内代表**
-
-- **项目**：基于 FPGA 的纯 Verilog FOC 控制器（电流环），约 1010★，GPL-3.0。
-- **介绍**：纯 Verilog、平台无关；AS5600 角度 + AD7928 相电流 ADC（12 bit）+ 3 路 PWM / EN；含 RTL 仿真（iverilog）、UART 电流监视、`gerber_pcb_foc_shield.zip`。适合学 FPGA 硬件加速 FOC、定点运算和 SVPWM 数据通路；不是 MCU 路线，需自备 FPGA 板与功率驱动板；最后更新 2023-09。
-- **资料下载链接**：https://github.com/WangXuan95/FPGA-FOC
-
-**5. Ctrl-FOC-Lite —— 名气大，但没有项目级 LICENSE 且已停更**
-
-- **项目**：稚晖君（peng-zhihui）基于 SimpleFOC 的 STM32F103 评估套件，约 1330★。
-- **介绍**：Altium 硬件工程（已打样验证）+ HAL 固件移植（README 标注 WIP）；适合看 STM32 HAL 下的 SimpleFOC 工程组织和硬件设计。注意：仓库**没有项目级 LICENSE 文件**（仅内置的第三方库带 LICENSE），最后更新 2022-02，复用 / 商用前需联系作者确认授权。
-- **资料下载链接**：https://github.com/peng-zhihui/Ctrl-FOC-Lite
-
-**6. 其他国内补充**
-
-- **EasyFOC**：https://github.com/ZhangKeLiang0627/EasyFOC —— STM32F401RET6 + DRV8313 + INA240A2 + OLED / 蓝牙 / 3D 打印外壳；MIT，含 EasyEDA Pro / Gerber / 模型 / 固件；基于 SimpleFOC 与 Ctrl-FOC-Lite，2026-11 仍更新；约 12★，资料完整但社区很小，适合周末练手。
-- **DengFOC_on_STM32**：https://github.com/haotianh9/DengFOC_on_STM32 —— 按 DengFOC 教程在 STM32 Blue Pill + STM32 电机控制套件上实现的固件，约 220★，2026-12 仍更新；只有软件、无完整硬件；许可证为 MIT + 附加条款的自定义 MITNC-1.0，用前读 LICENSE。
-- **立创开源硬件平台**：浏览器检索 FOC / 无刷驱动板有大量国内工程；质量差异大，至少确认原理图 + PCB + BOM + 固件 + 实测记录后再参考。
-
-#### 国外补充项目
-
-**1. STMBL —— 工业 AC 伺服 / CNC 改造**
-
-- **项目**：开源 AC / DC 伺服驱动器（STM32F4 + STM32F303），约 990★，GPL-3.0。
-- **介绍**：面向 CNC 机床 / 机器人改造，支持最高 320 V、2 kW；同步 / 异步 AC 伺服、DC 伺服、Resolver、增量编码器、多品牌绝对值编码器（Tamagawa、Sanyo Denki、Yaskawa、SICK HIPERFACE 等）；`hw/kicad/v4.0/` 提供 KiCad 硬件工程，固件 / 文档在仓库与 wiki。适合学高压伺服、反馈接口与工业可靠性；最后更新 2022 年；320 V 属危险电压，需具备高压安全条件后再看。
-- **资料下载链接**：https://github.com/rene-dev/stmbl
-
-**2. ODRI Open Robot Actuator Hardware —— 机器人关节系统级开源**
-
-- **项目**：Open Dynamic Robot Initiative 的开源机器人执行器硬件（机械 + 电子），约 1570★，BSD-3-Clause。
-- **介绍**：包含执行器模块、整机机械（Solo 四足 / TriFinger 等）、电子（TI 评估板、BLMC µDriver、Master Board）、编码器与接线文档；软件使用 MotorWare / Brushless Motor Control API 生态。适合学机器人关节执行器的系统级集成（机械 / 电子 / 编码器 / 实时控制），不是单独的电机驱动板；最后更新 2022-09。
-- **资料下载链接**：
-  - 仓库：https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware
-  - 项目文档：https://open-dynamic-robot-initiative.github.io/
-
-**3. MP2-ESC + MESC —— 大功率 ESC / 多固件平台**
-
-- **项目**：MP2-ESC 高功率模块化 ESC 硬件（约 150★，BSD-3-Clause） + MESC STM32 FOC 固件（约 300★，自定义许可）。
-- **介绍**：
-  - MP2-ESC：KiCad 工程，18 FET，100–300 A 级别（取决于 FET / 母排 / 散热），模块化 STM32 “pill”，带硬件过流保护（约 430 A 触发）；兼容 VESC（F405 / CG pill）、MESC、SmartESC、STM32 Motor Control Workbench 等；已有 v0.4 release 与 v0.6 prerelease，最后提交 2023-12。
-  - MESC：面向带 FPU 的 STM32F4 / F3 / F1 / L4，支持无感、HFI、编码器、Hall、弱磁、MTPA、转矩 / 速度 / 占空比控制；文档见 GitHub Pages。**注意**：MESC README 说明公开开发已暂停、后续转入私有仓库；适合学习参考，不宜当作长期活跃依赖。大电流 / 动力电池项目风险高，先读安全说明。
-- **资料下载链接**：
-  - MP2-ESC 硬件：https://github.com/badgineer/MP2-ESC
-  - MESC 固件：https://github.com/davidmolony/MESC_Firmware
-  - MESC 文档：https://davidmolony.github.io/MESC_Firmware/
-
-#### 建议的学习顺序（不改变 §10.3 既有优先级）
-
-- **国内入门**：DengFOC（教程 / 社区最友好）→ TinyFOC-HAL（MIT、较新、代码干净）→ miniFOC（看低成本设计取舍）。
-- **国内进阶 / 特色方向**：FPGA-FOC（Verilog + FPGA）；Ctrl-FOC-Lite / EasyFOC 仅作参考设计，注意许可和社区规模。
-- **国外进阶**：STMBL（高压工业伺服）→ ODRI（机器人关节系统）→ MP2-ESC + MESC（大功率 ESC）。
-- 工业 / 大功率且需要长期维护时，仍优先看 §10.3 中的 **moteus / VESC / ODrive v3 / STMBL**；国内项目更适合低成本教学与快速实践。
-
-> **许可证与安全提醒**：DengFOC / miniFOC / FPGA-FOC / STMBL 为 GPL / AGPL；Ctrl-FOC-Lite 无项目级 LICENSE；MESC 为自定义许可；商用 / 二次分发前逐项核对原文。高压（STMBL 320 V）、大电流（MP2-ESC）与动力电池测试必须限流、隔离、固定负载并在有安全条件的环境下进行。
-
-## 11. 工程实践、速查与故障闭环（整合原 24 周全栈方案）
-
-> 本节合并原《电机驱动板软硬件全栈 24 周学习开发方案》中可迁移的通用工程内容，不绑定旧方案的 STM32G431 / 48V 阶梯板项目。落地仍以 §3 的 **moteus c1** 复刻 / 改版为主线；所有示例数值只用于建立数量级，最终以 c1 原理图、`hw/c1/DESIGN.md`、实际器件 datasheet 与实测为准。
-
-### 11.1 数值感、真实器件与理论 → 设计决策
-
-#### 11.1.1 必须记住的数量级（先估再算）
-
-| 项目 | 数量级 | 用途 / 备注 |
-|---|---|---|
-| 铜厚 | 1 oz = 35 µm；2 oz = 70 µm | 载流 / 阻抗 / 热 |
-| 载流 | 1 oz / 1 mm / 10°C ≈ 2 A（外层）；内层约外层 50% | 快速估算；用 IPC-2152 / 板厂计算器复核 |
-| 过孔 | 0.3 mm 过孔约 1.5 A；约 1~2 nH | 电源 / 地 / 热；大电流多打孔 |
-| 100 nF 0402 | ESL ≈ 0.5~1 nH；SRF ≈ 10~20 MHz | 高频去耦；位置 > 容值 |
-| 10 µF 0805 | ESL ≈ 1~2 nH；SRF ≈ 1~3 MHz | 中频去耦 |
-| FR4 传播 | `t_pd ≈ 6.7 ps/mm`（约 170 ps/inch） | 临界长度 / 等长 |
-| 50 Ω 微带 | 0.2 mm 介质、1 oz 约 0.35 mm 宽 | 按实际叠层复算 |
-| 间距（31~100 V 级，经验起点） | 内层 0.1 mm；外部未涂覆 0.6 mm；外部涂覆 0.13 mm（IPC-2221 表） | 48 V 对逻辑建议 ≥1 mm；60 V 瞬态 ≥1.5 mm；最终按 IPC-2221 / IEC 60664-1 / 认证要求与板厂工艺核对 |
-| 10 A 走线 | 2 oz / 10°C 约 2 mm；设计可留到 5 mm | 大电流 / 压降 / 热 |
-| 关键回路面积 | 功率回路 < 2 cm²；栅极回路 < 1 cm² | 寄生电感 / 振铃；c1 高密度板要更紧 |
-| 导线 / 走线电感 | 约 1 nH/mm；`1 A/ns × 1 nH = 1 V` | 尖峰估算 |
-| Rds(on) 温升 | 100°C 约 25°C 的 1.5 倍（看归一化曲线） | 损耗 / 热必须按热态算 |
-| MLCC 直流偏压 | X5R / X7R 可能损失 30%~70% 容量 | 去耦 / 滤波按工作电压查曲线 |
-| SMD 热阻 | RθJA 约 20~60°C/W（强依赖 PCB） | 结温估算；实测校准 |
-| 分流器 | `P = I²R`；1 mΩ @ 10 A = 0.1 W；5 mΩ @ 10 A = 0.5 W；20 mΩ @ 10 A = 2 W | 功耗按 RMS / 峰值 / 占空比；看封装 / TCR / 热电势 |
-
-#### 11.1.2 真实器件非理想性
-
-| 器件 | 理想模型 | 真实器件 | 设计影响 |
-|---|---|---|---|
-| 电容 | 只有 C | ESR / ESL / 直流偏压 / 温漂 / 老化 | 去耦 / 滤波 / 纹波 / 反谐振 |
-| 电感 | 只有 L | DCR / 饱和 / 磁芯损耗 / 绕组电容 | Buck / EMI / 热 / 饱和电流 |
-| 电阻 | 只有 R | TCR / 功率 / 脉冲 / 寄生电感 | 分流 / 分压 / 采样 / 精度 |
-| MOSFET | 理想开关 | Rds(on)-T / Qg / Qgd / Coss / Qrr / 体二极管 / 封装电感 | 损耗 / 振铃 / 直通 / SOA |
-| 二极管 / TVS | 固定 Vf / 钳位 | 结电容 / 反向恢复 / 漏电 / 动态电阻 | ESD / EMC / 保护 / 高速信号衰减 |
-| 运放 | 虚短虚断 | Vos / Ib / GBW / 噪声 / CMRR / PSRR / 输出摆幅 | 采样误差 / 带宽 / 稳定性 |
-| ADC | 理想量化 | 采样保持 / 输入电容 / 反冲 / 基准噪声 / 温漂 | 采样精度 / 驱动 / RC 建立时间 |
-| 连接器 | 理想导通 | 接触电阻 / 插拔寿命 / 降额 / 压接 / 微动 | 大电流 / 可靠性 / 压降 |
-| PCB | 理想导线 | 电阻 / 电感 / 过孔 / 介质损耗 / 热阻 | 高速 / 压降 / EMC / 热 |
-
-#### 11.1.3 理论 → 设计决策
-
-| 设计决策 | 理论 | 公式 / 规则 | 验证 |
-|---|---|---|---|
-| 叠层 | 传输线 / 回流 | 50 / 90 / 100 Ω；L2 完整地 | TDR / SI / 目视 |
-| 去耦 | PDN / 目标阻抗 | `C = IΔt/ΔV`；`Z = ΔV/ΔI` | 纹波 / PDN |
-| 电流采样 | 运放 / ADC / 误差 | `V = IR`；`LSB = Vref/2^N`；`ΔI = LSB/(G·Rshunt)` | 校准 / 线性 / 温漂 |
-| 栅极驱动 | 电荷 / 回路 | Qg / Rg / 回路面积 / 峰值电流 | Vgs / Vds / DPT |
-| 母线电容 | 储能 / 纹波 | `C = IΔt/ΔV`；`E = 0.5CV²` | 纹波 / 温升 / 预充 |
-| 热 | 热阻 | `Tj = Ta + P·ΣRθ` / `Zθ(t)` | 热像 / 热电偶 / 温升 |
-| EMC 滤波 | DM / CM | 截止频率 / 阻抗 / 阻尼 / 回流 | 近场 / 传导预扫 |
-| 间距 | IPC-2221 / IEC 60664-1 | 查表 + 污染等级 / 瞬态裕量 | 目视 / 耐压 / 认证 |
-| DFM | 板厂能力 | 线宽 / 间距 / 孔环 / 阻焊 / 拼板 | DFM 报告 / 板厂确认 |
-
-#### 11.1.4 常见“理想模型”错误
-
-| 错误 | 后果 | 正确做法 |
-|---|---|---|
-| 电容越大越好 | ESL / 偏压让高频失效，还可能反谐振 | 位置优先、大小并联、看 SRF / 偏压曲线 |
-| 地平面随便割 | 回流绕路 / 辐射 / 地弹 | L2 完整地，分区不割裂，关键线不跨分割 |
-| Rds(on) 当常数 | 热设计偏乐观 | 用热态 Rds(on) 并迭代温升 |
-| 二极管无反向恢复 | 开关损耗 / 振铃偏低 | 看 Qrr / trr，选合适器件与死区 |
-| 运放输入不取电流 | 偏置 / 误差算错 | 看 Ib / Vos / CMRR / 共模范围 |
-| ADC 输入高阻 | 采样反冲 / 建立不足 | 低阻驱动 + RC，核算采样时间 |
-| 电感只存能量 | 忽略饱和 / DCR / 磁损 | 看 Isat / Irms / DCR / 温升 |
-| 走线是理想导线 | 尖峰 / 振铃 / 压降 | 按 1 nH/mm 估寄生，关键回路尽量短 |
-| TVS 钳位是精确值 | 保护裕量不足 | 按浪涌电流 / 动态电阻 / 结电容校核 |
-| 仿真 = 实际 | 模型 / 寄生 / 边界缺失 | 仿真指导，实测校准并解释偏差 |
-
-### 11.2 电机驱动 PCB / 载流 / 间距 / 保护速查
-
-#### 11.2.1 4 层板叠层与布局
-
-```text
-L1  Signal / Power   1 oz
-    Prepreg ~0.2 mm
-L2  GND              1 oz   ← 完整地平面，尽量不分割、不走长线
-    Core ~1.1 mm
-L3  Power            1 oz   ← 电源分区，避免高速/敏感线跨分割
-    Prepreg ~0.2 mm
-L4  Signal           1 oz
-总厚约 1.6 mm（以实际板厂叠层与阻抗计算为准）
-```
-
-- **c1 参照**：moteus c1 是 38 × 38 mm 高密度 4 层板（约 1 oz 铜厚、1.6 mm），功率 / 驱动 / 采样 / MCU 分区紧凑；具体叠层、线宽、过孔、铜厚直接看 c1 KiCad PCB 与板厂工艺，不要套用通用板尺寸。
-- **布局顺序**：连接器 / 输入保护 → 母线电容 → 三相桥 / 栅极驱动 → 分流器 / 采样 → 辅助电源 → MCU / 时钟 / 复位 / 调试 / 通信。
-- **功率与栅极回路**：母线电容紧靠半桥；功率回路面积尽量小（通用目标 < 2 cm²，c1 这类小板要更紧）；栅极驱动回路 < 1 cm²；SW 节点铜皮够载流但不要过大；分流器 Kelvin 四线接法；驱动地 / 功率地分区并按单点 / 星点回流到采样参考。
-- **热与工艺**：散热焊盘直连铜皮（通常不用 thermal relief）；热过孔阵列（如 0.3 mm 孔 / 1 mm 间距，5×5 以上，按实际热预算）；大电流路径多过孔；测试点可探、不被器件挡住；晶振下方完整地，环路 < 1 cm²。
-
-#### 11.2.2 间距 / 爬电 / 安规
-
-| 电压等级（IPC-2221 经验表） | 内层 | 外部未涂覆 | 外部涂覆 |
-|---|---:|---:|---:|
-| 31~50 V | 0.1 mm | 0.6 mm | 0.13 mm |
-| 51~100 V | 0.1 mm | 0.6 mm | 0.13 mm |
-| 101~150 V | 0.2 mm | 0.6 mm | 0.4 mm |
-
-- **设计建议**：48 V 系统对逻辑 / 低压信号 ≥ 1 mm；60 V 瞬态 ≥ 1.5 mm；相节点可开槽；c1 最高 51 V，实际还要叠加母线尖峰、再生泵升、污染等级与认证要求，**以 §7.2 标准 / IEC 60664-1 / 板厂能力复核**；产品按市电 / 更高电压时重新计算，不能直接套表。
-
-#### 11.2.3 载流 / 过孔 / 热
-
-- 1 oz / 1 mm / 10°C ≈ 2 A（外层）；内层约 50%；10 A 建议至少 2 mm 线宽（2 oz / 10°C 估算）并留到 5 mm 铺铜；20 A 可设计 10 mm 或大面积铺铜。
-- 0.3 mm 过孔保守按 1.5 A 估算；20 A 至少约 14 个，工程上可设计 20 个并分散布置（实际按温升 / 板厂孔铜 / 载流标准核对）。
-- `Tj = Ta + P·(RθJC + RθCS + RθSA)`；无散热器用 `Tj = Ta + P·RθJA`（依赖 PCB，需实测）。
-- 分流器功耗 `P = I²R`，按 RMS / 峰值 / 占空比核算；TVS / 保险丝 / 连接器 / 采样电阻都要看热降额。
-
-#### 11.2.4 保护与母线电容
-
-| 保护 / 元件 | 设计要点 | 常见坑 |
-|---|---|---|
-| 保险丝 | 额定电压（DC 也要核）、电流、I²t、分断能力；与线径 / 板载路径配合 | 只看电流不看 DC 电压 / 分断能力；与 MOS / TVS 不配合 |
-| TVS | 反向关断电压 > 最高输入（含容差 / 再生）；钳位电压 < MOS 降额耐压；注意结电容 / 峰值脉冲电流 | 钳位过高保护不了 MOS；只看标称电压不按浪涌电流 / 动态电阻核算 |
-| 防反接 | PMOS 高边或理想二极管；Vgs 钳位；关注体二极管方向与 SOA | 体二极管方向错；Vgs 过压；热插拔 / 大电容 SOA |
-| 预充 | 电阻 / 继电器 / 旁路 MOS；`τ = RC`、`E = 0.5CV²`、`Ipeak = Vin/R`；核算电阻脉冲能量与时间 | 只靠“插慢一点”；预充电阻功率 / 脉冲能量不够；旁路时序错 |
-| 泄放 / 制动 | 断电后电容降到安全电压；频繁再生制动需要制动电阻 / 能量管理 | 断电后带残压操作；无 OVP / 泵升保护；泄放电阻热设计不足 |
-| 过流 / 短路 | 硬件比较器 / 驱动 OCP / DESAT；响应目标 < 1 µs 级封波；合适消隐与软关断 | 只靠软件封波太慢；比较器误触发；硬关断引起 Vds 尖峰 |
-| 过压 / 欠压 | OVP / UVP 阈值覆盖稳态 + 瞬态 + 再生泵升；UVLO 保证驱动电压足够 | 阈值只按标称电压；再生泵升没留裕量；欠压时 MOS 进线性区 |
-| NTC / 过温 | 靠近真实热点、热耦合良好；硬件 / 软件分级降额或关断 | NTC 离热源太远；只测环境温度；无故障锁存 / 恢复策略 |
-| 栅源下拉 | 上电 / 复位默认关断；10 kΩ 级下拉 + 驱动内部下拉核对 | 栅极悬空误导通；MCU 复位期间 PWM 高阻或高电平 |
-
-**母线电容估算（示例）**：`C = I×Δt/ΔV`；如 10 A 持续 50 µs 允许 0.5 V 纹波，约需 1000 µF（工程上还要按 ESR、纹波电流、母线电压降额、寿命、MLCC 偏压分担核算；示例来自旧方案，**c1 以实际功率 / 母线 / 器件与实测为准**）。
-
-### 11.3 专业工程实践（Mentor's Playbook）
-
-> 这一节决定你能不能把一块“能转的板子”做成“别人敢用、能复现、可小批量交付”的项目。
-
-#### 11.3.1 需求与架构：先定义“什么叫成功”
-
-| 项目 | 要写什么 | 电机驱动 / c1 复刻示例 |
-|---|---|---|
-| 功能 | 输入 / 输出 / 控制模式 / 通信 | 三相 FOC、CAN-FD、编码器 / AUX |
-| 性能 | 电压 / 电流 / 功率 / 效率 / 带宽 | 10~51 V、峰值 20 A、连续 5 A（自然冷却）/ 14~15 A（加强散热）——以 c1 官方规格与自己的改版目标为准 |
-| 环境 | 温度 / 湿度 / 振动 / 防护 | −40~85°C（官方规格）；自己的使用环境 |
-| 接口 | 连接器 / 电平 / 时序 / 隔离 | XT30、CAN-FD、SWD、UART / AUX、编码器 |
-| 保护 | 过流 / 过压 / 欠压 / 过温 / 反接 | 硬件过流 / 驱动器 FAULT / TVS / 保险丝 / 预充 / 泄放 / NTC |
-| 成本 | BOM / 打样 / 测试 / 人工 | 目标 BOM、打样预算、返工余量 |
-| 认证 | EMC / 安规 / 运输 | EMC 预扫 / CE 边界 / 电池运输（按需） |
-| 寿命 / 量产 | 年限 / 数量 / 维护 | 学习板 / 小批量 / 长期供货 |
-
-- **ICD（接口控制文档）**：每个对外接口写清连接器、针脚、电平、方向、时序、地 / 屏蔽、故障默认状态。
-- **Trade study（方案取舍）**：至少列 2~3 个方案，按成本 / 复杂度 / 风险 / 可测试性打分；不要“先画再说”。
-- **需求追溯矩阵**：每条需求 → 设计章节 → 测试项 → 结果；没有测试项的需求不算完成。
-
-#### 11.3.2 最坏情况与设计裕量
-
-- **极值法**：所有参数取最坏端；适合安全 / 保护 / 耐压。
-- **RSS**：根方和；适合容差叠加 / 统计。
-- **蒙特卡洛**：分布 / 良率；适合敏感电路 / 批量。
-
-**裕量表（每个关键设计都填；下表示例仅演示格式，数值按实际项目重算）**：
-
-| 项目 | 设计值 | 最坏值 | 裕量 | 结论 |
-|---|---:|---:|---:|---|
-| MOSFET Vds | 耐压额定 | 最高输入 + 尖峰 / TVS 钳位 | 按 80% 降额核对 | 偏紧则实测 / 换更高耐压 |
-| 分流功率 | 封装额定（降额后） | `I_rms²·R` @ 最高温 | ≥ 2× | 够 / 需换封装 |
-| 母线电容纹波 | 单颗额定纹波电流 | 最坏负载 / 温度 / 频率 | ≥ 1.5×（按寿命规范） | 偏紧则加电容 / 换低 ESR |
-| 结温 | Tj(max) 留裕量 | 最高环境 + 最坏损耗 | 如 ≤ 100~125°C | 需实测 |
-| 栅极驱动峰值 | 驱动峰值电流 | Qg / 目标边沿 + 回路 | > 2× | 够 |
-| 采样窗口 | 最小低侧导通时间 | ADC 采样 + 建立 + 消隐 + 余量 | ≥ 1.5× | 够 / 需降频 / 改采样方式 |
-
-**原则**：安全 / 耐压 / 热取极值；容差 / 增益取 RSS；**不要用“典型值”做保护设计**。
-
-#### 11.3.3 器件工程与供应链
-
-| 检查项 | 要求 |
-|---|---|
-| MPN / 封装 | 唯一、可采购、与焊盘 / 3D 一致 |
-| 第二货源 | 关键器件至少 1 个 pin-compatible 替代或明确备选方案 |
-| 生命周期 | 不选 NRND / EOL；查厂商 PCN |
-| 交期 / MOQ | 打样 / 量产可接受；关键器件提前备料 |
-| MSL / ESD | 湿度敏感等级 / 静电等级；受控存储 / 烘烤 |
-| 降额 | 电压 / 电流 / 功率 / 温度按规则降额 |
-| 热阻 / 封装 | Rθja / Rθjc、焊盘、散热路径 |
-| 授权渠道 | 防 counterfeit；不要只比价 |
-
-- **BOM 风险表**：器件 | 关键度 | 单一货源？ | 交期 | 替代料 | 风险 / 对策。
-- **来料 / 首件**：关键器件抽检 / 核对丝印 / 批次；首板做 FAI（首件检验）。
-
-#### 11.3.4 设计评审：PDR / CDR / PCB / DFM / TRR / PRR
-
-| 评审 | 时机 | 输入 | 出口条件 |
-|---|---|---|---|
-| **PDR** | 需求 / 架构后 | PRD、框图、trade study | 需求可测、架构可行、风险清单 |
-| **CDR** | 原理图 / 计算后 | 原理图、计算书、选型 / BOM | 最坏情况 / 保护 / 测试点 / 封装通过 |
-| **PCB 评审** | 布局 / 布线后 | 叠层、布局、DRC、SI / PI 检查 | 回流 / 功率 / 栅极 / 热 / DFM 通过 |
-| **DFM 评审** | 出 Gerber 前 | Gerber、叠层、工艺说明 | 板厂可制造、阻抗 / 拼板确认 |
-| **TRR** | 打样前 | 测试计划、夹具、仪器、安全 | 可测、可复现、安全 |
-| **PRR** | 小批量前 | 测试记录、良率、DFM / DFT | 量产可接受 |
-
-**红队问题（每版必问）**：
-
-- 如果 MOS 直通 / 短路，会发生什么？保护够快吗？
-- 如果固件死机 / PWM 卡死，功率级默认安全吗？
-- 如果输入反接 / 浪涌 / 电机反电动势，哪里先坏？
-- 如果采样零点漂移 / 增益错，电流环会怎样？
-- 如果散热片脱落 / 风扇停转，多久过温？
-- 如果连接器接触不良 / 线缆断，故障可检测吗？
-
-> 现有 §8.3 的原理图 / PCB / 测试评审清单与 §11.2 的电机驱动专项规则一起使用；c1 `DESIGN.md` 的 r1.0 errata 就是“评审发现 + 改版验证”的现成教材。
-
-#### 11.3.5 仿真与计算纪律
-
-- **计算书**：每个值有公式 / 来源 / 最坏情况 / 实测；没有计算书的参数不算冻结。
-- **仿真计划**：DC / 瞬态 / AC / 热 / Monte Carlo / SI / PI；写清模型来源 / 版本 / 边界条件。
-- **模型验证**：先用已知电路 / 厂商 EVM 校准，再仿真自己的板；仿真与实测差异 > 20% 要查原因。
-- **测量计划**：仿真前就想好“测哪里 / 怎么测 / 判据”；不要“仿真通过就完事”。
-- **仿真清单**：输入范围 / 负载阶跃 / 短路 / 启动 / 关断 / 故障 / 温度 / 容差；至少覆盖最坏情况。
-
-#### 11.3.6 调试方法论
-
-**分而治之**：电源 → 时钟 / 复位 → MCU → 通信 → PWM → 功率级 → 电机（针对 c1：输入 / 母线 → 辅助电源 → MCU / SWD → PWM / 自举 / 驱动 → 采样 → 编码器 / CAN → 功率级 → 电机闭环）。每步只改一个变量。
-
-**常用手段**：
-
-- **Golden board**：已知好板（如官方 c1 或现成 FOC 板）对比波形 / 阻抗 / 温度。
-- **信号注入**：函数发生器替代 MCU / 传感器，隔离问题。
-- **交换法**：换板 / 换器件 / 换探头，快速定位。
-- **冻结法**：冻结电流环 / 速度环，先查采样 / 角度。
-- **故障树 / 5 Whys**：现象 → 可能原因 → 验证 → 根因；不要“换件试试”。
-- **维修标准**：IPC-7711 / 7721；ESD 防护；返修后清洗 / 检查。
-
-**调试日志模板**：
-
-```text
-日期 / 板号 / 固件版本 / 环境：
-现象（波形 / 电压 / 电流 / 温度 / 日志）：
-初始假设（≥2 个）：
-实验（每次只改一个变量；仪器设置 / 测量点 / 结果）：
-结论 / 根因：
-修复 / 下一步 / 预防措施：
-```
-
-#### 11.3.7 测试与验证（DVT）
-
-| 测试 | 条件 | 判据 |
-|---|---|---|
-| 功能 | 额定 / 边界 | 所有接口 / 模式正常 |
-| 电源 | 输入上下限，空载 / 满载 | 电压 / 纹波 / 时序正确 |
-| 保护 | 过流 / 过压 / 欠压 / 过温 / 反接 / 短路 | 正确动作、可恢复 / 安全锁存 |
-| 热 | 额定连续运行（如 30 min）、最高环境 | Tj / 壳温 / 器件温度 < 限值 |
-| 环境 | 温度 / 湿度 / 振动（按需） | 无故障 / 无松动 |
-| EMC | 近场 / 传导预测试 | 留 6 dB 裕量 / 无超标 |
-| ESD / 浪涌 | IEC 61000-4-2 / -4-4 / -4-5（按需） | 不损坏 / 可恢复 |
-| 寿命 | 老化 / 热循环（按需） | 无早期失效 |
-
-- **DVT 矩阵**：需求 | 测试 | 条件 | 判据 | 结果 | 证据。
-- **测试报告**：条件 / 仪器 / 校准 / 波形 / 数据 / 结论 / 问题；别人能复现。
-
-#### 11.3.8 可靠性与质量
-
-- **FMEA / FMECA**：失效模式 / 影响 / 严重度 / 发生度 / 探测度 / 措施。
-- **降额 / 热循环 / 振动 / 湿度**：按环境；关键器件留裕量。
-- **PCBA**：清洗 / 助焊剂残留 / 三防漆 / MSL / ESD；焊点 / 过孔 / CAF。
-- **生产测试**：AOI / X-ray / ICT / FCT / 边界扫描 / 编程 / 校准 / 追溯。
-- **质量数据**：良率 / DPPM / 返修 / 失效分析；持续改进（8D / CAPA / FMEA 更新）。
-
-#### 11.3.9 制造与 NPI
-
-| 阶段 | 检查 |
-|---|---|
-| DFM | 线宽 / 间距 / 孔环 / 阻焊 / 丝印 / 拼板 / Mark |
-| DFA | 器件间距 / 高度 / 极性 / 焊盘 / 钢网 |
-| DFT | 测试点 / 夹具 / ICT / FCT / 编程 / 校准 |
-| 试产 | 钢网 / 回流曲线 / 首件 / FAI / 良率 |
-| 量产 | SPI / AOI / X-ray / ICT / FCT / 包装 / 追溯 |
-
-**NPI 清单**：BOM 冻结、Gerber / 钢网 / 装配图、工艺文件、测试夹具、首件、良率、PFMEA。
-
-#### 11.3.10 安全与合规
-
-- **安规**：IEC 60664-1（爬电 / 间隙 / 污染等级）、IEC 61800-5-1（电机驱动安全，按需）；c1 原产品 CE / EMC 只覆盖原产品，自己的复刻 / 改版不自动继承。
-- **EMC**：CISPR 11 / 25、IEC 61000-4-2 / -4-4 / -4-5；预测试留 6 dB；正式认证由实验室判定。
-- **电池**：保险丝 / BMS / 预充 / 放电 / 短路 / 热失控；运输 UN38.3（按需）。
-- **电机**：急停 / 超速 / 再生 / 接地 / 漏电流 / 防护罩 / 固定负载。
-- **风险评估**：危险源 / 严重度 / 概率 / 措施；安全相关功能要独立 / 冗余。
-
-#### 11.3.11 项目与文档
-
-- **WBS / 甘特图**：设计 / 打样 / 焊接 / 测试 / 改版；预留 20%~30% 缓冲。
-- **风险登记**：技术 / 供应链 / 进度 / 安全；每项有 owner / 对策 / 触发条件。
-- **变更控制**：ECO / 版本 / 影响分析；不“边画边改”；改版必须回归测试。
-- **DHF / 设计历史**：需求 / 计算 / 评审 / 测试 / 改版 / 问题；可追溯。
-- **BOM 成本 / 交期**：每版更新；关键器件提前锁料。
-
-#### 11.3.12 Mentor 的 12 条铁律
-
-1. 没有计算书，不画板。
-2. 没有设计评审，不下单。
-3. 没有限流 / 预充，不上电。
-4. 没有电阻负载，不接电机。
-5. 一次只改一个变量。
-6. 量两次，切一次。
-7. 解释不了，就不要做。
-8. 每炸一次，写一页根因。
-9. 先读 datasheet，再看 app note。
-10. 先问最坏情况，再问典型值。
-11. 像客户一样测试你的板。
-12. 写到别人能复现。
-
-### 11.4 上电、波形判据与故障排查速查
-
-#### 11.4.1 电机驱动板 / c1 上电顺序
-
-1. **目视 / 显微镜**：桥连、极性、自举方向、TVS、分流焊点、过孔短路；高密度板重点查细间距 / 无引脚封装。
-2. **万用表**：V+ / PGND 不短路；相端不直通；LDO / 辅助电源输入输出；驱动 VCC；母线电容无短路。
-3. **不上功率级 / 先限流**：按需要先不焊功率 FET 或断开功率级，测 3.3 V / 5 V / 辅助轨；确认 EN / nFAULT 默认禁止、栅极默认关断。
-4. **焊驱动 / FET（或装到功率级）**：限流电源，先低压（c1 在 10~51 V 范围内从低电压起，如 12 V / 24 V 视电机与配置而定）；测 PWM / 自举 / 相端 / 驱动输出，不接电机。
-5. **接采样 / NTC / 母线分压 / 编码器**：测 ADC 偏置 / 零点 / 比较器 / 编码器读数；确认 SPI/I2C/ABI 接线与电平。
-6. **接电机前**：限流（如 0.5 A 级起步）、母线串合适功率的电阻 / 白炽灯或限流装置（注意额定电压 / 功率）；先开环 / 小电流；固定电机 / 负载、远离转子、备急停。
-7. **逐级升压 / 加负载**：12 V→24 V→…（在 c1 允许范围与电机 / 电源能力内），每次只改一个变量；每次记录波形 / 温度；不直接满压 / 满流 / 大电池上电。
-
-#### 11.4.2 波形判据
-
-- 高边 / 低边 Vgs 无同时导通；死区后沿无明显振铃。
-- 自举电压在整个高边导通期间不塌陷；开关沿无持续振荡。
-- 相端无长期直通；母线电流无异常尖峰。
-- 采样窗口内无高频开关噪声；中心对齐 PWM / ADC 触发时刻正确；零电流偏置合理、静置 `Σi ≈ 0`。
-- 栅极电阻起点 10~22 Ω（按驱动 / 器件 / 频率调整）；振铃严重再加大或改非对称 / 钳位；每次改后重测死区 / 损耗 / 温升。
-- 测浮地高边 / 高 dv/dt 节点必须用差分 / 隔离探头或只测安全节点；不要用普通无源探头长地线测高边。
-
-#### 11.4.3 故障排查速查
-
-| 现象 | 首要怀疑 | 排查 |
-|---|---|---|
-| 上电即炸管 / 短路 | 直通 / 焊接短路 / PWM 默认 / 驱动异常 | 断电查阻抗；移除 FET / 断开功率级测 PWM；确认 EN 默认禁止、自举 / 驱动正常 |
-| 驱动无输出 | 使能 / 复位期间被禁止；UVLO / FAULT | 查 EN / nFAULT / UVLO / 初始化顺序 / 死区配置 |
-| 开通瞬间过流误触发 | 采样噪声 / 未消隐 / Cdv/dt | 查极性；加 blanking；降比较器带宽；Kelvin / 地弹 |
-| 抖动 / 啸叫 | 相序 / 零点 / PI 极性 / 延迟 / 死区 | 冻结电流环；换两相；打印 id / iq；补偿角度；核对采样时刻 |
-| 电机不转、电流大 | 角度错（Park θ）/ 相序 / 编码器方向 | 开环测试；确认编码器方向 / 极对数 / 零位；限流小 Iq |
-| 高速失步 / 过流 | 角度补偿符号 / Ls 饱和 / 电压饱和 | 查 `θcomp` 符号；查电压 / 占空比饱和；限制 ω；核对参数 |
-| 低速爬行 / 转矩软 | 编码器量化 / 摩擦 / 积分饱和 / 死区 | 校准零点；前馈；死区补偿；检查 PI 抗饱和 |
-| ADC 跳变 / 噪声大 | 地弹 / 采样窗口不足 / 串扰 / 探头 | Kelvin / 差分；移采样点；分离 GND；核对 RC / 采样时间 |
-| 观测器发散 / 无感失锁 | Rs / Ls / ψ 错 / 启动角错 / 增益 | 参数辨识；强制角；降 Iq；低速换有感 / I-f；先查参数与极性再调增益 |
-| CAN 错误帧 / 不通 | 终端 / 共地 / 波特率 / 线缆 / 配置 | 两端 120 Ω（测约 60 Ω）；共地；短双绞线；核对位时序 / CAN-FD |
-| 电流采样饱和 / PGA 饱和 | 增益 / 偏置不当；分流阻值 / Vref | 反推满量程；核对 VREFBUF / 偏置；改分流或增益；检查零漂 |
-| 母线泵升 / 过压 | 再生制动、无泄放 / 制动电阻、OVP 设置 | 测母线电压；加泄放 / 制动；检查 OVP / 电源吸收能力 |
-| MCU 复位 / 通信异常 | 地弹 / 电源噪声 / 连接器 / 地环路 | 布局 / 去耦 / 单点地 / 共地；示波器多通道抓复位 / 电源 / 通信 |
-
-#### 11.4.4 带载、热、EMC 与可靠性验收（按项目规格裁剪）
-
-- **c1 参考规格**：10~51 V、250 W @28 V（≥41 V 降额到 150 W）、峰值 20 A、连续 5 A（自然冷却）/ 14~15 A（加强散热）、默认 PWM 30 kHz；测试必须按自己的板子 / 散热 / 电源能力设限，不拿官方额定值当“免验证”。
-- 记录：效率、母线 / 输出纹波、Vds 尖峰、相电流、热像 / 热电偶、输入功率；限值示例（按封装 / 环境 / datasheet 调整）：FET 壳温 < 90°C、驱动 < 85°C、母线电容 < 70°C、分流 < 70°C、电流纹波 < 15%、速度环超调 < 10%、CAN 1 Mbps 连续 1 h 不丢帧。
-- **EMC 预测试**：近场 150 kHz~30 MHz 基线；输入滤波 / snubber / 栅极电阻 / 屏蔽；整改后至少 3 个频点降 6 dB；记录整改前后；正式认证只做预测试，不宣称通过。
-- **可靠性**：降额 / 热循环 / 过孔 / 连接器 / 电容寿命；故障库至少 5 次真实故障的根因 / 修复 / 预防；版本 / 参数 / 波形归档；下一版改进清单。
-
----
-
-## 12. 电机驱动软件与 FOC 最小闭环（整合原 24 周全栈方案）
-
-> 用于读懂并复现 moteus c1 固件 / 工具链、在现有 STM32G4 开发板或 FOC 板上做小功率实验。算法细节以仓库 [SVPWM](FOC与算法/SVPWM.md)、[无感 FOC 估算方法详解](FOC与算法/无感FOC估算方法详解_SMO_PLL_HFI.md)、[观测器学习路线](观测器学习路线.md)、[PI 参数整定](<PI参数整定/PI参数整定(工程整定).md>)、[电流环 PI 整定 IMC](<PI参数整定/电流环PI参数整定(IMC).md>)、[mc_foc_调试分析报告](mc_foc_调试分析报告.md) 为准；c1 固件与官方工具优先，MCSDK / SimpleFOC 仅作学习参照。
-
-### 12.1 软件分层与 BSP
-
-```text
-app/          main, state machine, commander
-comm/         UART, FDCAN, protocol, logging
-control/      foc.c, clarke, park, svpwm, pi, trajectory, sensorless
-drivers/      pwm, adc, dma, opamp, comparator, encoder, can
-bsp/          board.h, params.h, calibration       ← 换板只改这一层
-math/         cordic, dq, filters, fixed/float
-```
-
-- `foc_run()` 固定在 ADC 转换完成中断（或等价的实时控制中断）；示例控制频率：电流环 20 kHz、速度环 2 kHz、位置环 1 kHz（**按 c1 / 实际固件与 PWM 频率配置，不照抄**）。
-- 上位机只通过参数 ID 修改 `params`，不直接改控制状态；换板只改 `bsp/`，算法 / 参数可复用。
-- 先读 c1 固件的“硬件 ↔ 引脚 ↔ 外设配置”映射，再决定自己写哪些模块；不要一开始重写全部固件。
-
-### 12.2 方波六步与开环 VF
-
-- 霍尔换相表；六步 PWM；速度 / 换相周期计算。
-- 开环 VF：`Vd = 0; Vq = Kf·ω_est; θ += Δθ`；先保证相序 / 方向正确，再加负载。
-- 验收：空载平稳旋转；互换任意两相可修正方向；相序 / 电流方向与采样符号一致。
-
-### 12.3 FOC 核心公式与坐标变换
-
-```text
-Clarke（等幅 2/3）: iα = ia; iβ = (ia + 2ib) / √3
-Park:              id =  iα cosθ + iβ sinθ
-                   iq = −iα sinθ + iβ cosθ
-反 Park:           vα = vd cosθ − vq sinθ
-                   vβ = vd sinθ + vq cosθ
-SVPWM:             由 (vα, vβ, Vdc) 算扇区、作用时间、比较值；中心对齐
-```
-
-- 全程统一系数（等幅或等功率），**不能混用**；混用会让电流环增益偏差 `√(3/2) ≈ 1.225` 倍。
-- 三相电流 `ia + ib + ic = 0`，常见两相采样重构第三相；检查偏置 / 极性 / 相序。
-- 采样时刻与 PWM 中心对齐；低侧分流常见做法是把 ADC 触发放在低侧导通中点（避开开关沿）；确认 `t_low ≥ t_ADC + t_settle + t_blank + margin`；c1 的具体采样拓扑 / 触发时刻以 c1 原理图和固件为准。
-- 抗混叠：`fc < fs/2`（奈奎斯特），同时要按 PWM 频率与纹波衰减需求折中；更低 fc 会增加相位滞后 / 建立时间。
-
-### 12.4 电流环 / 速度环 / 位置环
-
-```text
-被控对象近似：1 / (Ls·s + R)
-Kp = Ls·ωc
-Ki = Rs·ωc          （Ki/Kp = Rs/Ls，零极点抵消）
-```
-
-- 例：20 kHz 电流环，可取 `ωc = 2π×500~1500 rad/s` 或按 `1/(3Ts)` 量级起步；最终靠阶跃 / 实测调整。
-- 速度环带宽约为电流环 1/10；位置环再低；速度环输出经软限幅给 Iq。
-- **抗饱和**：积分限幅 / 条件积分 / 反算；电压矢量限幅 `√(Vd² + Vq²) ≤ Vmax`；电流矢量限幅 `√(Id² + Iq²) ≤ Imax`；**不要 Id / Iq 独立硬限幅**（会改变矢量方向）。
-- **延迟补偿**：`θcomp = ωe·(T_adc + T_pwm + T_calc + T_filt)`；符号错误会让高速性能明显变差；总延迟按实际采样 / 更新 / 滤波链路测量或估算。
-- 速度 / 位置阶跃：处理限位、积分饱和、机械时间常数；先小 Iq、限流、限加速度。
-
-### 12.5 编码器、无感观测器、启动与切换
-
-**编码器 / 霍尔**：
-
-- SPI 磁编码器：核对 CPOL / CPHA、零位、方向、数据更新延迟；ABI：正交解码 / 索引；霍尔：120° 换相表。
-- 零位：`θelec = pp·θmech + θoffset`；多点 / 多电角锁定，误差目标 < 5° 电角度；零速保持无爬行。
-- 方向反：交换 A / B 或改定时器极性，**不要直接翻 PI 极性**；极对数 / 方向 / 零位一起核对。
-
-**SMO / PLL（进阶）**：
-
-```text
-is_est = f(us, is, Ls, Rs, ψ)
-Z = K·sign(is − is_est)          （滑动面 / 符号函数或饱和函数）
-eαβ ← 滤波后的反电势
-θ = atan2(eβ, eα)
-ω ← PLL 输出
-PLL：Kp = 2ζωn，Ki = ωn²（ζ ≈ 0.707；按所用 PLL 结构 / 标幺化核对）
-```
-
-- SMO 增益过大 → 抖振 / 噪声 / 电流纹波；过小 → 收敛慢 / 角度滞后 / 失锁。
-- 发散先查 `Rs / Ls / ψ`、`θcomp`、采样极性 / 电压重构、启动角，**不要先盲目提增益**；先降速 / 降 Iq / 退回有感。
-- 零低速无感：SPM 不强行；IPMSM 可试 HFI，记录噪声 / 适用边界。
-
-**启动与切换**：
-
-- 启动：预定位 → 强制角 / I-f 升速 → 反电势幅值 / 速度阈值 + 滞环 → 切闭环。
-- 切换：有感运行 → 加速到 `fe > 10~20 Hz` → 观测器并行 → 角度差 < 5° → 切换；降速到下限切回；记录角度 / 速度 / Iq / 母线。
-- 切换失败先查观测器角度 / 极性 / 参数 / 电流限幅 / 切换判据，不要只调 PI。
-
-### 12.6 状态机、保护、参数与调试
-
-- **状态机**：IDLE → ALIGN → START → RUN → FAULT → 恢复；故障锁存 / 重试策略明确；不能“带故障反复上电”。
-- **保护**：硬件 OCP < 1 µs 级封波；软件分级降额 / 重试 / 日志；故障码：过流 / 过压 / 欠压 / 过温 / 驱动 FAULT / 编码器 / 观测器发散。
-- **参数管理**：ID、版本、最小 / 最大、保存标志、修改时间；改参数不重编译；电机参数 `Rs / Ls / Ke / 极对数`；电流 / 电压定标；PI / PLL 参数；每次上电零电流校准；参数版本与固件 commit 绑定。
-- **调试工具**：VOFA+ / 串口绘图看 Id / Iq / θ / ω / 母线；STM32CubeMonitor / JScope 看结构化变量；Python pySerial 自动扫参 / CSV。
-- **示波器**：CH1 Vgs(HS)、CH2 Vgs(LS)、CH3 Vds(HS)、CH4 i_phase / 分流；≥100 MHz + 差分 / 隔离探头；参考地取 PGND（注意探头耐压与安全）。
-- **波形判据**：HS / LS 无同时导通；死区后沿无振铃；BST 不塌陷；开关沿无持续振荡；采样窗口无开关噪声；零电流偏置稳定；`Σi ≈ 0`。
-- c1 连接 / 配置 / 故障码读取优先用官方 `moteus` 工具 / Python 库 / CAN-FD 适配器，按 §3 S3 / S5 留日志。
-
-### 12.7 从 MCSDK 到独立开发：用 → 读 → 改 → 写
-
-| 步骤 | 做什么 | 产出 |
-|---|---|---|
-| **用** | 在现有 STM32G4 开发板 / 成品 FOC 板上跑 MCSDK（或 SimpleFOC），Motor Pilot / 串口看变量，保存启动 / 阶跃 / 带载 / 故障截图 | 基线波形 |
-| **读** | 从 ADC 中断 → Clarke → Park → PI → 反 Park → SVPWM → TIM1 比较值读一遍 | 数据流笔记 |
-| **改** | 改带宽 / 死区 / 采样点 / 观测器增益，记录“改 X → 现象 A → 根因 Y” | 至少 5 条实验 |
-| **写** | 空工程重建 PWM / ADC / Clarke / Park / SVPWM / PI / 编码器 / 观测器 / 状态机 / 保护 | 手写工程 / 最小 FOC |
-
-**常见误区**：把 MCSDK 当脚手架只改参数；追求完全不用 HAL 却跳过基础；跳过有感直接无感；参数不交叉验证；照抄 SMO 不推导增益；忽略电流采样时序 / 延迟 / 抗饱和。
-
-> 与 c1 的关系：moteus c1 使用自己的固件 / 工具链，不要求你先用 MCSDK 或手写整套 FOC 才能开始复刻；本节用于帮助理解 FOC 与调试原理，最终以能读 c1 固件 / 连接官方工具 / 定位真实故障为准。
-
-### 12.8 FOC / 控制 20 问（含简要答案）
-
-1. **极对数 7、3000 rpm，电频率多少？** 机械频率 `3000/60 = 50 Hz`；电频率 `fe = pp·fm = 7×50 = 350 Hz`。
-2. **Clarke 用等幅还是等功率？混用会让电流环增益偏差多少倍？** 全程统一；混用相差 `√(3/2) ≈ 1.225` 倍。
-3. **线电阻 0.6 Ω 的 Y 接电机，相电阻多少？** Y 接线电阻是两相串联，相电阻 `0.6/2 = 0.3 Ω`。
-4. **Rs = 0.3 Ω、Ls = 0.5 mH，目标带宽 800 Hz，Kp / Ki 多少？** `ωc = 2π×800 ≈ 5027 rad/s`；`Kp = Ls·ωc ≈ 2.51 Ω`；`Ki = Rs·ωc ≈ 1508 Ω/s`（按 `Kp + Ki/s` 结构，核对实现单位 / 采样周期离散化）。
-5. **电流环 20 kHz、电频率 350 Hz、延迟 25 µs，对应多少电角度？怎么补？** `Δθ = 360° × 350 × 25×10⁻⁶ ≈ 3.15°`；在 Park / 反 Park 角度加 `θcomp = ωe·ΣTdelay`，注意符号并在高速下验证。
-6. **死区 500 ns、20 kHz、48 V，电压误差多少？占比多少？** 占空比误差约 `t_dead·fsw = 1%`，平均电压误差量级约 `48×0.01 = 0.48 V`（实际随电流方向 / 开关状态变化，需死区补偿）。
-7. **为什么高边接近 100% 占空比时自举会失效？** 自举电容需要下管导通（或自举刷新电路）充电；高边长期导通会漏电掉压 → BST 欠压 / UVLO；需限制最大占空比 / 最小低侧导通时间 / 用 charge pump 或自举刷新。
-8. **峰值 10 A、Rds(on)@100°C = 10 mΩ，三相桥总导通损耗约多少？** 按正弦峰值 10 A：相电流 RMS `10/√2 ≈ 7.07 A`，三相总导通约 `3·Irms²·R ≈ 3×50×0.01 = 1.5 W`；若按直流 10 A 流过两管估算约 `2×10²×0.01 = 2 W`（按实际波形 / 调制 / 死区修正）。
-9. **分流阻值 / 封装 / 温漂？10 A 时耗散多少？** 例：1 mΩ @ 10 A 功耗 `I²R = 0.1 W`；5 mΩ @ 10 A = `0.5 W`；要选足够功率封装、低 TCR、低热电势，并做 Kelvin 采样。
-10. **1 LSB 对应多少 mA？Vos / TCR / Vref 各贡献多少误差？** `ΔI = (Vref/2^N)/(G·Rshunt)`；例 12-bit、3.3 V、G=20、1 mΩ：LSB≈0.806 mV → ΔI≈40 mA；误差按 `Vos/(G·R)`、TCR×ΔT、Vref 精度 / 温漂、ADC 量化与噪声分别预算。
-11. **抗混叠 RC 的 fc 约束？相位滞后 / 建立时间怎么取舍？** `fc < fs/2`，通常远低于 fs/2 以衰减 PWM 纹波；fc 越低滤波越好但相位滞后 / 建立时间越长，需保证在采样窗口内建立到目标精度。
-12. **ADC 触发为什么放在低侧导通中点？放错会采到什么？** 低侧导通中点远离开关沿，分流器上是被测相电流且开关噪声小；放错会采到开关振铃 / 死区续流 / 零矢量噪声，导致电流重构错误。
-13. **速度环和电流环带宽为什么差约 10 倍？** 级联控制要求内环远快于外环（约 5~10 倍分离），否则稳定性 / 响应差；机械时间常数通常也大于电气时间常数。
-14. **积分饱和什么时候发生？怎么防？** 输出达到电压 / 电流限幅但误差持续存在时积分累积；用积分限幅、条件积分、反算抗饱和、执行器饱和时停止积分。
-15. **矢量限幅和独立限幅的区别？为什么必须矢量限幅？** 矢量限幅限制 `√(Id²+Iq²) ≤ Imax` 保持矢量方向；独立限幅会改变 Id / Iq 比例与电流角，造成转矩波动 / 控制失真。
-16. **编码器零位怎么对？误差多少电角度？** 固定转子 / 施加已知电角度矢量，读编码器平均偏移，多点校准并核对方向 / 极对数；目标误差 < 5° 电角度，零速保持无爬行。
-17. **为什么零速下无感 FOC 不可观？低速方案是什么？** 反电势 `e = ψf·ωe`，零速 / 极低速反电势趋近 0，SMO / 反电势法不可观；低速用有感、I-f / V-f 开环、HFI（IPMSM）等。
-18. **SMO 增益过大 / 过小分别什么现象？** 过大：抖振、噪声、电流纹波 / 发热；过小：收敛慢、角度滞后、负载下失锁。
-19. **PLL 带宽 / 阻尼怎么定？Kp / Ki 多少？** 按二阶系统取 `ζ≈0.707`、`ωn` 按所需带宽与噪声折中；`Kp = 2ζωn`、`Ki = ωn²`（按实现 / 标幺化核对），带宽过高放大噪声、过低角度滞后。
-20. **无感切闭环判据？切换瞬间最容易出什么问题？** 判据：速度 / 反电势幅值达阈值、观测角与强制角 / 有感角误差 < 5°、母线 / Iq 稳定并加滞环；切换瞬间最易出现角度跳变 / 电流冲击 / 转矩冲击 / 失锁，需并行观测、平滑过渡、限流并留回退路径。
 
 ---
 
@@ -3406,7 +3472,7 @@ PLL：Kp = 2ζωn，Ki = ωn²（ζ ≈ 0.707；按所用 PLL 结构 / 标幺化
 
 ## 附录 B：检查清单、专项自评、预算与避坑（整合原 24 周全栈方案）
 
-> 与 §8.3 的通用评审清单配合使用；c1 具体位号 / 参数 / 迭代表以 §3 工程文件、`hw/c1/DESIGN.md` 与实测为准。
+> 与 §10.3 的通用评审清单配合使用；c1 具体位号 / 参数 / 迭代表以 §3 工程文件、`hw/c1/DESIGN.md` 与实测为准。
 
 ### B.1 电机驱动专项检查清单
 
@@ -3462,7 +3528,7 @@ PLL：Kp = 2ζωn，Ki = ωn²（ζ ≈ 0.707；按所用 PLL 结构 / 标幺化
 | 19 | 计算书 / 测试报告 / 复盘 | |
 | 20 | 设计评审 / 答辩 / 取舍 | |
 
-> 与 §2.3 的 30 项高速硬件自评互补：本表侧重电机驱动 / FOC；自评结果用于挑下一阶段交付物，不是考试。
+> 与 §1.5.3 的 30 项高速硬件自评互补：本表侧重电机驱动 / FOC；自评结果用于挑下一阶段交付物，不是考试。
 
 ### B.3 采购与预算（量级参考，不绑定品牌 / 渠道）
 
@@ -3475,7 +3541,7 @@ PLL：Kp = 2ζωn，Ki = ωn²（ζ ≈ 0.707；按所用 PLL 结构 / 标幺化
 | 仪器（可借 / 租 / 二手） | ¥800–2500 | ¥4000–12000 | 示波器 / 差分探头 / 限流电源 / 热像仪等；高速仪器优先借用 |
 | **合计** | **约 ¥2k–6k** | **约 ¥7k–18k** | 不含电脑 / 已有工具；高速 SoC 核心板另计 |
 
-> 价格为量级估算，随市场 / 渠道变化；先用现成板 / 开发板 / 实验室仪器降低起步成本，再按阶段添置。仪器明细见 §7.6。
+> 价格为量级估算，随市场 / 渠道变化；先用现成板 / 开发板 / 实验室仪器降低起步成本，再按阶段添置。仪器明细见 §9.6。
 
 ### B.4 电机驱动专项避坑（补充 10 条）
 
@@ -3492,11 +3558,13 @@ PLL：Kp = 2ζωn，Ki = ωn²（ζ ≈ 0.707；按所用 PLL 结构 / 标幺化
 
 ## 附录 C：版本与维护
 
-- **版本**：v1.13（2026-12-28）：删除原《电机驱动板软硬件全栈 24 周学习开发方案》（未量产 / 未开源的小众自研方案，不再作为并行主线）；将其有用的通用内容整合进本文：§11 工程实践 / 数值感 / 功率板速查 / 上电与故障速查、§12 电机驱动软件与 FOC 最小闭环（含 20 问）、附录 B 专项检查清单 / 自评 / 预算 / 避坑；§0.5 与 §3.9 改为“本文唯一主路线、moteus c1 为核心”；同步 §6.1 / §8.5 / §9 及书单 / 推荐表引用；删除旧文档并刷新 README 索引。v1.12（2026-12-27）：§3 实践项目收敛为单一核心 **moteus c1**（边复刻边学；移除 ODrive v3 双主线要求，改为后续可选扩展）；新增 c1 成熟度 / 可量产确认（官方在售价格 / 阶梯价 / 库存 / CE 声明、2024 发布、r1.0→r1.2 修订、DESIGN.md errata、2025 标定更新、Apache-2.0 与商标边界）；§0.2 / §0.3 / §0.5 / §10.3 A2 同步。v1.11（2026-12-27）：§3.3 每个阶段补充“入门 / 进阶”掌握程度与具体书籍章节（《电路》《模电》《数字电子技术》《电力电子技术》《高速电路设计实践》《信号完整性与电源完整性分析》《现代永磁同步电机控制原理及 MATLAB 仿真》及原厂手册），§7.1 书单补充袁雷等 FOC 教材。v1.10（2026-12-27）：§3.3 每个阶段（S0~S6）补充“必备理论知识”明细：核心概念、关键公式 / 估算、能回答的自测问题与对应资料。v1.9（2026-12-27）：重写 §3 学习路线总览为 `ODrive v3 + moteus c1` 项目驱动路线（S0~S6 阶段任务、实践优先循环、理论按需补给、非脱产节奏与验收门），并同步 §0.2 / §0.3 / §0.5 / §4.0 口径；§4 保留原 W/G/Capstone 内容作资料索引。v1.8（2026-12-27）：新增 §10.8 延伸：其他值得关注的电机控制开源项目（含国内），补充 DengFOC、miniFOC、TinyFOC-HAL、FPGA-FOC、Ctrl-FOC-Lite、EasyFOC、STMBL、ODRI、MP2-ESC + MESC 等项目与许可证 / 安全提示；不改动 §10.3 原有内容与优先级。v1.7（2026-12-27）：§10.3 A2 补充 moteus 五种硬件方案（r4.11 / r5 / c1 / n1 / x1）的规格差异、特点、硬件格式与学习优先级，并修正“全部为 KiCad”的表述。v1.6：按反馈取消跨类别混排的全局榜单，改为在 §10.3 各类别开头分别给出“本类优先级（方案成熟度 + 资料完整程度）”，不同类别不混排。v1.5：新增学习与参考优先级排序。v1.4：§10.3 重整结构，补充 VESC 6 非官方最新稳定资料（VESC6_OPEN_HARDWARE / Cheap-FOCer-2）并逐条实测链接。v1.3：将 §10 的大型表格 / 链接表及 §3.3、§4.0 等宽表改为列表，新增“抄板（逆向）学习法”与成熟开源硬件案例；v1.2 精简为只保留学习有用的方法、流程、案例与边界。
+> 注：以下历史版本条目中的 § 编号为当时版本编号；当前章节结构以 v1.14 为准。
+
+- **版本**：v1.14（2026-12-28）：按“三段分享 → 成熟开源硬件案例 → moteus c1 边做边学”重构全文：§1 集中整理高速硬件 / MOSFET / 抄板逆向三条主线（抄板方法与 10 步法并入 §1.3），能力模型与 30 项自评并入 §1.5；§2 集中成熟开源硬件案例、选板、7 天研读与许可边界；§3 以 moteus c1 为核心，给出边做边学总方法、S0~S6 总览表与分阶段详细任务（每一步做什么 / 学什么 / 看什么 / 交什么）、验收门、节奏与进阶方向；§4~§11 为配套工具箱（模块字典、实验、工程实践与故障速查、FOC 最小闭环、作品集、资料、模板、30 天启动），附录 A/B/C 为速记、清单与版本维护；全文交叉引用同步更新。v1.13（2026-12-28）：删除原《电机驱动板软硬件全栈 24 周学习开发方案》（未量产 / 未开源的小众自研方案，不再作为并行主线）；将其有用的通用内容整合进本文：§11 工程实践 / 数值感 / 功率板速查 / 上电与故障速查、§12 电机驱动软件与 FOC 最小闭环（含 20 问）、附录 B 专项检查清单 / 自评 / 预算 / 避坑；§0.5 与 §3.9 改为“本文唯一主路线、moteus c1 为核心”；同步 §6.1 / §8.5 / §9 及书单 / 推荐表引用；删除旧文档并刷新 README 索引。v1.12（2026-12-27）：§3 实践项目收敛为单一核心 **moteus c1**（边复刻边学；移除 ODrive v3 双主线要求，改为后续可选扩展）；新增 c1 成熟度 / 可量产确认（官方在售价格 / 阶梯价 / 库存 / CE 声明、2024 发布、r1.0→r1.2 修订、DESIGN.md errata、2025 标定更新、Apache-2.0 与商标边界）；§0.2 / §0.3 / §0.5 / §10.3 A2 同步。v1.11（2026-12-27）：§3.3 每个阶段补充“入门 / 进阶”掌握程度与具体书籍章节（《电路》《模电》《数字电子技术》《电力电子技术》《高速电路设计实践》《信号完整性与电源完整性分析》《现代永磁同步电机控制原理及 MATLAB 仿真》及原厂手册），§7.1 书单补充袁雷等 FOC 教材。v1.10（2026-12-27）：§3.3 每个阶段（S0~S6）补充“必备理论知识”明细：核心概念、关键公式 / 估算、能回答的自测问题与对应资料。v1.9（2026-12-27）：重写 §3 学习路线总览为 `ODrive v3 + moteus c1` 项目驱动路线（S0~S6 阶段任务、实践优先循环、理论按需补给、非脱产节奏与验收门），并同步 §0.2 / §0.3 / §0.5 / §4.0 口径；§4 保留原 W/G/Capstone 内容作资料索引。v1.8（2026-12-27）：新增 §10.8 延伸：其他值得关注的电机控制开源项目（含国内），补充 DengFOC、miniFOC、TinyFOC-HAL、FPGA-FOC、Ctrl-FOC-Lite、EasyFOC、STMBL、ODRI、MP2-ESC + MESC 等项目与许可证 / 安全提示；不改动 §10.3 原有内容与优先级。v1.7（2026-12-27）：§10.3 A2 补充 moteus 五种硬件方案（r4.11 / r5 / c1 / n1 / x1）的规格差异、特点、硬件格式与学习优先级，并修正“全部为 KiCad”的表述。v1.6：按反馈取消跨类别混排的全局榜单，改为在 §10.3 各类别开头分别给出“本类优先级（方案成熟度 + 资料完整程度）”，不同类别不混排。v1.5：新增学习与参考优先级排序。v1.4：§10.3 重整结构，补充 VESC 6 非官方最新稳定资料（VESC6_OPEN_HARDWARE / Cheap-FOCer-2）并逐条实测链接。v1.3：将 §10 的大型表格 / 链接表及 §3.3、§4.0 等宽表改为列表，新增“抄板（逆向）学习法”与成熟开源硬件案例；v1.2 精简为只保留学习有用的方法、流程、案例与边界。
 - **资料核实**：所有推荐项目均给出官方 / 原作者上游可下载链接（GitHub / 官网 / OSHWA 页面，访问日期 2026-12-27）；非官方 VESC 6 资料已单独标注，所列链接实测可下载；版本、许可、供货与“量产”口径会变化，使用前请复查最新信息。
 - **原文来源**：用户提供的三段分享转录稿（高速硬件岗位认知、MOSFET 学习、抄板/逆向学习法）。
 - **开源案例来源与核实**：VESC、moteus、ODrive、EEZ、PD Micro、BeagleBone Black、Olimex OLinuXino、Arduino Uno、MNT Reform、SimpleFOC 等均给出官方公开链接；VESC 6 社区复刻（VESC6_OPEN_HARDWARE、Cheap-FOCer-2）为非官方资料；版本 / 许可 / 供应链以最新来源为准。
-- **配套笔记**：[模电第1章·常用半导体器件](电路和硬件/模电/第1章-常用半导体器件.md)、[驱动板电路分析-STM32G431](电路和硬件/驱动板电路分析-STM32G431.md)、[电路和硬件·参考资料](电路和硬件/参考资料.md)、[SVPWM](FOC与算法/SVPWM.md)、[无感FOC估算方法详解](FOC与算法/无感FOC估算方法详解_SMO_PLL_HFI.md)、[观测器学习路线](观测器学习路线.md)、[mc_foc_调试分析报告](mc_foc_调试分析报告.md)。原《电机驱动板软硬件全栈 24 周学习开发方案》已删除，通用内容并入 §11 / §12 / 附录 B 与 §0.5 说明。
+- **配套笔记**：[模电第1章·常用半导体器件](电路和硬件/模电/第1章-常用半导体器件.md)、[驱动板电路分析-STM32G431](电路和硬件/驱动板电路分析-STM32G431.md)、[电路和硬件·参考资料](电路和硬件/参考资料.md)、[SVPWM](FOC与算法/SVPWM.md)、[无感FOC估算方法详解](FOC与算法/无感FOC估算方法详解_SMO_PLL_HFI.md)、[观测器学习路线](观测器学习路线.md)、[mc_foc_调试分析报告](mc_foc_调试分析报告.md)。原《电机驱动板软硬件全栈 24 周学习开发方案》已删除，通用内容并入 §6 / §7 / 附录 B 与 §0.5 说明。
 - **后续维护**：每完成一个 Lab / 项目，把真实的波形、数据、故障卡、抄板设计意图卡链接回本文对应章节；每半年核对一次书单版本、标准版本、开源项目 release / 许可 / 工具 / 课程信息。
 - **免责声明**：本文中的公式 / 数值 / 器件 / 标准 / 书籍版本用于学习路线和工程估算，实际设计必须以最新官方 datasheet、规范、板厂工艺能力和实测为准；高压 / 大电流 / 市电实验必须有专业指导与安全措施；抄板 / 逆向与开源复用涉及的法律 / 许可 / 商标问题请咨询专业法务，本文不构成法律意见。
 
