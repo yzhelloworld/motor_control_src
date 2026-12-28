@@ -15,6 +15,7 @@ notes/
 ├─ Python电机控制仿真实战教程.md
 ├─ Python电机控制系统仿真方案.md
 ├─ Python语法与编程方法_面向电机控制仿真.md
+├─ S0阶段学习分析报告.md
 ├─ mc_foc_调试分析报告.md
 ├─ 观测器学习路线.md
 ├─ 高速硬件与MOSFET进阶学习路线.md
@@ -150,6 +151,12 @@ notes/
 | [`Python电机控制仿真实战教程.md`](Python电机控制仿真实战教程.md) | 面向 C 程序员：从环境搭建、Python 最小知识到 RL/PMSM/有感 FOC/SMO 无感的逐步实现教程 |
 | [`Python电机控制系统仿真方案.md`](Python电机控制系统仿真方案.md) | Windows + VS Code + Python 的 PMSM/BLDC FOC、观测器与自动化验证平台方案 |
 | [`Python语法与编程方法_面向电机控制仿真.md`](Python语法与编程方法_面向电机控制仿真.md) | C 程序员视角的 Python 语法：只讲当前 sim_tutorial 用到的语法、NumPy、Matplotlib、pytest 和代码逐文件讲解 |
+
+### 其他
+
+| 文档 | 内容 |
+|---|---|
+| [`S0阶段学习分析报告.md`](S0阶段学习分析报告.md) | 针对 moteus c1 的 S0“读图 + 仪器 + 安全”阶段学习分析：目标拆解、3 周计划、Lab 0 与 10 个关键器件卡、交付模板、自测题与 S0 验收门 |
 
 <!-- AUTO-INDEX:END -->
 
