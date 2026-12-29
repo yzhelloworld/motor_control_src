@@ -1,0 +1,90 @@
+{
+  "name": "天空星-FOC无刷电机学习板",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-29 09:08:05",
+  "updated_at": "2026-12-29 09:08:05",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "## 项目介绍\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/b62e9ee910bb4a94a026de5c0855d13e.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/ab30a6a67e204c2eb1413965538affd4.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/671b2ee4ea194bd3b29240fdfb15f0f9.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/175c3e4065d94ddfbc76e4d990aba4f9.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/d0cf4a328cdf4597856a7370307486b7.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/8d92d345b4934440813376c1443fdf12.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/18f8eedab93541bbab076ef4072bbab9.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/adcad1dd2dd7450ba9397da2631a80ed.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/8b56adae98744b43b0b33cfb4ff985ff.png)\n\n![image.png](https://image.lceda.cn/oshwhub/pullImage/6e58f81b9f3a4b4c8412edbe84396ef1.png)\n## 注意事项\n1. 目前方案是纯串口调试的方案，外围器件少，但是高度依赖外围串口；\n2. 如果是自己写代码调试，在调试初期一定要时刻关注升压芯片的温度变化，因为在调试初期有可能你把MOS管的打开与关断周期设置不合理或力矩设置很大或长时间堵转，这会导致长时间大电流输出，然后过热烧毁芯片；\n3. 定时器输出我目前是直接依赖芯片的固定死区时间，而且在引脚设置时，也没有分配到一个高级定时器的上下PWM输出上，死区时间软件目前是比较难调整的；\n4. 后续会尝试优化出另外一个带诱骗的版本，会重新分配引脚和增加外置屏幕显示功能，这样电流、死区时间和交互会好一点，但是器件也会变多，而且就需要支持诱骗的充电头了；\n5. 无刷电机-买2804的尺寸，我的接口是1*3P，1.25mm的，购买的时候可以自己看看，不行也可以直接焊锡的，\n6. 注意千万不能直接使用电脑的TypeA接口供电，电流是不够的！！！！",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "d25ab14638b11af9",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "config": {
+    "defaultSheet": "d25ab14638b11af9",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  },
+  "profile": {
+    "boards": {
+      "bee2dff775a9720f": {
+        "uuid": "bee2dff775a9720f",
+        "title": "v1.2",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "84b06a4a2964d407": {
+        "uuid": "84b06a4a2964d407",
+        "name": "Schematic1_2",
+        "board": "bee2dff775a9720f",
+        "source": "",
+        "version": "1795658099965",
+        "updateTime": 1795658099965
+      }
+    },
+    "sheets": {
+      "992f7fe60d1a7a74": {
+        "uuid": "992f7fe60d1a7a74",
+        "title": "P1",
+        "schematic_uuid": "84b06a4a2964d407",
+        "zIndex": 1,
+        "source": "",
+        "version": "1795658099965",
+        "updateTime": 1795658099965
+      }
+    },
+    "pcbs": {
+      "ee400e5f6c8c2e80": {
+        "uuid": "ee400e5f6c8c2e80",
+        "title": "PCB1_2",
+        "board": "bee2dff775a9720f",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798509401205",
+        "updateTime": 1798509401205
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

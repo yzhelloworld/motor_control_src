@@ -1,0 +1,4 @@
+{"type":"DOCHEAD","ticket":47403}||{"docType":"SCH","client":"f117e59eb352ffd0","uuid":"84b06a4a2964d407","updateTime":1794484174077,"version":"1794484174077","editVersion":"4.1.105","user":{"uuid":"1f391f553d454e5aaee93777ca35939c","nickname":"牧尘","username":"chenlong11","avatar":"//image.lceda.cn/avatars/2023/12/UTs5pVp0XlYjeATux1aMrBnTte7JYbr7GycoW78M.png"}}|
+{"type":"META","ticket":46167,"id":"META"}||{"title":"Schematic1_2","source":"","board":"bee2dff775a9720f","zIndex":null}|
+{"type":"RULE","ticket":47401,"id":"[\"RULE\",\"TRACK\",\"copperThickness1oz\"]"}||{"ruleState":"DEFAULT","ruleContext":{"unit":"mm","track":{"isOpen":true,"content":[{"layerId":1,"stroDef":0.254,"stroMax":2.54,"stroMin":0.127}]}}}|
+{"type":"RULE","ticket":47402,"id":"[\"RULE\",\"TRACK\",\"copperThickness2oz\"]"}||{"ruleState":"NORMAL","ruleContext":{"unit":"mm","track":{"isOpen":true,"content":[{"layerId":1,"stroDef":0.254,"stroMax":2.54,"stroMin":0.203}]}}}
